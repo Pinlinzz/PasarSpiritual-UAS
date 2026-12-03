@@ -24,4 +24,49 @@ public class PasarCoreTests
         var probes = Object.FindObjectsByType<DiagProbe>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         Assert.AreEqual(0, probes.Length, "DiagProbe must not remain attached in GameplayDemo.unity.");
     }
+
+    [Test]
+    public void HeroBlendModels_ExportedWithoutCameras()
+    {
+        string[] requiredModels =
+        {
+            "Assets/Models/Stand_Sesaji.fbx",
+            "Assets/Models/Prop_Dupa_Stick.fbx",
+            "Assets/Models/Lampion_Gantung.fbx",
+            "Assets/Models/Path_Batu.fbx",
+            "Assets/Models/Kolam_Air.fbx"
+        };
+
+        foreach (var path in requiredModels)
+        {
+            var importer = AssetImporter.GetAtPath(path) as ModelImporter;
+            Assert.IsNotNull(importer, $"Missing exported FBX model at {path}");
+            Assert.IsFalse(importer.importCameras, $"{path} must have importCameras disabled.");
+            Assert.IsFalse(importer.importLights, $"{path} must have importLights disabled.");
+        }
+    }
+
+    [Test]
+    public void CatalogPrefabs_HaveUnitScaleAndStandSesajiModel()
+    {
+        var scene = EditorSceneManager.OpenScene("Assets/Scenes/GameplayDemo.unity", OpenSceneMode.Single);
+        Assert.IsTrue(scene.IsValid());
+        var placer = Object.FindFirstObjectByType<BuildingPlacer>();
+        Assert.IsNotNull(placer, "BuildingPlacer not found in GameplayDemo.unity");
+
+        bool foundStandSesaji = false;
+        foreach (var def in placer.catalog)
+        {
+            Assert.IsNotNull(def.prefab, $"Catalog item '{def.label}' has null prefab.");
+            Assert.AreEqual(1f, def.scale, 0.001f, $"Catalog item '{def.label}' should have normalized scale 1.0 (was {def.scale}).");
+            Assert.AreEqual(Vector3.one, def.prefab.transform.localScale, $"Prefab '{def.prefab.name}' root scale must be (1,1,1).");
+            Assert.IsNull(def.prefab.GetComponentInChildren<Camera>(true), $"Prefab '{def.prefab.name}' must not contain an embedded Camera.");
+            if (def.label == "Stand Sesaji")
+            {
+                foundStandSesaji = true;
+                StringAssert.Contains("Stand_Sesaji", def.prefab.name, "Stand Sesaji should use Stand_Sesaji model/prefab.");
+            }
+        }
+        Assert.IsTrue(foundStandSesaji, "Stand Sesaji entry missing from catalog.");
+    }
 }

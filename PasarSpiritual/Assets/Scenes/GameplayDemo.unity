@@ -347,9 +347,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingPlacer
   catalog:
   - label: Warung kerajinan
-    prefab: {fileID: 919132149155446097, guid: 95fa8299dbe24784184ba13341de6c9d, type: 3}
+    prefab: {fileID: 6162957855695388290, guid: bb5b444ce7848fc43ad70af2c9a1d055, type: 3}
     cost: 25
-    scale: 0.6
+    scale: 1
     production: 1
     item: Kain Batik
     kind: Essential
@@ -357,9 +357,9 @@ MonoBehaviour:
     rewardMin: 6
     rewardMax: 11
   - label: Pendopo
-    prefab: {fileID: 919132149155446097, guid: c4d44d457fef18b49bec45f4d66bf79d, type: 3}
+    prefab: {fileID: 9028733761318815669, guid: 17594dd2b9b6b934eb831b13fa9ea80a, type: 3}
     cost: 35
-    scale: 0.5989847
+    scale: 1
     production: 0
     item: 
     kind: Dekoratif
@@ -367,9 +367,9 @@ MonoBehaviour:
     rewardMin: 3
     rewardMax: 7
   - label: Monumen Teleport Pengunjung
-    prefab: {fileID: 919132149155446097, guid: 20dfa23a9e9914644adc51325ebaed4b, type: 3}
+    prefab: {fileID: 671314615999808703, guid: c1490612435e94541b1054bf6c9ccd1b, type: 3}
     cost: 35
-    scale: 1.0417
+    scale: 1
     production: 0
     item: 
     kind: Essential
@@ -377,9 +377,9 @@ MonoBehaviour:
     rewardMin: 3
     rewardMax: 7
   - label: Gazebo
-    prefab: {fileID: 919132149155446097, guid: d84b83e0d9d253d439a43d8ef8da3203, type: 3}
+    prefab: {fileID: 1316330590771970989, guid: f74ebf6e65e025048969572b85f83651, type: 3}
     cost: 25
-    scale: 7.423154
+    scale: 1
     production: 0
     item: 
     kind: Dekoratif
@@ -387,9 +387,9 @@ MonoBehaviour:
     rewardMin: 3
     rewardMax: 7
   - label: Hut
-    prefab: {fileID: 919132149155446097, guid: 4a241ad2a53dba14fa51d5a7c8a36494, type: 3}
+    prefab: {fileID: 5607373287320378730, guid: bd4015c35a1a7bf4e98faf80da8e9c5d, type: 3}
     cost: 25
-    scale: 11.3357
+    scale: 1
     production: 0
     item: 
     kind: Dekoratif
@@ -397,9 +397,9 @@ MonoBehaviour:
     rewardMin: 3
     rewardMax: 7
   - label: Stand Sesaji
-    prefab: {fileID: 919132149155446097, guid: fa7ea17fbdf32f64997c030b64484568, type: 3}
+    prefab: {fileID: 4014257301096747587, guid: ec2280817cf6a7b48a321b5cbc394771, type: 3}
     cost: 15
-    scale: 5
+    scale: 1
     production: 1
     item: Sesaji Bunga
     kind: Essential
@@ -407,9 +407,9 @@ MonoBehaviour:
     rewardMin: 3
     rewardMax: 7
   - label: Cart
-    prefab: {fileID: 919132149155446097, guid: a418c5c95a6b398459248436ab62f665, type: 3}
+    prefab: {fileID: 4259985196998571228, guid: bd9739bb7d1dd174694098ab45cd993c, type: 3}
     cost: 10
-    scale: 2.849636
+    scale: 1
     production: 0
     item: 
     kind: Dekoratif
@@ -417,9 +417,9 @@ MonoBehaviour:
     rewardMin: 3
     rewardMax: 7
   - label: Sumur
-    prefab: {fileID: 919132149155446097, guid: 532582ac17ccd5c41832f1e232383830, type: 3}
+    prefab: {fileID: 7961339825023713107, guid: b2b4a69fb787e7d4dadbf9a8b8869133, type: 3}
     cost: 10
-    scale: 0.3819084
+    scale: 1
     production: 0
     item: 
     kind: Dekoratif
