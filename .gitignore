@@ -1,0 +1,57 @@
+# Unity generated folders
+[Pp]asarSpiritual/[Ll]ibrary/
+[Pp]asarSpiritual/[Tt]emp/
+[Pp]asarSpiritual/[Oo]bj/
+[Pp]asarSpiritual/[Bb]uild/
+[Pp]asarSpiritual/[Bb]uilds/
+[Pp]asarSpiritual/[Ll]ogs/
+[Pp]asarSpiritual/[Uu]ser[Ss]ettings/
+[Pp]asarSpiritual/[Mm]emory[Cc]aptures/
+[Pp]asarSpiritual/[Rr]ecordings/
+[Pp]asarSpiritual/Assets/AssetStoreTools*
+
+# Visual Studio / Rider / IDE
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity3D generated meta / crash / apk
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large / local-only reference & raw Blender source folders (per user choice)
+_hermes_sessions_context/
+Asset_Blender/
+Referensi_oboro/
+.superpowers/
+.agents/
+.claude/
+.taste-skill/
+skills-lock.json
+

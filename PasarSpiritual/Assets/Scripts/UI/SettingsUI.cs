@@ -1,0 +1,132 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// Panel pengaturan main menu. Tiga settingan yang benar-benar mengubah sesuatu:
+// sensitivitas kamera, kualitas grafis, mode layar. Disimpan di PlayerPrefs.
+public static class SettingsUI
+{
+    const string KSens = "set.sens";
+    const string KQual = "set.quality";
+    const string KFull = "set.full";
+
+    static readonly string[] QualityNames = { "Rendah", "Sedang", "Tinggi" };
+
+    public static float Sens
+    {
+        get { return Mathf.Clamp(PlayerPrefs.GetFloat(KSens, 1f), 0.4f, 2f); }
+        set
+        {
+            PlayerPrefs.SetFloat(KSens, Mathf.Clamp(Mathf.Round(value * 10f) / 10f, 0.4f, 2f));
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static int Quality
+    {
+        get { return Mathf.Clamp(PlayerPrefs.GetInt(KQual, 2), 0, 2); }
+        set
+        {
+            PlayerPrefs.SetInt(KQual, Mathf.Clamp(value, 0, 2));
+            PlayerPrefs.Save();
+        }
+    }
+
+    public static bool Fullscreen
+    {
+        get { return PlayerPrefs.GetInt(KFull, 0) == 1; }
+        set
+        {
+            PlayerPrefs.SetInt(KFull, value ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // dipanggil di main menu sebelum UI dibangun
+    public static void Apply()
+    {
+        int n = QualitySettings.names.Length;
+        int level = Quality == 0 ? 0 : Quality == 1 ? Mathf.Max(0, n / 2) : n - 1;
+        QualitySettings.SetQualityLevel(level, true);
+
+        var mode = Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        if (Screen.fullScreenMode != mode) Screen.fullScreenMode = mode;
+    }
+
+    public static void Build(Transform root)
+    {
+        var go = new GameObject("pengaturan", typeof(RectTransform));
+        go.transform.SetParent(root, false);
+        UIKit.Stretch((RectTransform)go.transform);
+        var cg = go.AddComponent<CanvasGroup>();
+
+        // klik di luar panel = tutup. Fullscreen() default-nya raycastTarget=false,
+        // jadi harus dinyalakan biar bisa jadi tombol sekaligus penahan klik menu di belakang.
+        var scrim = UIKit.Fullscreen(go.transform, "set-scrim", Color.black, 0.88f);
+        scrim.raycastTarget = true;
+        var close = scrim.gameObject.AddComponent<Button>();
+        close.transition = Selectable.Transition.None;
+        close.onClick.AddListener(() => SetOpen(go, false));
+
+        var panel = UIKit.Anchored(go.transform, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 520f));
+        // bg harus nangkap raycast, kalau tidak klik di area kosong panel
+        // tembus ke scrim di belakangnya dan panel ketutup sendiri
+        UIKit.Rect(panel, "bg", 640, 520, 0, 0, UIKit.Surface, 24f).raycastTarget = true;
+        UIKit.Rect(panel, "edge", 640, 1, 0, 519, UIKit.Raised);
+        UIKit.Label(panel, "Pengaturan", 30, UIKit.Text, 40, 34, 400, TextAnchor.UpperLeft, true);
+        UIKit.Label(panel, "Langsung tersimpan dan dipakai lagi saat game dibuka.", 13, UIKit.Dim, 40, 82, 520);
+
+        Row(panel, "Sensitivitas kamera", 140,
+            () => Sens.ToString("0.0") + "×",
+            d => Sens = Sens + d * 0.2f);
+
+        Row(panel, "Kualitas grafis", 224,
+            () => QualityNames[Quality],
+            d => { Quality = (Quality + d + 3) % 3; Apply(); });
+
+        Row(panel, "Mode layar", 308,
+            () => Fullscreen ? "Fullscreen" : "Jendela",
+            d => { Fullscreen = !Fullscreen; Apply(); });
+
+        var done = UIKit.ClickArea(panel, "btn-tutup", 150, 42, 450, 436);
+        UIKit.Rect(done.transform, "bg", 150, 42, 0, 0, UIKit.Text, 42f);
+        UIKit.Label(done.transform, "Tutup", 15, UIKit.Ground, 0, 11, 150, TextAnchor.UpperCenter, true);
+        done.onClick.AddListener(() => SetOpen(go, false));
+
+        UIKit.Label(panel, "Klik di luar panel juga menutup.", 12, UIKit.Dim, 40, 448, 380);
+
+        panelRoot = go;
+        SetOpen(go, false);
+    }
+
+    static void Row(Transform panel, string name, float y, System.Func<string> read, System.Action<int> step)
+    {
+        UIKit.Label(panel, name, 17, UIKit.Muted, 40, y + 6, 340);
+
+        var val = UIKit.Label(panel, read(), 17, UIKit.Text, 448, y + 6, 140, TextAnchor.UpperCenter, true);
+
+        var minus = UIKit.ClickArea(panel, "min-" + name, 40, 40, 400, y - 2);
+        UIKit.Label(minus.transform, "−", 24, UIKit.Faint, 0, 4, 40, TextAnchor.UpperCenter);
+        minus.onClick.AddListener(() => { step(-1); val.text = read(); });
+
+        var plus = UIKit.ClickArea(panel, "plus-" + name, 40, 40, 596, y - 2);
+        UIKit.Label(plus.transform, "+", 24, UIKit.Text, 0, 4, 40, TextAnchor.UpperCenter);
+        plus.onClick.AddListener(() => { step(1); val.text = read(); });
+
+        UIKit.Rect(panel, "rule-" + name, 560, 1, 40, y + 46, UIKit.Rule);
+    }
+
+    static GameObject panelRoot;
+
+    public static void Open()
+    {
+        if (panelRoot != null) SetOpen(panelRoot, true);
+    }
+
+    static void SetOpen(GameObject go, bool on)
+    {
+        var cg = go.GetComponent<CanvasGroup>();
+        cg.alpha = on ? 1f : 0f;
+        cg.blocksRaycasts = on;
+        cg.interactable = on;
+    }
+}

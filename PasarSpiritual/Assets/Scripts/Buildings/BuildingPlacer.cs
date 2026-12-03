@@ -1,0 +1,283 @@
+using System.Collections;
+using UnityEngine;
+
+public class BuildingPlacer : MonoBehaviour
+{
+    [System.Serializable]
+    public class Def
+    {
+        public string label;
+        public GameObject prefab;
+        public int cost = 10;
+        public float scale = 1f;          // absolute localScale (lihat Asset-Import-Rules §7)
+        public bool production;
+        public string item;
+        public string kind;               // "Essential" / "Dekoratif"
+        public bool gate;                 // monumen teleport pengunjung
+        public int rewardMin = 3, rewardMax = 7;   // spirit per transaksi dari aset ini
+    }
+
+    public static BuildingPlacer Instance { get; private set; }
+
+    public Def[] catalog = new Def[0];
+    public Color validColor = new Color(0.2f, 1f, 0.3f, 1f);
+    public Color invalidColor = new Color(1f, 0.25f, 0.2f, 1f);
+    public bool Cleaning;
+    public int cleanCost = 5;
+
+    GameObject ghost;
+    int sel = -1, gx, gy;
+    bool canPlace;
+    Camera cam;
+    Vector3 ghostOffset;
+    float yaw;                                  // rotasi 90° untuk ghost / aset
+
+    // mode pindah aset: bangunan asli dipakai sebagai ghost
+    Building moving;
+    Vector3 moveHomePos;
+    Vector2Int moveHomeCell;
+    Vector3 moveOffset;
+    readonly System.Collections.Generic.Dictionary<Renderer, Color> savedTint = new System.Collections.Generic.Dictionary<Renderer, Color>();
+
+    public int SelectedIndex => sel;
+    public bool Busy => sel >= 0 || moving != null;   // ada ghost / aset yang sedang dipindah
+
+    void Awake()
+    {
+        Instance = this;
+        cam = Camera.main;
+    }
+
+    public void Select(int index)
+    {
+        Cancel();
+        if (index < 0 || index >= catalog.Length) return;
+        sel = index;
+        yaw = 0f;
+        var d = catalog[index];
+        ghost = Instantiate(d.prefab);
+        ghost.transform.position = Vector3.zero;
+        ghost.transform.localScale = Vector3.one * d.scale;
+        ghostOffset = MeasureOffset(ghost);
+        foreach (var c in ghost.GetComponentsInChildren<Collider>()) c.enabled = false;
+    }
+
+    // supaya titik jangkar model pas di tengah sel dan kaki model menyentuh tanah
+    static Vector3 MeasureOffset(GameObject go)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return Vector3.zero;
+        var b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        // relatif ke posisi objek, BUKAN koordinat dunia — kalau pakai world,
+        // aset yang sudah berdiri di (x,z) melompat ke 0,0,0 saat dipindah
+        return go.transform.position - new Vector3(b.center.x, b.min.y, b.center.z);
+    }
+
+    public void Cancel()
+    {
+        if (ghost) Destroy(ghost);
+        ghost = null;
+        sel = -1;
+    }
+
+    void Update()
+    {
+        if (cam == null) cam = Camera.main;
+        if (cam == null) return;
+        if (HudUI.Paused) return;   // jangan pakai Time.timeScale: sekali nyangkut 0, semua input mati
+
+        if (Cleaning)
+        {
+            HandleCleaning();
+            return;
+        }
+
+        if (moving != null) { HandleMove(); return; }
+
+        if (sel < 0)
+        {
+            if (Input.GetMouseButtonDown(1)) TrySell();
+            else if (Input.GetMouseButtonDown(0)) TryPickUp();
+            return;
+        }
+
+        var d = catalog[sel];
+        var ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out var hit, 300f)) { ghost.SetActive(false); return; }
+
+        var cell = GridManager.Instance.ClosestCell(hit.point);
+        gx = cell.x; gy = cell.y;
+
+        if (Input.GetKeyDown(KeyCode.T)) yaw = Mathf.Repeat(yaw + 90f, 360f);
+
+        var b = d.prefab.GetComponent<Building>();
+        int sx = b ? Mathf.Max(1, b.sizeX) : 1;
+        int sy = b ? Mathf.Max(1, b.sizeY) : 1;
+        bool afford = CurrencyManager.Instance == null || CurrencyManager.Instance.CanAfford(d.cost);
+        canPlace = GridManager.Instance.CanPlace(gx, gy, sx, sy) && afford;
+
+        ghost.SetActive(true);
+        ghost.transform.position = GridManager.Instance.GridToWorld(gx, gy) + ghostOffset;
+        ghost.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        Tint(ghost, canPlace ? validColor : invalidColor);
+
+        if (Input.GetMouseButtonDown(0) && canPlace) Place(d, gx, gy);
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape)) Cancel();
+    }
+
+    // klik kiri aset milik player → angkat & pindahkan
+    void TryPickUp()
+    {
+        var ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out var hit, 200f)) return;
+        var b = hit.collider.GetComponentInParent<Building>();
+        if (b == null || !b.placed) return;
+
+        moving = b;
+        moveHomePos = b.transform.position;
+        moveHomeCell = GridManager.Instance.CellOf(b);
+        GridManager.Instance.RemoveBuilding(b);
+        moveOffset = MeasureOffset(b.gameObject);
+        savedTint.Clear();
+        foreach (var r in b.GetComponentsInChildren<Renderer>()) savedTint[r] = r.material.color;
+        foreach (var c in b.GetComponentsInChildren<Collider>()) c.enabled = false;
+    }
+
+    void HandleMove()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { CancelMove(); return; }
+        if (Input.GetKeyDown(KeyCode.T)) moving.transform.Rotate(0f, 90f, 0f);
+
+        var ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out var hit, 300f)) return;
+
+        var cell = GridManager.Instance.ClosestCell(hit.point);
+        bool ok = GridManager.Instance.CanPlace(cell.x, cell.y, moving.sizeX, moving.sizeY);
+
+        moving.transform.position = GridManager.Instance.GridToWorld(cell.x, cell.y) + moveOffset;
+        Tint(moving.gameObject, ok ? validColor : invalidColor);
+
+        if (!Input.GetMouseButtonDown(0) || !ok) return;
+
+        GridManager.Instance.PlaceBuilding(moving, cell.x, cell.y);
+        float extent = Mathf.Max(moving.sizeX, moving.sizeY) * GridManager.Instance.tileSize * 0.55f;
+        TerrainProp.ClearWithin(moving.transform.position, extent);
+        EndMove();
+    }
+
+    void CancelMove()
+    {
+        moving.transform.position = moveHomePos;
+        if (moveHomeCell.x >= 0) GridManager.Instance.PlaceBuilding(moving, moveHomeCell.x, moveHomeCell.y);
+        EndMove();
+    }
+
+    void EndMove()
+    {
+        foreach (var c in moving.GetComponentsInChildren<Collider>()) c.enabled = true;
+        foreach (var kv in savedTint) if (kv.Key != null) kv.Key.material.color = kv.Value;
+        savedTint.Clear();
+        moving = null;
+    }
+
+    void Place(Def d, int x, int y)
+    {
+        if (CurrencyManager.Instance != null && !CurrencyManager.Instance.Spend(d.cost)) return;
+        var go = Instantiate(d.prefab, GridManager.Instance.GridToWorld(x, y) + ghostOffset, Quaternion.identity);
+        go.transform.localScale = Vector3.one * d.scale;
+        go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        var b = go.GetComponent<Building>();
+        if (b == null) b = go.AddComponent<Building>();
+        b.cost = d.cost;
+        b.placed = true;
+        if (go.GetComponentInChildren<Collider>() == null)
+        {
+            var rs = go.GetComponentsInChildren<Renderer>();
+            if (rs.Length > 0)
+            {
+                var bounds = rs[0].bounds;
+                for (int i = 1; i < rs.Length; i++) bounds.Encapsulate(rs[i].bounds);
+                var bc = go.AddComponent<BoxCollider>();
+                bc.center = go.transform.InverseTransformPoint(bounds.center);
+                bc.size = bounds.size / Mathf.Max(0.0001f, go.transform.lossyScale.x);
+            }
+        }
+        if (d.production)
+        {
+            var p = go.AddComponent<ProductionBuilding>();
+            p.itemName = d.item;
+            p.cost = d.cost;
+            p.rewardMin = d.rewardMin;
+            p.rewardMax = d.rewardMax;
+        }
+        GridManager.Instance.PlaceBuilding(b, x, y);
+
+        // monumen teleport yang dibeli player juga jadi gerbang baru
+        if (d.gate) PasarWorld.RegisterGate(go);
+
+        // aset liar di area bangunan otomatis hilang
+        float extent = Mathf.Max(b.sizeX, b.sizeY) * GridManager.Instance.tileSize * 0.55f;
+        TerrainProp.ClearWithin(go.transform.position, extent);
+
+        StartCoroutine(FadeIn(go.transform));
+    }
+
+    IEnumerator FadeIn(Transform t)
+    {
+        var target = t.localScale;
+        t.localScale = target * 0.92f;
+        float k = 0f;
+        while (k < 1f)
+        {
+            k += Time.deltaTime / 0.25f;
+            t.localScale = Vector3.Lerp(target * 0.92f, target, Mathf.SmoothStep(0f, 1f, k));
+            yield return null;
+        }
+        t.localScale = target;
+    }
+
+    public void ToggleCleaning()
+    {
+        Cleaning = !Cleaning;
+        if (Cleaning) Cancel();
+    }
+
+    void HandleCleaning()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape)) { Cleaning = false; return; }
+        if (!Input.GetMouseButtonDown(0)) return;
+
+        var ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out var hit, 200f)) return;
+
+        var prop = TerrainProp.Nearest(hit.point, 2.5f);
+        if (prop == null) return;
+
+        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.Spend(cleanCost)) return;
+
+        prop.Clear();
+        FloatingText.Show(prop.transform.position + Vector3.up * 0.8f, "-" + cleanCost);
+    }
+
+    void TrySell()
+    {
+        var ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out var hit, 200f)) return;
+        var b = hit.collider.GetComponentInParent<Building>();
+        if (b == null) return;
+        if (!b.placed) return; // cuma bangunan player yang bisa dijual
+        GridManager.Instance.RemoveBuilding(b);
+        if (CurrencyManager.Instance != null) CurrencyManager.Instance.Earn(Mathf.Max(1, Mathf.RoundToInt(b.cost * 0.4f)));
+        Destroy(b.gameObject);
+    }
+
+    static void Tint(GameObject go, Color c)
+    {
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            var m = r.material;
+            if (m.HasProperty("_Color")) m.color = c;
+        }
+    }
+}

@@ -1,0 +1,124 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// Layar menang (milestone) & kalah (reputasi habis / energi habis)
+public class EndScreenUI : MonoBehaviour
+{
+    CanvasGroup group;
+    Text eyebrow, title, sentence, actionLabel, nextTarget;
+    Image mark;
+    RectTransform[] rows = new RectTransform[4];
+    Text[] rowValues = new Text[4];
+    bool shown, isWin;
+
+    void Start()
+    {
+        var go = new GameObject("End Screen");
+        go.transform.SetParent(transform, false);
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 20;
+        canvas.pixelPerfect = true;
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(UIKit.ReferenceW, UIKit.ReferenceH);
+        scaler.matchWidthOrHeight = 1f;
+        go.AddComponent<GraphicRaycaster>();
+        var root = (RectTransform)go.transform;
+        group = go.AddComponent<CanvasGroup>();
+
+        UIKit.Fullscreen(root, "scrim", Color.black, 0.82f);
+
+        var col = UIKit.Node(root, "col", 760, 640, 120, 200);
+        UIKit.Plate(col, "plate", 800, 670, -24, -28, 0.5f);
+        eyebrow = UIKit.Label(col, "Milestone pertama", 14, UIKit.Faint, 0, 0, 760);
+        title = UIKit.Label(col, "Pasar berdiri.", 64, UIKit.Text, 0, 40, 760, TextAnchor.UpperLeft, true);
+        sentence = UIKit.Label(col, "", 20, UIKit.Muted, 0, 150, 620);
+        mark = UIKit.Rect(col, "mark", 120, 3, 0, 214, UIKit.Accent);
+
+        string[] labels = { "Energi", "Reputasi", "Bangunan", "Roh dilayani" };
+        for (int i = 0; i < 4; i++)
+        {
+            var row = UIKit.Node(col, "row-" + i, 760, 56, 0, 254 + i * 56);
+            UIKit.Label(row, labels[i], 16, UIKit.Muted, 0, 0, 300);
+            rowValues[i] = UIKit.Label(row, "0", 16, UIKit.Text, 420, 0, 340, TextAnchor.UpperRight);
+            UIKit.Rect(row, "rule", 760, 1, 0, 38, UIKit.Rule);
+            rows[i] = row;
+        }
+
+        var primary = UIKit.ClickArea(col, "btn-primary", 200, 44, 0, 500);
+        UIKit.Rect(primary.transform, "bg", 200, 44, 0, 0, UIKit.Text, 44f);
+        actionLabel = UIKit.Label(primary.transform, "Lanjut", 16, UIKit.Ground, 0, 12, 200, TextAnchor.UpperCenter, true);
+        primary.onClick.AddListener(OnPrimary);
+
+        var secondary = UIKit.ClickArea(col, "btn-menu", 220, 44, 240, 500);
+        UIKit.Label(secondary.transform, "Ke menu utama", 16, UIKit.Muted, 0, 12, 220);
+        secondary.onClick.AddListener(GameFlow.ToMenu);
+
+        nextTarget = UIKit.Label(col, "Target berikutnya 200", 14, UIKit.Accent, 0, 572, 400);
+
+        Hide();
+    }
+
+    void Hide()
+    {
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        shown = false;
+    }
+
+    void Update()
+    {
+        var cm = CurrencyManager.Instance;
+        if (cm == null) return;
+        if (!cm.Won && !cm.Lost) { if (shown) Hide(); return; }
+        if (shown && isWin == cm.Won) return;
+        Show(cm.Won);
+    }
+
+    void Show(bool win)
+    {
+        isWin = win;
+        shown = true;
+        group.alpha = 1f;
+        group.blocksRaycasts = true;
+
+        var cm = CurrencyManager.Instance;
+        mark.color = win ? UIKit.Accent : UIKit.Negative;
+        actionLabel.text = win ? "Lanjut" : "Coba lagi";
+        nextTarget.gameObject.SetActive(win);
+
+        if (win)
+        {
+            eyebrow.text = cm.milestone <= 1 ? "Milestone pertama" : "Milestone " + cm.milestone;
+            title.text = "Pasar berdiri.";
+            sentence.text = "Energi spiritual mencapai " + cm.winEnergy + ". Pasar ini kini punya nama.";
+            nextTarget.text = "Target berikutnya " + cm.NextTarget();
+        }
+        else
+        {
+            eyebrow.text = "Sesi berakhir";
+            title.text = "Pasar sepi.";
+            sentence.text = cm.Reputation <= 0
+                ? "Reputasi habis. Roh berhenti datang ke pasar."
+                : "Energi spiritual habis sebelum pasar berkembang.";
+        }
+
+        rowValues[0].text = cm.Energy.ToString();
+        rowValues[1].text = cm.Reputation.ToString();
+        rowValues[2].text = FindObjectsOfType<Building>().Length.ToString();
+        rowValues[3].text = cm.Served.ToString();
+    }
+
+    void OnPrimary()
+    {
+        var cm = CurrencyManager.Instance;
+        if (cm != null && cm.Won)
+        {
+            cm.NextMilestone();
+            Hide();
+            return;
+        }
+        GameFlow.Restart();
+    }
+}

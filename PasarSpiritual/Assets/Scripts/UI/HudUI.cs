@@ -1,0 +1,364 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+// HUD layar 01 + katalog modal 02 + banner mode bersihkan 03 (aksi hapus menyusul)
+public class HudUI : MonoBehaviour
+{
+    public BuildingPlacer placer;
+
+    // harga perluas lahan (+2 petak per sisi)
+    const int ExpandCost = 40;
+
+    RectTransform canvasRt;
+    CanvasGroup group;
+    Text energyValue;
+    Image energyFill;
+    Text reputationText;
+    Text energyTarget, sessionText;
+    CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel;
+    bool paused;
+    readonly List<Text> rowPrice = new List<Text>();
+    readonly List<Text> rowName = new List<Text>();
+    readonly List<Image> rowLines = new List<Image>();
+    int selected = -1;
+    bool shown, cleaning;
+    public static bool Paused { get; private set; }
+
+    void Awake()
+    {
+        Time.timeScale = 1f;   // jaga-jaga kalau sesi sebelumnya keluar saat jeda
+        UIKit.EnsureEventSystem();
+        BuildCanvas();
+        BuildIdentity();
+        BuildEnergy();
+        BuildTopRight();
+        BuildKontrol();
+        BuildActionBar();
+        BuildCatalog();
+        BuildCleanBanner();
+        BuildPause();
+        var hintBox = UIKit.Anchored(canvasRt, "hint", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 20f), new Vector2(940f, 32f));
+        UIKit.Plate(hintBox, "plate", 940, 32, 0, 0, 0.55f);
+        UIKit.Label(hintBox, "Klik kiri memasang · klik aset memindah · T putar · klik kanan jual 40%", 14, UIKit.Text, 12, 6, 900);
+        SetVisible(false);
+    }
+
+    void BuildCanvas()
+    {
+        var go = new GameObject("HUD Canvas");
+        go.transform.SetParent(transform, false);
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10;
+        canvas.pixelPerfect = true;
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(UIKit.ReferenceW, UIKit.ReferenceH);
+        scaler.matchWidthOrHeight = 1f;
+        go.AddComponent<GraphicRaycaster>();
+        canvasRt = (RectTransform)go.transform;
+        group = go.AddComponent<CanvasGroup>();
+    }
+
+    void SetVisible(bool on)
+    {
+        shown = on;
+        group.alpha = on ? 1f : 0f;
+        group.blocksRaycasts = on;
+        // HUD disembunyikan (end screen / belum mulai) → jeda jangan sampai nyangkut
+        if (!on && paused)
+        {
+            paused = false;
+            Paused = false;
+            pausePanel.alpha = 0f;
+            pausePanel.blocksRaycasts = false;
+            Time.timeScale = 1f;
+        }
+    }
+
+    void BuildIdentity()
+    {
+        UIKit.Plate(canvasRt, "id-plate", 360, 76, 30, 26, 0.6f);
+        UIKit.Label(canvasRt, "Pasar Spiritual", 22, UIKit.Text, 40, 36, 340, TextAnchor.UpperLeft, true);
+        sessionText = UIKit.Label(canvasRt, "Sesi 1 · Pasar Nusantara", 14, UIKit.Muted, 40, 66, 340);
+    }
+
+    void BuildEnergy()
+    {
+        var box = UIKit.Anchored(canvasRt, "energi", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -30f), new Vector2(300f, 120f));
+        var plate = UIKit.Plate(box, "plate", 320, 132, -10, -6, 0.6f);
+        plate.transform.SetAsFirstSibling();
+        UIKit.Label(box, "Energi spiritual", 14, UIKit.Muted, 0, 0, 300, TextAnchor.UpperCenter);
+        energyValue = UIKit.Label(box, "40", 48, UIKit.Text, 40, 18, 120, TextAnchor.UpperRight, true);
+        energyTarget = UIKit.Label(box, "/ 100", 17, UIKit.Faint, 166, 48, 90);
+        UIKit.Rect(box, "track", 220, 3, 40, 80, UIKit.Raised);
+        energyFill = UIKit.Rect(box, "value", 88, 3, 40, 80, UIKit.Accent);
+        reputationText = UIKit.Label(box, "Reputasi 100", 13, UIKit.Faint, 0, 94, 300, TextAnchor.UpperCenter);
+    }
+
+    void BuildTopRight()
+    {
+        var opt = UIKit.ClickArea(canvasRt, "btn-opsi", 80, 30, 1700, 36);
+        var rt = (RectTransform)opt.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(-40f, -36f);
+        UIKit.Label(opt.transform, "Opsi", 15, UIKit.Muted, 0, 4, 80, TextAnchor.UpperRight);
+        opt.onClick.AddListener(() =>
+        {
+            if (kontrolPanel == null) return;
+            bool on = kontrolPanel.alpha < 0.5f;
+            kontrolPanel.alpha = on ? 1f : 0f;
+        });
+        UIKit.Rect(canvasRt, "top-rule", 1840, 1, 40, 108, UIKit.Border);
+    }
+
+    void BuildKontrol()
+    {
+        var panel = UIKit.Anchored(canvasRt, "kontrol-panel", new Vector2(1f, 1f), new Vector2(1f, 1f),
+            new Vector2(-40f, -430f), new Vector2(300f, 376f));
+        kontrolPanel = panel.gameObject.AddComponent<CanvasGroup>();
+        var kplate = UIKit.Plate(panel, "plate", 324, 404, -12, -10, 0.62f);
+        kplate.transform.SetAsFirstSibling();
+        UIKit.Label(panel, "Kontrol", 14, UIKit.Muted, 0, 0, 300);
+        string[,] keys =
+        {
+            { "W A S D", "Geser kamera" },
+            { "Scroll", "Zoom" },
+            { "Seret tengah", "Putar kamera" },
+            { "Q · E", "Putar" },
+            { "R · F", "Miringkan" },
+            { "Klik kiri", "Pasang" },
+            { "Klik aset", "Pindah" },
+            { "T", "Putar 90°" },
+            { "Klik kanan", "Jual 40%" },
+            { "Home", "Reset kamera" }
+        };
+        for (int i = 0; i < keys.GetLength(0); i++)
+        {
+            float y = 34 + i * 32;
+            UIKit.Label(panel, keys[i, 0], 15, UIKit.Text, 0, y, 110);
+            UIKit.Label(panel, keys[i, 1], 15, UIKit.Faint, 120, y, 180);
+            UIKit.Rect(panel, "rule", 300, 1, 0, y + 26, UIKit.Rule);
+        }
+    }
+
+    void BuildActionBar()
+    {
+        var bar = UIKit.Anchored(canvasRt, "aksi", new Vector2(1f, 0f), new Vector2(1f, 0f),
+            new Vector2(-40f, 40f), new Vector2(570f, 44f));
+        var plate = UIKit.Plate(bar, "plate", 590, 64, -10, -10, 0.6f);
+        plate.transform.SetAsFirstSibling();
+
+        var build = UIKit.ClickArea(bar, "btn-bangun", 170, 44, 0, 0);
+        UIKit.Rect(build.transform, "bg", 170, 44, 0, 0, UIKit.Text, 44f);
+        UIKit.Label(build.transform, "Bangun", 16, UIKit.Ground, 0, 12, 170, TextAnchor.UpperCenter, true);
+        build.onClick.AddListener(() => SetCatalog(true));
+
+        var clean = UIKit.ClickArea(bar, "btn-bersihkan", 190, 44, 190, 0);
+        UIKit.Rect(clean.transform, "bg", 190, 44, 0, 0, UIKit.Raised, 44f);
+        UIKit.Label(clean.transform, "Bersihkan", 16, UIKit.Text, 0, 12, 190, TextAnchor.UpperCenter);
+        clean.onClick.AddListener(ToggleClean);
+
+        var expand = UIKit.ClickArea(bar, "btn-perluas", 170, 44, 400, 0);
+        UIKit.Rect(expand.transform, "bg", 170, 44, 0, 0, UIKit.Raised, 44f);
+        UIKit.Label(expand.transform, "Perluas " + ExpandCost, 16, UIKit.Text, 0, 12, 170, TextAnchor.UpperCenter);
+        expand.onClick.AddListener(ExpandLand);
+    }
+
+    // +2 petak tiap sisi lahan; bangunan lama tidak bergeser
+    void ExpandLand()
+    {
+        var gm = GridManager.Instance;
+        if (gm == null || gm.FullyExpanded) return;
+        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.Spend(ExpandCost)) return;
+        gm.Expand();
+    }
+
+    void ToggleClean()
+    {
+        if (placer != null) placer.ToggleCleaning();
+        cleaning = placer != null && placer.Cleaning;
+        if (cleanBanner != null)
+        {
+            cleanBanner.alpha = cleaning ? 1f : 0f;
+            cleanBanner.blocksRaycasts = cleaning;
+        }
+    }
+
+    void BuildCatalog()
+    {
+        var root = UIKit.Anchored(canvasRt, "katalog", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        UIKit.Stretch(root);
+        catalog = root.gameObject.AddComponent<CanvasGroup>();
+
+        var scrim = UIKit.ClickArea(root, "scrim", 0, 0, 0, 0);
+        UIKit.Stretch((RectTransform)scrim.transform);
+        scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.72f);
+        scrim.onClick.AddListener(() => SetCatalog(false));
+
+        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 660f));
+        var bg = panel.gameObject.AddComponent<Image>();
+        bg.sprite = UIKit.Rounded;
+        bg.type = Image.Type.Sliced;
+        bg.color = UIKit.Surface;
+
+        UIKit.Label(panel, "Bangunan", 22, UIKit.Text, 24, 24, 260, TextAnchor.UpperLeft, true);
+        UIKit.Label(panel, placer != null ? placer.catalog.Length.ToString() : "0", 13, UIKit.Faint, 460, 32, 48, TextAnchor.UpperRight);
+        UIKit.Rect(panel, "head-rule", 492, 1, 24, 64, UIKit.Border);
+
+        if (placer == null) { catalog.alpha = 0f; return; }
+        for (int i = 0; i < placer.catalog.Length; i++)
+        {
+            int idx = i;
+            var d = placer.catalog[i];
+            float y = 74 + i * 58f;
+
+            var row = UIKit.ClickArea(panel, "row-" + d.label, 540, 58, 0, y);
+            row.onClick.AddListener(() => Pick(idx));
+
+            string kind = string.IsNullOrEmpty(d.kind) ? (d.production ? "Essential" : "Dekoratif") : d.kind;
+            if (d.production && !string.IsNullOrEmpty(d.item)) kind += " · " + d.item;
+
+            var name = UIKit.Label(panel, d.label, 15, UIKit.Text, 24, y, 300);
+            UIKit.Label(panel, kind, 12, kind.StartsWith("Essential") ? UIKit.Accent : UIKit.Dim, 24, y + 20, 300);
+            var price = UIKit.Label(panel, d.cost.ToString(), 15, UIKit.Accent, 456, y + 4, 60, TextAnchor.UpperRight, true);
+            var selLine = UIKit.Rect(panel, "sel", 110, 1, 24, y + 42, UIKit.Accent);
+            selLine.enabled = false;
+            if (i < placer.catalog.Length - 1) UIKit.Rect(panel, "rule", 492, 1, 24, y + 50, UIKit.Rule);
+
+            rowName.Add(name);
+            rowPrice.Add(price);
+            rowLines.Add(selLine);
+        }
+        UIKit.Label(panel, "Esc menutup katalog", 12, UIKit.Dim, 24, 622, 300);
+        catalog.alpha = 0f;
+        // scrim katalog selebar layar: kalau blocksRaycasts dibiarkan true (default
+        // CanvasGroup), dia menelan SEMUA klik HUD walau tak terlihat
+        catalog.blocksRaycasts = false;
+    }
+
+    void Pick(int index)
+    {
+        placer.Select(index);
+        selected = index;
+        for (int i = 0; i < rowLines.Count; i++)
+        {
+            rowLines[i].enabled = i == selected;
+            rowLines[i].rectTransform.sizeDelta = new Vector2(Mathf.Max(60f, rowName[i].preferredWidth), 1f);
+        }
+        SetCatalog(false);
+    }
+
+    void SetCatalog(bool on)
+    {
+        if (catalog == null) return;
+        catalog.alpha = on ? 1f : 0f;
+        catalog.blocksRaycasts = on;
+        if (on) ToggleCleanOff();
+    }
+
+    void ToggleCleanOff()
+    {
+        if (!cleaning) return;
+        ToggleClean();
+    }
+
+    // menu jeda: Esc
+    void BuildPause()
+    {
+        var root = UIKit.Anchored(canvasRt, "jeda", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        UIKit.Stretch(root);
+        pausePanel = root.gameObject.AddComponent<CanvasGroup>();
+
+        var scrim = UIKit.ClickArea(root, "scrim", 0, 0, 0, 0);
+        UIKit.Stretch((RectTransform)scrim.transform);
+        scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
+
+        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 244f));
+        var bg = panel.gameObject.AddComponent<Image>();
+        bg.sprite = UIKit.Rounded;
+        bg.type = Image.Type.Sliced;
+        bg.color = UIKit.Surface;
+
+        UIKit.Label(panel, "Jeda", 24, UIKit.Text, 28, 26, 300, TextAnchor.UpperLeft, true);
+        UIKit.Label(panel, "Pasar berhenti sejenak.", 14, UIKit.Muted, 28, 62, 300);
+        UIKit.Rect(panel, "rule", 304, 1, 28, 92, UIKit.Border);
+
+        var resume = UIKit.ClickArea(panel, "btn-lanjut", 304, 44, 28, 112);
+        UIKit.Rect(resume.transform, "bg", 304, 44, 0, 0, UIKit.Text, 44f);
+        UIKit.Label(resume.transform, "Lanjut", 16, UIKit.Ground, 0, 12, 304, TextAnchor.UpperCenter, true);
+        resume.onClick.AddListener(TogglePause);
+
+        var quit = UIKit.ClickArea(panel, "btn-keluar", 304, 44, 28, 170);
+        UIKit.Rect(quit.transform, "bg", 304, 44, 0, 0, UIKit.Raised, 44f);
+        UIKit.Label(quit.transform, "Keluar ke menu", 16, UIKit.Text, 0, 12, 304, TextAnchor.UpperCenter);
+        quit.onClick.AddListener(() => { Time.timeScale = 1f; GameFlow.ToMenu(); });
+
+        pausePanel.alpha = 0f;
+        pausePanel.blocksRaycasts = false;
+    }
+
+    void TogglePause()
+    {
+        if (!shown) return;   // HUD tersembunyi (end screen / belum mulai) → tak boleh jeda
+        paused = !paused;
+        Paused = paused;
+        pausePanel.alpha = paused ? 1f : 0f;
+        pausePanel.blocksRaycasts = paused;
+        Time.timeScale = paused ? 0f : 1f;
+    }
+
+    void BuildCleanBanner()
+    {
+        var banner = UIKit.Anchored(canvasRt, "clean-banner", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -160f), new Vector2(560f, 64f));
+        var bg = banner.gameObject.AddComponent<Image>();
+        bg.sprite = UIKit.Rounded;
+        bg.type = Image.Type.Sliced;
+        bg.color = UIKit.Surface;
+        cleanBanner = banner.gameObject.AddComponent<CanvasGroup>();
+        UIKit.Label(banner, "Mode bersihkan", 18, UIKit.Text, 24, 18, 220);
+        UIKit.Label(banner, "·", 18, UIKit.Dim, 220, 18, 20);
+        UIKit.Label(banner, "5 spirit per aset", 16, UIKit.Accent, 248, 20, 240);
+        cleanBanner.alpha = 0f;
+        cleanBanner.blocksRaycasts = false;
+    }
+
+    void Update()
+    {
+        var session = GameSession.Instance;
+        var cmCheck = CurrencyManager.Instance;
+        bool over = cmCheck != null && (cmCheck.Won || cmCheck.Lost);
+        bool shouldShow = session != null && session.Started && !over;
+        if (shouldShow != shown) SetVisible(shouldShow);
+        if (over && catalog != null && catalog.alpha > 0.5f) SetCatalog(false);
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (paused) TogglePause();
+            else if (catalog != null && catalog.alpha > 0.5f) SetCatalog(false);
+            else if (cleaning) ToggleClean();
+            else if (placer == null || !placer.Busy) TogglePause();   // ghost/move aktif → biar placer yang batalkan
+        }
+
+        var cm = CurrencyManager.Instance;
+        if (cm == null) return;
+        energyValue.text = cm.Energy.ToString();
+        energyTarget.text = "/ " + cm.winEnergy;
+        sessionText.text = "Sesi " + cm.milestone + " · Pasar Nusantara";
+        float ratio = Mathf.Clamp01((float)cm.Energy / cm.winEnergy);
+        energyFill.rectTransform.sizeDelta = new Vector2(220f * ratio, 3f);
+        reputationText.text = "Reputasi " + cm.Reputation;
+
+        if (placer == null) return;
+        for (int i = 0; i < rowPrice.Count && i < placer.catalog.Length; i++)
+        {
+            bool afford = cm.CanAfford(placer.catalog[i].cost);
+            rowPrice[i].color = afford ? UIKit.Accent : UIKit.Dim;
+            rowName[i].color = afford ? UIKit.Text : UIKit.Faint;
+        }
+    }
+}
