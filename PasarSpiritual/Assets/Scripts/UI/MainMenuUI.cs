@@ -52,7 +52,7 @@ public class MainMenuUI : MonoBehaviour
         UIKit.Label(root, "Tugas Game Development", 12, UIKit.Dim, 120, 1014, 400);
 
         // fakta sesi, kanan bawah
-        string[,] facts = { { "Bangunan tersedia", "9" }, { "Roh pedagang", "2" }, { "Durasi sesi", "10–15 menit" } };
+        string[,] facts = { { "Bangunan tersedia", "9" }, { "Roh Nusantara", "2 jenis" }, { "Durasi sesi", "10–15 menit" } };
         for (int i = 0; i < facts.GetLength(0); i++)
         {
             float y = 700 + i * 46;

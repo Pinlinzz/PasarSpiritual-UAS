@@ -1,12 +1,11 @@
 using UnityEngine;
 
-// Diagnostik build: F1 = dump state ke Player.log (buat nelusuri input yang mati).
-// Aman ditinggal di build rilis: cuma nulis log saat F1 ditekan.
+// Diagnostik editor-only: F1 = dump state ke console. Tidak aktif di build rilis.
 public class DiagProbe : MonoBehaviour
 {
+#if UNITY_EDITOR
     void Update()
     {
-        // log tiap tombol ditekan: bukti keyboard nyampe ke Unity atau tidak
         if (Input.anyKeyDown)
             Debug.Log("[Diag] key inputString='" + Input.inputString + "'"
                 + " W=" + Input.GetKey(KeyCode.W) + " A=" + Input.GetKey(KeyCode.A)
@@ -33,4 +32,5 @@ public class DiagProbe : MonoBehaviour
     {
         Debug.Log("[Diag] focus=" + has + " ts=" + Time.timeScale);
     }
+#endif
 }
