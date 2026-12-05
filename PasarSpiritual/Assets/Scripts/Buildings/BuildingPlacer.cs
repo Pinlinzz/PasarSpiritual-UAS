@@ -161,10 +161,17 @@ public class BuildingPlacer : MonoBehaviour
         var ray = cam.ScreenPointToRay(Input.mousePosition);
         if (!Physics.Raycast(ray, out var hit, 300f)) return;
 
-        var cell = GridManager.Instance.ClosestCell(hit.point);
-        bool ok = GridManager.Instance.CanPlace(cell.x, cell.y, moving.sizeX, moving.sizeY);
+        float snap = 0.25f;
+        Vector3 snapped = new Vector3(
+            Mathf.Round(hit.point.x / snap) * snap,
+            0f,
+            Mathf.Round(hit.point.z / snap) * snap);
+        var cell = GridManager.Instance.ClosestCell(snapped);
 
-        moving.transform.position = GridManager.Instance.GridToWorld(cell.x, cell.y) + moveOffset;
+        moving.transform.position = snapped + moveOffset;
+        var mr = moving.GetComponentInChildren<Renderer>();
+        Bounds mb = mr != null ? mr.bounds : new Bounds(snapped, Vector3.one);
+        bool ok = GridManager.Instance.CanPlaceBounds(mb, moving);
         Tint(moving.gameObject, ok ? validColor : invalidColor);
 
         if (!Input.GetMouseButtonDown(0) || !ok) return;
@@ -193,7 +200,8 @@ public class BuildingPlacer : MonoBehaviour
     void Place(Def d, int x, int y)
     {
         if (CurrencyManager.Instance != null && !CurrencyManager.Instance.Spend(d.cost)) return;
-        var go = Instantiate(d.prefab, GridManager.Instance.GridToWorld(x, y) + ghostOffset, Quaternion.identity);
+        Vector3 spawnPos = ghost != null ? ghost.transform.position : (GridManager.Instance.GridToWorld(x, y) + ghostOffset);
+        var go = Instantiate(d.prefab, spawnPos, Quaternion.identity);
         go.transform.localScale = Vector3.one * d.scale;
         go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         var b = go.GetComponent<Building>();
