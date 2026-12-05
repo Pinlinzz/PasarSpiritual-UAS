@@ -6,6 +6,19 @@ public static class GridPath
 {
     static readonly Vector2Int[] Dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
+    public static List<Vector3> Find(Vector3 fromWorld, Vector3 toWorld)
+    {
+        var gm = GridManager.Instance;
+        if (gm == null) return new List<Vector3> { toWorld };
+        var start = gm.ClosestCell(fromWorld);
+        var goal = gm.ClosestCell(toWorld);
+        var cells = FindPath(start, goal);
+        if (cells == null || cells.Count == 0) return new List<Vector3> { toWorld };
+        var worldPath = new List<Vector3>(cells.Count);
+        foreach (var c in cells) worldPath.Add(gm.CellCenter(c.x, c.y));
+        return worldPath;
+    }
+
     public static List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal)
     {
         var gm = GridManager.Instance;

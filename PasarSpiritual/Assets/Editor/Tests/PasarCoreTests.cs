@@ -192,7 +192,7 @@ public class PasarCoreTests
         gm.gridHeight = 10;
         gm.maxWidth = 20;
         gm.maxHeight = 20;
-        gmGo.SendMessage("Awake");
+        gm.InitForTest();
 
         var bGo = new GameObject("BuildingTest");
         var b = bGo.AddComponent<Building>();
@@ -218,7 +218,7 @@ public class PasarCoreTests
         gm.gridHeight = 6;
         gm.maxWidth = 6;
         gm.maxHeight = 6;
-        gmGo.SendMessage("Awake");
+        gm.InitForTest();
 
         var pathGo = new GameObject("PathTile");
         var pathB = pathGo.AddComponent<Building>();

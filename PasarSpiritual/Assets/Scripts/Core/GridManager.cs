@@ -20,7 +20,12 @@ public class GridManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null) { Destroy(gameObject); return; }
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        InitForTest();
+    }
+
+    public void InitForTest()
+    {
         Instance = this;
         maxWidth = Mathf.Max(maxWidth, gridWidth);
         maxHeight = Mathf.Max(maxHeight, gridHeight);
