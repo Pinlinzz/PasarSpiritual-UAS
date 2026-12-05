@@ -14,7 +14,8 @@ flowchart TB
     T10["Task 10 (Paket A): Export 8 .blend + Ikon Stan + Lampu di Path_Batu"] --> T11["Task 11 (Paket B): Roh Singgah di Kolam/Gazebo + Klik Bubble Bonus"]
     T11 --> T12["Task 12 (Paket C): TimeOfDayController + Dial Pagi-Malam di HUD"]
     T12 --> T13["Task 13: Oboro-Style UI (Slide Bar + Thumbnail Bangunan + Search + Dock)"]
-    T13 --> GATE{"run_tests (EditMode PASS) & git push"}
+    T13 --> T14["Task 14: Native Juice (Bounce), Wireframe Highlight, Fireworks VFX"]
+    T14 --> GATE{"run_tests (EditMode PASS) & git push"}
 ```
 
 ---
@@ -77,3 +78,20 @@ flowchart TB
 - [ ] **Step 2:** Tulis EditMode test `HudUI_CatalogFilter_MatchesCategoryAndSearch()` (RED).
 - [ ] **Step 3:** Implementasi horizontal slide bar + kartu thumbnail + filter kategori/search di `HudUI.cs` (GREEN).
 - [ ] **Step 4:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
+
+---
+
+### Task 14: Native *Oboro no Ichi* Juice, Selection Wireframe & Fireworks VFX (Built-in RP)
+
+**Goal:** Mengimplementasikan ulang efek visual & *game feel* kunci dari *Oboro no Ichi Demo* secara native di C# (Built-in RP, tanpa plugin berbayar): animasi *pop-in / bounce* saat taruh/upgrade bangunan (`DOTween`-style), kotak wireframe emas saat seleksi (`OutlineFx`-style), dan `ParticleSystem` kembang api malam/milestone (`OccaSoftware.Fireworks`-style). *(Catatan: Bloom/Frosted-Glass Blur ala URP opsional jika nanti migrasi ke URP.)*
+
+**Files:**
+- Create: `PasarSpiritual/Assets/Scripts/Core/TweenJuice.cs` (coroutine `AnimationCurve` untuk *pop-in/bounce* & *slide* UI)
+- Create: `PasarSpiritual/Assets/Prefabs/VFX/VFX_Fireworks.prefab` (`ParticleSystem` kembang api warna-warni saat malam/milestone)
+- Modify: `PasarSpiritual/Assets/Scripts/UI/StallUpgradeCardUI.cs` (tambah `LineRenderer` golden wireframe bounding box di sekitar stan terpilih)
+- Modify: `PasarSpiritual/Assets/Scripts/Buildings/BuildingPlacer.cs` (picu `TweenJuice.PopIn` saat taruh bangunan)
+- Test: `PasarSpiritual/Assets/Editor/Tests/PasarCoreTests.cs` (`TweenJuice_PopInCurve_StartsAtZeroAndEndsAtOne`)
+
+- [ ] **Step 1:** Tulis EditMode test `TweenJuice_PopInCurve_StartsAtZeroAndEndsAtOne()` (RED).
+- [ ] **Step 2:** Implementasi `TweenJuice.cs`, `LineRenderer` golden wireframe di `StallUpgradeCardUI.cs`, dan `VFX_Fireworks.prefab` (GREEN).
+- [ ] **Step 3:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
