@@ -9,6 +9,13 @@ public class LockedAreaFog : MonoBehaviour
 
     readonly Transform[] curtains = new Transform[4];
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoSpawn()
+    {
+        if (GridManager.Instance != null && FindFirstObjectByType<LockedAreaFog>() == null)
+            new GameObject("LockedAreaFog").AddComponent<LockedAreaFog>();
+    }
+
     void Start()
     {
         if (GridManager.Instance != null)
@@ -45,6 +52,14 @@ public class LockedAreaFog : MonoBehaviour
             var col = go.GetComponent<Collider>();
             if (col != null) DestroyImmediate(col);
             var mat = new Material(Shader.Find("Standard"));
+            mat.SetFloat("_Mode", 3f);
+            mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetInt("_ZWrite", 0);
+            mat.DisableKeyword("_ALPHATEST_ON");
+            mat.EnableKeyword("_ALPHABLEND_ON");
+            mat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            mat.renderQueue = 3000;
             mat.color = fogColor;
             go.GetComponent<Renderer>().sharedMaterial = mat;
             curtains[idx] = go.transform;

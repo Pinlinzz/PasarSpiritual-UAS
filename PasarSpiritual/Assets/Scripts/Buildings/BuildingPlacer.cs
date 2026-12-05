@@ -106,20 +106,25 @@ public class BuildingPlacer : MonoBehaviour
         var ray = cam.ScreenPointToRay(Input.mousePosition);
         if (!Physics.Raycast(ray, out var hit, 300f)) { ghost.SetActive(false); return; }
 
-        var cell = GridManager.Instance.ClosestCell(hit.point);
+        // Fluid micro-snap 0.25m agar bangunan bisa nempel rapat seperti Oboro no Ichi
+        float snap = 0.25f;
+        Vector3 snapped = new Vector3(
+            Mathf.Round(hit.point.x / snap) * snap,
+            0f,
+            Mathf.Round(hit.point.z / snap) * snap);
+        var cell = GridManager.Instance.ClosestCell(snapped);
         gx = cell.x; gy = cell.y;
 
         if (Input.GetKeyDown(KeyCode.T)) yaw = Mathf.Repeat(yaw + 90f, 360f);
 
-        var b = d.prefab.GetComponent<Building>();
-        int sx = b ? Mathf.Max(1, b.sizeX) : 1;
-        int sy = b ? Mathf.Max(1, b.sizeY) : 1;
-        bool afford = CurrencyManager.Instance == null || CurrencyManager.Instance.CanAfford(d.cost);
-        canPlace = GridManager.Instance.CanPlace(gx, gy, sx, sy) && afford;
-
         ghost.SetActive(true);
-        ghost.transform.position = GridManager.Instance.GridToWorld(gx, gy) + ghostOffset;
+        ghost.transform.position = snapped + ghostOffset;
         ghost.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+
+        var gr = ghost.GetComponentInChildren<Renderer>();
+        Bounds gb = gr != null ? gr.bounds : new Bounds(snapped, Vector3.one);
+        bool afford = CurrencyManager.Instance == null || CurrencyManager.Instance.CanAfford(d.cost);
+        canPlace = GridManager.Instance.CanPlaceBounds(gb) && afford;
         Tint(ghost, canPlace ? validColor : invalidColor);
 
         if (Input.GetMouseButtonDown(0) && canPlace) Place(d, gx, gy);

@@ -49,6 +49,7 @@ public class StallUpgradeCardUI : MonoBehaviour
             var wfGo = new GameObject("SelectionWireframe");
             wfGo.transform.SetParent(transform, false);
             wireframe = wfGo.AddComponent<LineRenderer>();
+            wireframe.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
             wireframe.useWorldSpace = true;
             wireframe.loop = true;
             wireframe.positionCount = 4;
