@@ -11,6 +11,7 @@ public class StallUpgradeCardUI : MonoBehaviour
     RectTransform cardRt;
     Text titleText, infoText, btnText;
     Button upgradeBtn;
+    LineRenderer wireframe;
 
     void Awake()
     {
@@ -24,6 +25,7 @@ public class StallUpgradeCardUI : MonoBehaviour
         IsVisible = true;
         EnsureUI();
         if (cardRt != null) cardRt.gameObject.SetActive(true);
+        UpdateWireframe(true);
         RefreshText();
     }
 
@@ -32,6 +34,34 @@ public class StallUpgradeCardUI : MonoBehaviour
         IsVisible = false;
         target = null;
         if (cardRt != null) cardRt.gameObject.SetActive(false);
+        UpdateWireframe(false);
+    }
+
+    void UpdateWireframe(bool show)
+    {
+        if (!show || target == null)
+        {
+            if (wireframe != null) wireframe.enabled = false;
+            return;
+        }
+        if (wireframe == null)
+        {
+            var wfGo = new GameObject("SelectionWireframe");
+            wfGo.transform.SetParent(transform, false);
+            wireframe = wfGo.AddComponent<LineRenderer>();
+            wireframe.useWorldSpace = true;
+            wireframe.loop = true;
+            wireframe.positionCount = 4;
+            wireframe.startWidth = wireframe.endWidth = 0.06f;
+            wireframe.startColor = wireframe.endColor = new Color(1f, 0.82f, 0.25f, 0.95f);
+        }
+        var c = target.transform.position;
+        float r = Mathf.Max(1f, target.sizeX) * 1.05f;
+        wireframe.enabled = true;
+        wireframe.SetPosition(0, c + new Vector3(-r, 0.08f, -r));
+        wireframe.SetPosition(1, c + new Vector3(r, 0.08f, -r));
+        wireframe.SetPosition(2, c + new Vector3(r, 0.08f, r));
+        wireframe.SetPosition(3, c + new Vector3(-r, 0.08f, r));
     }
 
     public void OnBuildingRemoved(Building b)

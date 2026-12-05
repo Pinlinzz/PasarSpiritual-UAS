@@ -340,4 +340,12 @@ public class PasarCoreTests
         Assert.IsFalse(HudUI.MatchesCatalogFilter("Stand Sesaji", "Essential", "Dekorasi", ""));
         Assert.IsFalse(HudUI.MatchesCatalogFilter("Lampu Jalan", "Dekoratif", "Dekorasi", "batik"));
     }
+
+    [Test]
+    public void TweenJuice_PopInCurve_StartsAtZeroAndEndsAtOne()
+    {
+        Assert.AreEqual(0f, TweenJuice.EvaluatePopIn(0f), 0.001f);
+        Assert.Greater(TweenJuice.EvaluatePopIn(0.6f), 1.0f, "Pop-in should overshoot slightly before settling.");
+        Assert.AreEqual(1f, TweenJuice.EvaluatePopIn(1f), 0.001f);
+    }
 }

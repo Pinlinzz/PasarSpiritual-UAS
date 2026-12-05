@@ -15,6 +15,7 @@ public static class Phase1VisualsSetup
         CreateVfxPrefab("Assets/Prefabs/VFX/VFX_PurchaseSparkle.prefab", new Color(1f, 0.84f, 0.35f, 0.9f), false, 20, 1.2f);
         CreateVfxPrefab("Assets/Prefabs/VFX/VFX_BuildDust.prefab", new Color(0.75f, 0.68f, 0.58f, 0.5f), false, 18, 0.9f);
         CreateVfxPrefab("Assets/Prefabs/VFX/VFX_SpiritAura.prefab", new Color(0.45f, 0.92f, 1f, 0.45f), true, 14, 0.4f);
+        CreateVfxPrefab("Assets/Prefabs/VFX/VFX_Fireworks.prefab", new Color(1f, 0.62f, 0.28f, 0.95f), false, 45, 5.5f);
 
         var scene = EditorSceneManager.OpenScene("Assets/Scenes/GameplayDemo.unity", OpenSceneMode.Single);
         RenderSettings.fog = true;
