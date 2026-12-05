@@ -85,4 +85,15 @@ public class CurrencyManager : MonoBehaviour
             Debug.Log($"WIN! Energi Spiritual mencapai {Energy}");
         }
     }
+
+    public void LoadState(int energy, int reputation, int loadedMilestone, int served)
+    {
+        Energy = Mathf.Max(0, energy);
+        Reputation = Mathf.Clamp(reputation, 0, 100);
+        milestone = Mathf.Max(1, loadedMilestone);
+        Served = Mathf.Max(0, served);
+        Won = false;
+        Lost = false;
+        winEnergy = Mathf.Max(TargetEnergy(), Energy + 100);
+    }
 }

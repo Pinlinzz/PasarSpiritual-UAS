@@ -233,4 +233,42 @@ public class PasarCoreTests
         Object.DestroyImmediate(pathGo);
         Object.DestroyImmediate(gmGo);
     }
+
+    [Test]
+    public void SaveManager_RoundTrip_PreservesEnergyMilestoneGridAndBuildings()
+    {
+        string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pasar_test_save.json");
+        var data = new PasarSaveData
+        {
+            gridWidth = 12,
+            gridHeight = 12,
+            energy = 145,
+            reputation = 92,
+            milestone = 2,
+            served = 18
+        };
+        data.buildings.Add(new SavedBuilding { buildingId = "Stand Sesaji", cellX = 3, cellY = 4, yaw = 90f, level = 2 });
+
+        Assert.IsTrue(SaveManager.Save(data, tmp));
+        Assert.IsTrue(SaveManager.TryLoad(tmp, out var loaded));
+        Assert.AreEqual(145, loaded.energy);
+        Assert.AreEqual(2, loaded.milestone);
+        Assert.AreEqual(12, loaded.gridWidth);
+        Assert.AreEqual(1, loaded.buildings.Count);
+        Assert.AreEqual("Stand Sesaji", loaded.buildings[0].buildingId);
+        Assert.AreEqual(2, loaded.buildings[0].level);
+
+        if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+    }
+
+    [Test]
+    public void SaveManager_CorruptOrMissingFile_ReturnsFalseWithoutThrowing()
+    {
+        Assert.IsFalse(SaveManager.TryLoad(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "nonexistent_pasar.json"), out _));
+
+        string corrupt = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pasar_corrupt.json");
+        System.IO.File.WriteAllText(corrupt, "{bad json");
+        Assert.IsFalse(SaveManager.TryLoad(corrupt, out _));
+        System.IO.File.Delete(corrupt);
+    }
 }
