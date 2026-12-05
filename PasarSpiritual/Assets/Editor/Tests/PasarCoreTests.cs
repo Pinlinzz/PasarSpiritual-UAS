@@ -281,7 +281,7 @@ public class PasarCoreTests
         gm.gridHeight = 6;
         gm.maxWidth = 6;
         gm.maxHeight = 6;
-        gmGo.SendMessage("Awake");
+        typeof(GridManager).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(gm, null);
 
         var pathGo = new GameObject("PathTile");
         var pathB = pathGo.AddComponent<Building>();

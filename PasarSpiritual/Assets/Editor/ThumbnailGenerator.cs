@@ -22,8 +22,7 @@ public static class ThumbnailGenerator
         {
             if (def.prefab == null) continue;
             Texture2D tex = AssetPreview.GetAssetPreview(def.prefab);
-            if (tex == null) tex = AssetPreview.GetMiniThumbnail(def.prefab);
-            if (tex == null) continue;
+            if (tex == null || !tex.isReadable) continue;
 
             byte[] png = tex.EncodeToPNG();
             if (png == null) continue;
