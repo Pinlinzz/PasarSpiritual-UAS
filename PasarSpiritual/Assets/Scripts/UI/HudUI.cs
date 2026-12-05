@@ -29,9 +29,19 @@ public class HudUI : MonoBehaviour
     {
         Time.timeScale = 1f;   // jaga-jaga kalau sesi sebelumnya keluar saat jeda
         UIKit.EnsureEventSystem();
+        if (Camera.main != null && Camera.main.GetComponent<AudioListener>() == null)
+            Camera.main.gameObject.AddComponent<AudioListener>();
+        if (MarketState.Instance == null)
+            new GameObject("MarketState").AddComponent<MarketState>();
+        if (FindFirstObjectByType<StallUpgradeCardUI>() == null)
+            gameObject.AddComponent<StallUpgradeCardUI>();
+        if (FindFirstObjectByType<SpiritSpeechBubbleUI>() == null)
+            gameObject.AddComponent<SpiritSpeechBubbleUI>();
+
         BuildCanvas();
         BuildIdentity();
         BuildEnergy();
+        BuildOboroControls();
         BuildTopRight();
         BuildKontrol();
         BuildActionBar();
@@ -119,6 +129,30 @@ public class HudUI : MonoBehaviour
             MarketState.Instance.ToggleSpeed();
             spdLbl.text = MarketState.Instance.SpeedMultiplier > 1.5f ? "2X" : "1X";
             spdLbl.color = MarketState.Instance.SpeedMultiplier > 1.5f ? UIKit.Accent : UIKit.Text;
+        });
+    }
+
+    void BuildOboroControls()
+    {
+        var saveBtn = UIKit.ClickArea(canvasRt, "btn-simpan", 96, 32, 40, 62);
+        var saveRt = (RectTransform)saveBtn.transform;
+        saveRt.anchorMin = saveRt.anchorMax = saveRt.pivot = Vector2.zero;
+        saveRt.anchoredPosition = new Vector2(40f, 62f);
+        UIKit.Plate(saveBtn.transform, "plate", 96, 32, 0, 0, 0.65f).transform.SetAsFirstSibling();
+        var saveLbl = UIKit.Label(saveBtn.transform, "Simpan", 13, UIKit.Text, 0, 7, 96, TextAnchor.UpperCenter, true);
+        saveBtn.onClick.AddListener(() =>
+        {
+            var data = new PasarSaveData
+            {
+                gridWidth = GridManager.Instance != null ? GridManager.Instance.gridWidth : 10,
+                gridHeight = GridManager.Instance != null ? GridManager.Instance.gridHeight : 10,
+                energy = CurrencyManager.Instance != null ? CurrencyManager.Instance.Energy : 40,
+                reputation = CurrencyManager.Instance != null ? CurrencyManager.Instance.Reputation : 100,
+                milestone = CurrencyManager.Instance != null ? CurrencyManager.Instance.milestone : 1,
+                served = CurrencyManager.Instance != null ? CurrencyManager.Instance.Served : 0
+            };
+            bool ok = SaveManager.Save(data);
+            saveLbl.text = ok ? "Tersimpan!" : "Gagal";
         });
     }
 

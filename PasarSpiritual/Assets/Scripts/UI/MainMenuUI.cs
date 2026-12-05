@@ -30,21 +30,23 @@ public class MainMenuUI : MonoBehaviour
 
         SettingsUI.Apply();
 
-        string[] items = { "Mulai", "Pengaturan", "Keluar" };
+        bool hasSave = SaveManager.HasValidSave();
+        string[] items = { "Mulai", "Lanjutkan", "Pengaturan", "Keluar" };
         for (int i = 0; i < items.Length; i++)
         {
-            float y = 596 + i * 58;
-            bool active = i == 0;
-            var btn = UIKit.ClickArea(root, "menu-" + items[i], 420, 52, 120, y - 4);
+            float y = 576 + i * 54;
+            bool active = i == 0 || (i == 1 && hasSave);
+            var btn = UIKit.ClickArea(root, "menu-" + items[i], 420, 50, 120, y - 4);
             UIKit.Label(btn.transform, items[i], 24, active ? UIKit.Text : UIKit.Faint, 0, 4, 420);
             var line = UIKit.Rect(btn.transform, "active", 88, 1, 0, 42, UIKit.Accent);
-            line.enabled = active;
+            line.enabled = i == 0;
 
             int idx = i;
             btn.onClick.AddListener(() =>
             {
                 if (idx == 0) GameFlow.Play();
-                else if (idx == 2) GameFlow.Quit();
+                else if (idx == 1) { if (hasSave) GameFlow.Play(); }
+                else if (idx == 3) GameFlow.Quit();
                 else SettingsUI.Open();
             });
         }

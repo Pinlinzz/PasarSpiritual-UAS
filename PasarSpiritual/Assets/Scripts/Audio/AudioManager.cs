@@ -45,6 +45,14 @@ public class AudioManager : MonoBehaviour
 
     public bool IsPlaying => isPlaying;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void AutoBoot()
+    {
+        if (Instance != null) return;
+        var go = new GameObject("AudioManager");
+        go.AddComponent<AudioManager>();
+    }
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -78,6 +86,12 @@ public class AudioManager : MonoBehaviour
             var loaded = Resources.LoadAll<AudioClip>("Audio/BGM");
             if (loaded != null && loaded.Length > 0) bgmTracks = loaded;
         }
+        if (sfxPlace == null) sfxPlace = Resources.Load<AudioClip>("Audio/SFX/sfx_place");
+        if (sfxSell == null) sfxSell = Resources.Load<AudioClip>("Audio/SFX/sfx_sell");
+        if (sfxPurchase == null) sfxPurchase = Resources.Load<AudioClip>("Audio/SFX/sfx_purchase");
+        if (sfxSpiritArrive == null) sfxSpiritArrive = Resources.Load<AudioClip>("Audio/SFX/sfx_spirit_arrive");
+        if (sfxUpgrade == null) sfxUpgrade = Resources.Load<AudioClip>("Audio/SFX/sfx_upgrade");
+        if (sfxUiClick == null) sfxUiClick = Resources.Load<AudioClip>("Audio/SFX/sfx_ui_click");
     }
 
     public static float LinearToDb(float linear01)
