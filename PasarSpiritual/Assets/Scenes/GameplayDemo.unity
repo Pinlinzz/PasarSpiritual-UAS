@@ -436,6 +436,46 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+  - label: Warung Dupa
+    prefab: {fileID: 558935149360688811, guid: ef58db5a2a80d45439a9b3f5dc84fa9d, type: 3}
+    cost: 20
+    scale: 1
+    production: 1
+    item: Dupa
+    kind: Essential
+    gate: 0
+    rewardMin: 4
+    rewardMax: 8
+  - label: Path Batu
+    prefab: {fileID: 861974616682505452, guid: ed66f817df0065546befc683b99f8bc1, type: 3}
+    cost: 5
+    scale: 1
+    production: 0
+    item: 
+    kind: Jalan
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+  - label: Lampion Gantung
+    prefab: {fileID: 4888359233156980090, guid: 4f80609b50919b0419bdec5d99e1bf67, type: 3}
+    cost: 12
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+  - label: Kolam Air
+    prefab: {fileID: 7436882853564578496, guid: b1884b0c6f206494990be725a9a5f0be, type: 3}
+    cost: 18
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
   validColor: {r: 0.2, g: 1, b: 0.3, a: 1}
   invalidColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   Cleaning: 0

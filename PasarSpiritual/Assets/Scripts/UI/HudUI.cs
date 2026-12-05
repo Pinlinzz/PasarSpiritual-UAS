@@ -291,7 +291,9 @@ public class HudUI : MonoBehaviour
         scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.72f);
         scrim.onClick.AddListener(() => SetCatalog(false));
 
-        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, 660f));
+        float rowH = (placer != null && placer.catalog.Length > 10) ? 44f : 58f;
+        float panelH = placer != null ? Mathf.Max(660f, 124f + placer.catalog.Length * rowH) : 660f;
+        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, panelH));
         var bg = panel.gameObject.AddComponent<Image>();
         bg.sprite = UIKit.Rounded;
         bg.type = Image.Type.Sliced;
@@ -306,9 +308,9 @@ public class HudUI : MonoBehaviour
         {
             int idx = i;
             var d = placer.catalog[i];
-            float y = 74 + i * 58f;
+            float y = 74 + i * rowH;
 
-            var row = UIKit.ClickArea(panel, "row-" + d.label, 540, 58, 0, y);
+            var row = UIKit.ClickArea(panel, "row-" + d.label, 540, rowH, 0, y);
             row.onClick.AddListener(() => Pick(idx));
 
             string kind = string.IsNullOrEmpty(d.kind) ? (d.production ? "Essential" : "Dekoratif") : d.kind;

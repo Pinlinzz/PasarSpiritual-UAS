@@ -134,6 +134,10 @@ public class BuildingPlacer : MonoBehaviour
         var b = hit.collider.GetComponentInParent<Building>();
         if (b == null || !b.placed) return;
 
+        var prod = b.GetComponent<ProductionBuilding>();
+        if (prod != null && StallUpgradeCardUI.Instance != null)
+            StallUpgradeCardUI.Instance.Show(prod);
+
         moving = b;
         moveHomePos = b.transform.position;
         moveHomeCell = GridManager.Instance.CellOf(b);
