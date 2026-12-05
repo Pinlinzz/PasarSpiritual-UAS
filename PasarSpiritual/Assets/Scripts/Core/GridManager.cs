@@ -33,6 +33,8 @@ public class GridManager : MonoBehaviour
         pathGrid = new bool[maxWidth, maxHeight];
         offX = (maxWidth - gridWidth) / 2;
         offY = (maxHeight - gridHeight) / 2;
+        if (Application.isPlaying && FindFirstObjectByType<LockedAreaFog>() == null)
+            new GameObject("LockedAreaFog").AddComponent<LockedAreaFog>();
     }
 
     public bool FullyExpanded => gridWidth >= maxWidth && gridHeight >= maxHeight;
