@@ -20,4 +20,5 @@ public class Building : MonoBehaviour
     public int appealBonus;
     public int appealRadius = 3;
     public bool isWalkablePath;
+    public bool allowOnPath;
 }

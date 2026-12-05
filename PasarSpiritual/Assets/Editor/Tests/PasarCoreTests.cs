@@ -271,4 +271,73 @@ public class PasarCoreTests
         Assert.IsFalse(SaveManager.TryLoad(corrupt, out _));
         System.IO.File.Delete(corrupt);
     }
+
+    [Test]
+    public void GridManager_AllowsLampOnStonePath()
+    {
+        var gmGo = new GameObject("GMPathLampTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 6;
+        gm.gridHeight = 6;
+        gm.maxWidth = 6;
+        gm.maxHeight = 6;
+        gmGo.SendMessage("Awake");
+
+        var pathGo = new GameObject("PathTile");
+        var pathB = pathGo.AddComponent<Building>();
+        pathB.isWalkablePath = true;
+        gm.PlaceBuilding(pathB, 2, 2);
+
+        Assert.IsTrue(gm.IsPath(2, 2));
+        Assert.IsTrue(gm.CanPlace(2, 2, 1, 1), "Lamp/building should be placeable on stone path tile.");
+
+        Object.DestroyImmediate(pathGo);
+        Object.DestroyImmediate(gmGo);
+    }
+
+    [Test]
+    public void SpiritSpeechBubble_ClickReward_RespectsCooldown()
+    {
+        var go = new GameObject("BubbleTest");
+        var bubble = go.AddComponent<SpiritSpeechBubbleUI>();
+        var cmGo = new GameObject("CMBubbleTest");
+        var cm = cmGo.AddComponent<CurrencyManager>();
+        int start = cm.Energy;
+
+        Assert.IsTrue(bubble.TryGrantClickReward(cm, 10f));
+        Assert.AreEqual(start + 2, cm.Energy);
+        Assert.IsFalse(bubble.TryGrantClickReward(cm, 12f), "Should block reward during cooldown.");
+        Assert.IsTrue(bubble.TryGrantClickReward(cm, 21f), "Should allow reward after cooldown.");
+
+        Object.DestroyImmediate(go);
+        Object.DestroyImmediate(cmGo);
+    }
+
+    [Test]
+    public void TimeOfDayController_CyclesPhasesAndRespectsLock()
+    {
+        var go = new GameObject("TimeTest");
+        var tod = go.AddComponent<TimeOfDayController>();
+        tod.SetPhase(DayPhase.Pagi);
+        Assert.AreEqual(DayPhase.Pagi, tod.CurrentPhase);
+
+        tod.NextPhase();
+        Assert.AreEqual(DayPhase.Siang, tod.CurrentPhase);
+
+        tod.ToggleLock();
+        Assert.IsTrue(tod.IsLocked);
+        tod.NextPhase();
+        Assert.AreEqual(DayPhase.Siang, tod.CurrentPhase, "Locked TimeOfDayController must not advance.");
+
+        Object.DestroyImmediate(go);
+    }
+
+    [Test]
+    public void HudUI_CatalogFilter_MatchesCategoryAndSearch()
+    {
+        Assert.IsTrue(HudUI.MatchesCatalogFilter("Stand Sesaji", "Essential", "Semua", ""));
+        Assert.IsTrue(HudUI.MatchesCatalogFilter("Stand Sesaji", "Essential", "Esensial", "sesaji"));
+        Assert.IsFalse(HudUI.MatchesCatalogFilter("Stand Sesaji", "Essential", "Dekorasi", ""));
+        Assert.IsFalse(HudUI.MatchesCatalogFilter("Lampu Jalan", "Dekoratif", "Dekorasi", "batik"));
+    }
 }

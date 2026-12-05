@@ -22,10 +22,21 @@ public class SpiritSpeechBubbleUI : MonoBehaviour
 
     Transform target;
     float hideAt;
+    float lastRewardTime = -10f;
     RectTransform bubbleRt;
     Text label;
 
+    public const float RewardCooldown = 10f;
+
     void Awake() => Instance = this;
+
+    public bool TryGrantClickReward(CurrencyManager cm, float now)
+    {
+        if (cm == null || now - lastRewardTime < RewardCooldown) return false;
+        lastRewardTime = now;
+        cm.Earn(2);
+        return true;
+    }
 
     public static string RandomLine(bool isLeluhur)
     {

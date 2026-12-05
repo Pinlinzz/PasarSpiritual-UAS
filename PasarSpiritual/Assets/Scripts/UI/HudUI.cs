@@ -25,6 +25,22 @@ public class HudUI : MonoBehaviour
     bool shown, cleaning;
     public static bool Paused { get; private set; }
 
+    public static bool MatchesCatalogFilter(string label, string kind, string activeTab, string search)
+    {
+        if (!string.IsNullOrEmpty(activeTab) && activeTab != "Semua")
+        {
+            if (activeTab == "Esensial" && kind != "Essential") return false;
+            if (activeTab == "Dekorasi" && kind != "Dekoratif") return false;
+            if (activeTab == "Jalan & Lampu" && !label.Contains("Jalan") && !label.Contains("Lampu") && !label.Contains("Lampion")) return false;
+        }
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            if (string.IsNullOrEmpty(label) || !label.ToLowerInvariant().Contains(search.Trim().ToLowerInvariant()))
+                return false;
+        }
+        return true;
+    }
+
     void Awake()
     {
         Time.timeScale = 1f;   // jaga-jaga kalau sesi sebelumnya keluar saat jeda
