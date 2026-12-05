@@ -1,0 +1,71 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// Kartu inspector ala Oboro no Ichi untuk melihat stok & upgrade stan (Lv 1..3)
+public class StallUpgradeCardUI : MonoBehaviour
+{
+    public static StallUpgradeCardUI Instance { get; private set; }
+
+    public bool IsVisible { get; private set; }
+    ProductionBuilding target;
+    RectTransform cardRt;
+    Text titleText, infoText, btnText;
+    Button upgradeBtn;
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    public void Show(ProductionBuilding stall)
+    {
+        if (stall == null) { Hide(); return; }
+        target = stall;
+        IsVisible = true;
+        EnsureUI();
+        if (cardRt != null) cardRt.gameObject.SetActive(true);
+        RefreshText();
+    }
+
+    public void Hide()
+    {
+        IsVisible = false;
+        target = null;
+        if (cardRt != null) cardRt.gameObject.SetActive(false);
+    }
+
+    public void OnBuildingRemoved(Building b)
+    {
+        if (b != null && b == target) Hide();
+    }
+
+    void EnsureUI()
+    {
+        if (cardRt != null || Camera.main == null) return;
+        var canvas = FindFirstObjectByType<Canvas>();
+        if (canvas == null) return;
+        cardRt = UIKit.Anchored((RectTransform)canvas.transform, "stall-upgrade-card",
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(300f, 128f));
+        UIKit.Plate(cardRt, "plate", 300, 128, 0, 0, 0.85f).transform.SetAsFirstSibling();
+        titleText = UIKit.Label(cardRt, "Stan", 16, UIKit.Text, 14, 12, 272, TextAnchor.UpperLeft, true);
+        infoText = UIKit.Label(cardRt, "Stok 0/2", 13, UIKit.Muted, 14, 38, 272);
+
+        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 272, 34, 14, 78);
+        UIKit.Rect(upgradeBtn.transform, "bg", 272, 34, 0, 0, UIKit.Accent, 16f);
+        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 13, UIKit.Ground, 0, 8, 272, TextAnchor.UpperCenter, true);
+        upgradeBtn.onClick.AddListener(() =>
+        {
+            if (target == null) { Hide(); return; }
+            if (target.TryUpgrade(CurrencyManager.Instance)) RefreshText();
+        });
+    }
+
+    void RefreshText()
+    {
+        if (target == null || titleText == null) return;
+        titleText.text = $"{target.itemName} (Lv {target.level})";
+        infoText.text = $"Stok: {target.Stock}/{target.maxStack} · Bonus: ×{target.RewardMultiplier:0.00}";
+        btnText.text = target.CanUpgrade ? $"Upgrade Lv {target.level + 1} ({target.UpgradeCost} Energi)" : "Level Maksimal";
+        if (upgradeBtn != null) upgradeBtn.interactable = target.CanUpgrade;
+    }
+}

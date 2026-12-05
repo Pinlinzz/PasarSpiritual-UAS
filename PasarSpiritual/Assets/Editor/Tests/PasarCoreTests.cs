@@ -106,4 +106,131 @@ public class PasarCoreTests
             Assert.GreaterOrEqual(light.range, 4f, $"{path} PointLight range must be >= 4.");
         }
     }
+
+    [Test]
+    public void MarketState_AppealMultiplier_IncreasesWhenDecorationInRadius()
+    {
+        var go = new GameObject("MarketStateTest");
+        var ms = go.AddComponent<MarketState>();
+        var decGo = new GameObject("PendopoTest");
+        var dec = decGo.AddComponent<Building>();
+        dec.appealBonus = 15;
+        dec.appealRadius = 3;
+
+        float mult = ms.CalculateRewardMultiplier(new Vector2Int(2, 2), new[] { new System.Tuple<Building, Vector2Int>(dec, new Vector2Int(0, 1)) });
+        Assert.AreEqual(1.15f, mult, 0.001f);
+
+        Object.DestroyImmediate(decGo);
+        Object.DestroyImmediate(go);
+    }
+
+    [Test]
+    public void MarketState_CloseMarket_PreventsMissedSalePenalty()
+    {
+        var go = new GameObject("MarketStateTest2");
+        var ms = go.AddComponent<MarketState>();
+        ms.SetMarketOpen(false);
+        Assert.IsFalse(ms.IsOpen);
+        Assert.IsFalse(ms.ShouldApplyMissedSalePenalty());
+
+        ms.SetMarketOpen(true);
+        Assert.IsTrue(ms.IsOpen);
+        Assert.IsTrue(ms.ShouldApplyMissedSalePenalty());
+
+        Object.DestroyImmediate(go);
+    }
+
+    [Test]
+    public void ProductionBuilding_Upgrade_ScalesRewardAndCapsAtLevel3()
+    {
+        var go = new GameObject("StallUpgradeTest");
+        var pb = go.AddComponent<ProductionBuilding>();
+        pb.cost = 20;
+        var cmGo = new GameObject("CMTest");
+        var cm = cmGo.AddComponent<CurrencyManager>();
+        cm.Earn(100);
+
+        Assert.AreEqual(1, pb.level);
+        Assert.AreEqual(1.0f, pb.RewardMultiplier, 0.001f);
+        Assert.IsTrue(pb.TryUpgrade(cm));
+        Assert.AreEqual(2, pb.level);
+        Assert.AreEqual(1.25f, pb.RewardMultiplier, 0.001f);
+
+        Assert.IsTrue(pb.TryUpgrade(cm));
+        Assert.AreEqual(3, pb.level);
+        Assert.AreEqual(1.50f, pb.RewardMultiplier, 0.001f);
+        Assert.IsFalse(pb.CanUpgrade);
+        Assert.IsFalse(pb.TryUpgrade(cm));
+
+        Object.DestroyImmediate(go);
+        Object.DestroyImmediate(cmGo);
+    }
+
+    [Test]
+    public void StallUpgradeCardUI_TargetDestroyedOrSold_HidesWithoutException()
+    {
+        var cardGo = new GameObject("UpgradeCardTest");
+        var card = cardGo.AddComponent<StallUpgradeCardUI>();
+        var stallGo = new GameObject("StallTest");
+        var pb = stallGo.AddComponent<ProductionBuilding>();
+
+        card.Show(pb);
+        Assert.IsTrue(card.IsVisible);
+        card.OnBuildingRemoved(pb);
+        Assert.IsFalse(card.IsVisible);
+
+        Object.DestroyImmediate(stallGo);
+        Object.DestroyImmediate(cardGo);
+    }
+
+    [Test]
+    public void GridManager_SymmetricExpand_PreservesExistingBuildingWorldPosAndCellOf()
+    {
+        var gmGo = new GameObject("GMTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 10;
+        gm.gridHeight = 10;
+        gm.maxWidth = 20;
+        gm.maxHeight = 20;
+        gmGo.SendMessage("Awake");
+
+        var bGo = new GameObject("BuildingTest");
+        var b = bGo.AddComponent<Building>();
+        Vector3 beforeWorld = gm.GridToWorld(2, 2);
+        gm.PlaceBuilding(b, 2, 2);
+
+        Assert.IsTrue(gm.Expand(2));
+        Assert.AreEqual(12, gm.gridWidth);
+        Vector2Int newCell = gm.CellOf(b);
+        Assert.AreEqual(new Vector2Int(3, 3), newCell);
+        Assert.AreEqual(beforeWorld, gm.GridToWorld(newCell.x, newCell.y));
+
+        Object.DestroyImmediate(bGo);
+        Object.DestroyImmediate(gmGo);
+    }
+
+    [Test]
+    public void GridPath_WeightedAStar_PrefersStonePathOverLongerGrass()
+    {
+        var gmGo = new GameObject("GMPathTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 6;
+        gm.gridHeight = 6;
+        gm.maxWidth = 6;
+        gm.maxHeight = 6;
+        gmGo.SendMessage("Awake");
+
+        var pathGo = new GameObject("PathTile");
+        var pathB = pathGo.AddComponent<Building>();
+        pathB.isWalkablePath = true;
+        for (int x = 0; x <= 4; x++) gm.PlaceBuilding(pathB, x, 2);
+
+        var path = GridPath.FindPath(new Vector2Int(0, 2), new Vector2Int(4, 2));
+        Assert.IsNotNull(path);
+        Assert.AreEqual(4, path.Count);
+        foreach (var step in path) Assert.AreEqual(2, step.y);
+
+        Object.DestroyImmediate(pathGo);
+        Object.DestroyImmediate(gmGo);
+    }
 }

@@ -96,6 +96,30 @@ public class HudUI : MonoBehaviour
         UIKit.Rect(box, "track", 220, 3, 40, 80, UIKit.Raised);
         energyFill = UIKit.Rect(box, "value", 88, 3, 40, 80, UIKit.Accent);
         reputationText = UIKit.Label(box, "Reputasi 100", 13, UIKit.Faint, 0, 94, 300, TextAnchor.UpperCenter);
+
+        // Toggle Pasar Terbuka / Tutup + 1X/2X Speed ala Oboro no Ichi
+        var mktBtn = UIKit.ClickArea(box, "btn-market-toggle", 160, 28, 10, 118);
+        var mktBg = UIKit.Rect(mktBtn.transform, "bg", 160, 28, 0, 0, UIKit.Surface, 14f);
+        var mktLbl = UIKit.Label(mktBtn.transform, "Pasar Terbuka", 12, UIKit.Accent, 0, 6, 160, TextAnchor.UpperCenter, true);
+        mktBtn.onClick.AddListener(() =>
+        {
+            if (MarketState.Instance == null) return;
+            MarketState.Instance.ToggleMarket();
+            bool open = MarketState.Instance.IsOpen;
+            mktLbl.text = open ? "Pasar Terbuka" : "Pasar Tutup";
+            mktLbl.color = open ? UIKit.Accent : UIKit.Muted;
+        });
+
+        var spdBtn = UIKit.ClickArea(box, "btn-speed-toggle", 70, 28, 180, 118);
+        UIKit.Rect(spdBtn.transform, "bg", 70, 28, 0, 0, UIKit.Surface, 14f);
+        var spdLbl = UIKit.Label(spdBtn.transform, "1X", 12, UIKit.Text, 0, 6, 70, TextAnchor.UpperCenter, true);
+        spdBtn.onClick.AddListener(() =>
+        {
+            if (MarketState.Instance == null) return;
+            MarketState.Instance.ToggleSpeed();
+            spdLbl.text = MarketState.Instance.SpeedMultiplier > 1.5f ? "2X" : "1X";
+            spdLbl.color = MarketState.Instance.SpeedMultiplier > 1.5f ? UIKit.Accent : UIKit.Text;
+        });
     }
 
     void BuildTopRight()

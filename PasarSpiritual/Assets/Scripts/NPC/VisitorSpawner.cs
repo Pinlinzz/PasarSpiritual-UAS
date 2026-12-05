@@ -12,8 +12,9 @@ public class VisitorSpawner : MonoBehaviour
 
     void Update()
     {
-        // NPC baru datang setelah player menekan Start
+        // NPC baru datang setelah player menekan Start dan pasar terbuka
         if (GameSession.Instance != null && !GameSession.Instance.Started) return;
+        if (MarketState.Instance != null && !MarketState.Instance.IsOpen) return;
 
         timer += Time.deltaTime;
         if (timer >= spawnInterval && alive < maxConcurrent && visitorPrefabs.Length > 0)

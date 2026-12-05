@@ -1,71 +1,67 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// BFS di grid: cukup untuk peta 10x10-12x12, tanpa package tambahan.
-// ponytail: BFS 4-arah (bukan A* berbobot); ganti ke A* kalau peta membesar.
+// Weighted A* di grid: jalan batu (cost 0.65) lebih diutamakan daripada rumput (cost 1.0)
 public static class GridPath
 {
-    static readonly Vector2Int[] dirs =
-    {
-        new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1)
-    };
+    static readonly Vector2Int[] Dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
-    public static List<Vector3> Find(Vector3 from, Vector3 to)
+    public static List<Vector2Int> FindPath(Vector2Int start, Vector2Int goal)
     {
-        var path = new List<Vector3>();
         var gm = GridManager.Instance;
-        if (gm == null) { path.Add(to); return path; }
+        if (gm == null || !gm.InBounds(start.x, start.y) || !gm.InBounds(goal.x, goal.y)) return null;
 
-        int sx, sy, tx, ty;
-        if (!gm.WorldToGrid(from, out sx, out sy) || !gm.WorldToGrid(to, out tx, out ty))
-        {
-            path.Add(to);
-            return path;
-        }
-
+        var open = new List<Vector2Int> { start };
         var cameFrom = new Dictionary<Vector2Int, Vector2Int>();
-        var queue = new Queue<Vector2Int>();
-        var start = new Vector2Int(sx, sy);
-        var goal = new Vector2Int(tx, ty);
-        queue.Enqueue(start);
+        var gScore = new Dictionary<Vector2Int, float> { [start] = 0f };
+        var fScore = new Dictionary<Vector2Int, float> { [start] = Heuristic(start, goal) };
+        var closed = new HashSet<Vector2Int>();
 
-        bool found = false;
-        while (queue.Count > 0)
+        while (open.Count > 0)
         {
-            var cur = queue.Dequeue();
-            if (cur == goal) { found = true; break; }
-
-            for (int d = 0; d < dirs.Length; d++)
+            int bestIdx = 0;
+            float bestF = fScore.TryGetValue(open[0], out var f0) ? f0 : float.MaxValue;
+            for (int i = 1; i < open.Count; i++)
             {
-                var next = cur + dirs[d];
-                if (!gm.InBounds(next.x, next.y)) continue;
-                if (gm.Blocked(next.x, next.y) && next != goal) continue;
-                if (cameFrom.ContainsKey(next)) continue;
-                cameFrom[next] = cur;
-                queue.Enqueue(next);
+                float fi = fScore.TryGetValue(open[i], out var val) ? val : float.MaxValue;
+                if (fi < bestF) { bestF = fi; bestIdx = i; }
+            }
+
+            var cur = open[bestIdx];
+            if (cur == goal)
+            {
+                var path = new List<Vector2Int>();
+                for (var p = cur; p != start; p = cameFrom[p]) path.Add(p);
+                path.Reverse();
+                return path;
+            }
+
+            open.RemoveAt(bestIdx);
+            closed.Add(cur);
+
+            foreach (var d in Dirs)
+            {
+                var n = cur + d;
+                if (!gm.InBounds(n.x, n.y) || closed.Contains(n)) continue;
+                if (n != goal && gm.Blocked(n.x, n.y)) continue;
+
+                float stepCost = gm.IsPath(n.x, n.y) ? 0.65f : 1.0f;
+                float tentativeG = gScore[cur] + stepCost;
+
+                if (!gScore.TryGetValue(n, out var oldG) || tentativeG < oldG)
+                {
+                    cameFrom[n] = cur;
+                    gScore[n] = tentativeG;
+                    fScore[n] = tentativeG + Heuristic(n, goal);
+                    if (!open.Contains(n)) open.Add(n);
+                }
             }
         }
+        return null;
+    }
 
-        if (!found)
-        {
-            // jalur tertutup: jalan lurus saja, jangan biarkan NPC diam selamanya
-            path.Add(to);
-            return path;
-        }
-
-        var cells = new List<Vector2Int>();
-        var c = goal;
-        while (c != start)
-        {
-            cells.Add(c);
-            c = cameFrom[c];
-        }
-        cells.Reverse();
-
-        for (int i = 0; i < cells.Count; i++)
-            path.Add(gm.CellCenter(cells[i].x, cells[i].y));
-
-        path.Add(to);
-        return path;
+    static float Heuristic(Vector2Int a, Vector2Int b)
+    {
+        return (Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y)) * 0.65f;
     }
 }

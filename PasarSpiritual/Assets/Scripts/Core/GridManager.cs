@@ -12,9 +12,10 @@ public class GridManager : MonoBehaviour
     public int maxHeight = 20;
 
     private Building[,] grid;
+    private bool[,] pathGrid;
 
-    // ponytail: offset tetap seumur hidup, perluasan cuma ke arah +x/+z.
-    // Kalau butuh perluasan simetris, migrasi posisi bangunan lama.
+    // offset simetris: saat Expand(step) dipanggil, offX/offY berkurang step/2
+    // sehingga bangunan yang sudah ada tetap berada di koordinat dunia yang persis sama.
     private int offX, offY;
 
     void Awake()
@@ -24,6 +25,7 @@ public class GridManager : MonoBehaviour
         maxWidth = Mathf.Max(maxWidth, gridWidth);
         maxHeight = Mathf.Max(maxHeight, gridHeight);
         grid = new Building[maxWidth, maxHeight];
+        pathGrid = new bool[maxWidth, maxHeight];
         offX = (maxWidth - gridWidth) / 2;
         offY = (maxHeight - gridHeight) / 2;
     }
@@ -33,10 +35,17 @@ public class GridManager : MonoBehaviour
     public bool Expand(int step = 2)
     {
         if (FullyExpanded) return false;
+        int prevW = gridWidth, prevH = gridHeight;
         gridWidth = Mathf.Min(maxWidth, gridWidth + step);
         gridHeight = Mathf.Min(maxHeight, gridHeight + step);
+        int growX = gridWidth - prevW;
+        int growY = gridHeight - prevH;
+        offX = Mathf.Max(0, offX - growX / 2);
+        offY = Mathf.Max(0, offY - growY / 2);
         return true;
     }
+
+    public bool IsPath(int x, int y) => InBounds(x, y) && pathGrid[x + offX, y + offY];
 
     // grid di-center di world origin
     public Vector3 GridToWorld(int x, int y)
@@ -68,7 +77,10 @@ public class GridManager : MonoBehaviour
     {
         for (int i = 0; i < building.sizeX; i++)
             for (int j = 0; j < building.sizeY; j++)
-                grid[x + i + offX, y + j + offY] = building;
+            {
+                if (building.isWalkablePath) pathGrid[x + i + offX, y + j + offY] = true;
+                else grid[x + i + offX, y + j + offY] = building;
+            }
     }
 
     public void RemoveBuilding(Building building)
