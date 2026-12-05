@@ -69,4 +69,41 @@ public class PasarCoreTests
         }
         Assert.IsTrue(foundStandSesaji, "Stand Sesaji entry missing from catalog.");
     }
+
+    [Test]
+    public void AudioManager_LinearToDb_ClampsAndConvertsCorrectly()
+    {
+        Assert.AreEqual(-80f, AudioManager.LinearToDb(0f), 0.01f);
+        Assert.AreEqual(0f, AudioManager.LinearToDb(1f), 0.01f);
+        Assert.Less(AudioManager.LinearToDb(0.5f), 0f);
+        Assert.Greater(AudioManager.LinearToDb(0.5f), -80f);
+    }
+
+    [Test]
+    public void AudioManager_WrapTrackIndex_WrapsForwardAndBackward()
+    {
+        Assert.AreEqual(0, AudioManager.WrapTrackIndex(3, 3));
+        Assert.AreEqual(2, AudioManager.WrapTrackIndex(-1, 3));
+        Assert.AreEqual(1, AudioManager.WrapTrackIndex(1, 3));
+        Assert.AreEqual(0, AudioManager.WrapTrackIndex(0, 0));
+    }
+
+    [Test]
+    public void LanternPrefabs_HaveWarmPointLight()
+    {
+        string[] lanternPaths =
+        {
+            "Assets/Prefabs/Buildable_LampuJalan.prefab",
+            "Assets/Prefabs/Buildable_LampionGantung.prefab"
+        };
+        foreach (var path in lanternPaths)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Assert.IsNotNull(prefab, $"Missing lantern prefab at {path}");
+            var light = prefab.GetComponentInChildren<Light>(true);
+            Assert.IsNotNull(light, $"{path} must have a warm PointLight.");
+            Assert.AreEqual(LightType.Point, light.type, $"{path} Light must be Point.");
+            Assert.GreaterOrEqual(light.range, 4f, $"{path} PointLight range must be >= 4.");
+        }
+    }
 }

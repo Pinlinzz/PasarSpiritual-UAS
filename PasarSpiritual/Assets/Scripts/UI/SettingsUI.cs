@@ -67,11 +67,11 @@ public static class SettingsUI
         close.transition = Selectable.Transition.None;
         close.onClick.AddListener(() => SetOpen(go, false));
 
-        var panel = UIKit.Anchored(go.transform, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 520f));
+        var panel = UIKit.Anchored(go.transform, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 640f));
         // bg harus nangkap raycast, kalau tidak klik di area kosong panel
         // tembus ke scrim di belakangnya dan panel ketutup sendiri
-        UIKit.Rect(panel, "bg", 640, 520, 0, 0, UIKit.Surface, 24f).raycastTarget = true;
-        UIKit.Rect(panel, "edge", 640, 1, 0, 519, UIKit.Raised);
+        UIKit.Rect(panel, "bg", 640, 640, 0, 0, UIKit.Surface, 24f).raycastTarget = true;
+        UIKit.Rect(panel, "edge", 640, 1, 0, 639, UIKit.Raised);
         UIKit.Label(panel, "Pengaturan", 30, UIKit.Text, 40, 34, 400, TextAnchor.UpperLeft, true);
         UIKit.Label(panel, "Langsung tersimpan dan dipakai lagi saat game dibuka.", 13, UIKit.Dim, 40, 82, 520);
 
@@ -79,20 +79,40 @@ public static class SettingsUI
             () => Sens.ToString("0.0") + "×",
             d => Sens = Sens + d * 0.2f);
 
-        Row(panel, "Kualitas grafis", 224,
+        Row(panel, "Kualitas grafis", 214,
             () => QualityNames[Quality],
             d => { Quality = (Quality + d + 3) % 3; Apply(); });
 
-        Row(panel, "Mode layar", 308,
+        Row(panel, "Mode layar", 288,
             () => Fullscreen ? "Fullscreen" : "Jendela",
             d => { Fullscreen = !Fullscreen; Apply(); });
 
-        var done = UIKit.ClickArea(panel, "btn-tutup", 150, 42, 450, 436);
+        Row(panel, "Volume Musik (BGM)", 362,
+            () => Mathf.RoundToInt(PlayerPrefs.GetFloat(AudioManager.KBgm, 0.7f) * 100f) + "%",
+            d =>
+            {
+                float v = Mathf.Clamp01(PlayerPrefs.GetFloat(AudioManager.KBgm, 0.7f) + d * 0.1f);
+                PlayerPrefs.SetFloat(AudioManager.KBgm, v);
+                PlayerPrefs.Save();
+                if (AudioManager.Instance != null) AudioManager.Instance.SetVolume(AudioManager.KBgm, v);
+            });
+
+        Row(panel, "Volume Efek (SFX)", 436,
+            () => Mathf.RoundToInt(PlayerPrefs.GetFloat(AudioManager.KSfx, 0.85f) * 100f) + "%",
+            d =>
+            {
+                float v = Mathf.Clamp01(PlayerPrefs.GetFloat(AudioManager.KSfx, 0.85f) + d * 0.1f);
+                PlayerPrefs.SetFloat(AudioManager.KSfx, v);
+                PlayerPrefs.Save();
+                if (AudioManager.Instance != null) AudioManager.Instance.SetVolume(AudioManager.KSfx, v);
+            });
+
+        var done = UIKit.ClickArea(panel, "btn-tutup", 150, 42, 450, 556);
         UIKit.Rect(done.transform, "bg", 150, 42, 0, 0, UIKit.Text, 42f);
         UIKit.Label(done.transform, "Tutup", 15, UIKit.Ground, 0, 11, 150, TextAnchor.UpperCenter, true);
         done.onClick.AddListener(() => SetOpen(go, false));
 
-        UIKit.Label(panel, "Klik di luar panel juga menutup.", 12, UIKit.Dim, 40, 448, 380);
+        UIKit.Label(panel, "Klik di luar panel juga menutup.", 12, UIKit.Dim, 40, 568, 380);
 
         panelRoot = go;
         SetOpen(go, false);

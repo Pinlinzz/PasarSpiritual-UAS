@@ -100,6 +100,40 @@ public class HudUI : MonoBehaviour
 
     void BuildTopRight()
     {
+        // Mini BGM player ala Oboro no Ichi di sebelah kiri tombol Opsi
+        var bgmBox = UIKit.Anchored(canvasRt, "bgm-player", new Vector2(1f, 1f), new Vector2(1f, 1f),
+            new Vector2(-132f, -26f), new Vector2(280f, 44f));
+        UIKit.Plate(bgmBox, "plate", 280, 44, 0, 0, 0.6f).transform.SetAsFirstSibling();
+        var trackLabel = UIKit.Label(bgmBox, AudioManager.Instance != null ? AudioManager.Instance.CurrentTrackName : "Gamelan Senja",
+            13, UIKit.Text, 12, 13, 150, TextAnchor.MiddleLeft);
+
+        var prevBtn = UIKit.ClickArea(bgmBox, "bgm-prev", 30, 30, 168, 7);
+        UIKit.Label(prevBtn.transform, "◂", 14, UIKit.Muted, 0, 5, 30, TextAnchor.UpperCenter);
+        prevBtn.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance == null) return;
+            AudioManager.Instance.PrevTrack();
+            trackLabel.text = AudioManager.Instance.CurrentTrackName;
+        });
+
+        var playBtn = UIKit.ClickArea(bgmBox, "bgm-play", 34, 30, 202, 7);
+        var playLbl = UIKit.Label(playBtn.transform, "❚❚", 12, UIKit.Accent, 0, 7, 34, TextAnchor.UpperCenter);
+        playBtn.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance == null) return;
+            AudioManager.Instance.TogglePlayPause();
+            playLbl.text = AudioManager.Instance.IsPlaying ? "❚❚" : "▶";
+        });
+
+        var nextBtn = UIKit.ClickArea(bgmBox, "bgm-next", 30, 30, 240, 7);
+        UIKit.Label(nextBtn.transform, "▸", 14, UIKit.Muted, 0, 5, 30, TextAnchor.UpperCenter);
+        nextBtn.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance == null) return;
+            AudioManager.Instance.NextTrack();
+            trackLabel.text = AudioManager.Instance.CurrentTrackName;
+        });
+
         var opt = UIKit.ClickArea(canvasRt, "btn-opsi", 80, 30, 1700, 36);
         var rt = (RectTransform)opt.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);

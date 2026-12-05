@@ -1,0 +1,191 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Audio;
+
+public enum SfxId
+{
+    Place,
+    Sell,
+    Purchase,
+    SpiritArrive,
+    Upgrade,
+    UiClick
+}
+
+public class AudioManager : MonoBehaviour
+{
+    public static AudioManager Instance { get; private set; }
+
+    public const string KMaster = "vol.master";
+    public const string KBgm = "vol.bgm";
+    public const string KSfx = "vol.sfx";
+
+    [Header("Mixer (Optional)")]
+    public AudioMixer mixer;
+
+    [Header("Clips")]
+    public AudioClip[] bgmTracks = new AudioClip[0];
+    public AudioClip sfxPlace;
+    public AudioClip sfxSell;
+    public AudioClip sfxPurchase;
+    public AudioClip sfxSpiritArrive;
+    public AudioClip sfxUpgrade;
+    public AudioClip sfxUiClick;
+
+    AudioSource bgmSource;
+    readonly List<AudioSource> sfxPool = new List<AudioSource>();
+    int trackIndex;
+    bool isPlaying = true;
+    const int MaxConcurrentSfx = 4;
+
+    public string CurrentTrackName =>
+        (bgmTracks != null && bgmTracks.Length > 0 && bgmTracks[trackIndex] != null)
+            ? bgmTracks[trackIndex].name.Replace('_', ' ')
+            : "Gamelan Senja";
+
+    public bool IsPlaying => isPlaying;
+
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        bgmSource = gameObject.AddComponent<AudioSource>();
+        bgmSource.loop = true;
+        bgmSource.playOnAwake = false;
+
+        for (int i = 0; i < MaxConcurrentSfx; i++)
+        {
+            var src = gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            sfxPool.Add(src);
+        }
+
+        LoadDefaultsIfEmpty();
+        ApplySavedVolumes();
+        PlayCurrentTrack();
+    }
+
+    void LoadDefaultsIfEmpty()
+    {
+        if (bgmTracks == null || bgmTracks.Length == 0)
+        {
+            var loaded = Resources.LoadAll<AudioClip>("Audio/BGM");
+            if (loaded != null && loaded.Length > 0) bgmTracks = loaded;
+        }
+    }
+
+    public static float LinearToDb(float linear01)
+    {
+        float clamped = Mathf.Clamp01(linear01);
+        if (clamped <= 0.0001f) return -80f;
+        return Mathf.Log10(clamped) * 20f;
+    }
+
+    public static int WrapTrackIndex(int index, int count)
+    {
+        if (count <= 0) return 0;
+        int m = index % count;
+        return m < 0 ? m + count : m;
+    }
+
+    public void SetVolume(string prefKey, float linear01)
+    {
+        float v = Mathf.Clamp01(linear01);
+        PlayerPrefs.SetFloat(prefKey, v);
+        PlayerPrefs.Save();
+        ApplySavedVolumes();
+    }
+
+    public float GetVolume(string prefKey, float defaultVal = 0.8f)
+    {
+        return Mathf.Clamp01(PlayerPrefs.GetFloat(prefKey, defaultVal));
+    }
+
+    public void ApplySavedVolumes()
+    {
+        float master = GetVolume(KMaster, 0.85f);
+        float bgm = GetVolume(KBgm, 0.7f);
+        float sfx = GetVolume(KSfx, 0.85f);
+
+        if (bgmSource != null) bgmSource.volume = master * bgm;
+        foreach (var s in sfxPool)
+            if (s != null) s.volume = master * sfx;
+
+        if (mixer != null)
+        {
+            mixer.SetFloat("MasterVol", LinearToDb(master));
+            mixer.SetFloat("BgmVol", LinearToDb(bgm));
+            mixer.SetFloat("SfxVol", LinearToDb(sfx));
+        }
+    }
+
+    public void PlayCurrentTrack()
+    {
+        if (bgmTracks == null || bgmTracks.Length == 0 || bgmSource == null) return;
+        trackIndex = WrapTrackIndex(trackIndex, bgmTracks.Length);
+        var clip = bgmTracks[trackIndex];
+        if (clip == null) return;
+        if (bgmSource.clip != clip) bgmSource.clip = clip;
+        if (isPlaying && !bgmSource.isPlaying) bgmSource.Play();
+    }
+
+    public void NextTrack()
+    {
+        if (bgmTracks == null || bgmTracks.Length == 0) return;
+        trackIndex = WrapTrackIndex(trackIndex + 1, bgmTracks.Length);
+        isPlaying = true;
+        PlayCurrentTrack();
+    }
+
+    public void PrevTrack()
+    {
+        if (bgmTracks == null || bgmTracks.Length == 0) return;
+        trackIndex = WrapTrackIndex(trackIndex - 1, bgmTracks.Length);
+        isPlaying = true;
+        PlayCurrentTrack();
+    }
+
+    public void TogglePlayPause()
+    {
+        isPlaying = !isPlaying;
+        if (bgmSource == null) return;
+        if (isPlaying) bgmSource.Play();
+        else bgmSource.Pause();
+    }
+
+    public void PlaySfx(SfxId id)
+    {
+        var clip = GetClip(id);
+        if (clip == null) return;
+
+        AudioSource target = null;
+        foreach (var s in sfxPool)
+        {
+            if (!s.isPlaying) { target = s; break; }
+        }
+        if (target == null) target = sfxPool[0];
+
+        target.pitch = Random.Range(0.95f, 1.05f);
+        target.PlayOneShot(clip, GetVolume(KMaster, 0.85f) * GetVolume(KSfx, 0.85f));
+    }
+
+    AudioClip GetClip(SfxId id)
+    {
+        switch (id)
+        {
+            case SfxId.Place: return sfxPlace;
+            case SfxId.Sell: return sfxSell;
+            case SfxId.Purchase: return sfxPurchase;
+            case SfxId.SpiritArrive: return sfxSpiritArrive;
+            case SfxId.Upgrade: return sfxUpgrade;
+            case SfxId.UiClick: return sfxUiClick;
+            default: return null;
+        }
+    }
+}
