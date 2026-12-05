@@ -36,6 +36,7 @@ public class GridManager : MonoBehaviour
     }
 
     public bool FullyExpanded => gridWidth >= maxWidth && gridHeight >= maxHeight;
+    public event System.Action OnGridExpanded;
 
     public bool Expand(int step = 2)
     {
@@ -47,6 +48,36 @@ public class GridManager : MonoBehaviour
         int growY = gridHeight - prevH;
         offX = Mathf.Max(0, offX - growX / 2);
         offY = Mathf.Max(0, offY - growY / 2);
+        OnGridExpanded?.Invoke();
+        return true;
+    }
+
+    public Bounds ActiveWorldBounds()
+    {
+        Vector3 min = GridToWorld(0, 0) - new Vector3(tileSize * 0.5f, 0f, tileSize * 0.5f);
+        Vector3 max = GridToWorld(gridWidth - 1, gridHeight - 1) + new Vector3(tileSize * 0.5f, 4f, tileSize * 0.5f);
+        var b = new Bounds();
+        b.SetMinMax(min, max);
+        return b;
+    }
+
+    public bool CanPlaceBounds(Bounds candidate, Building ignore = null)
+    {
+        var active = ActiveWorldBounds();
+        if (candidate.min.x < active.min.x - 0.01f || candidate.max.x > active.max.x + 0.01f ||
+            candidate.min.z < active.min.z - 0.01f || candidate.max.z > active.max.z + 0.01f)
+            return false;
+
+        foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
+        {
+            if (b == null || !b.placed || b == ignore || b.isWalkablePath) continue;
+            var r = b.GetComponentInChildren<Renderer>();
+            if (r == null) continue;
+            Bounds other = r.bounds;
+            // Shrink 2cm agar bangunan bisa nempel rapat (flush) tanpa dianggap overlap
+            other.Expand(-0.04f);
+            if (candidate.Intersects(other)) return false;
+        }
         return true;
     }
 

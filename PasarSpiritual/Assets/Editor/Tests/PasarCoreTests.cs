@@ -348,4 +348,52 @@ public class PasarCoreTests
         Assert.Greater(TweenJuice.EvaluatePopIn(0.6f), 1.0f, "Pop-in should overshoot slightly before settling.");
         Assert.AreEqual(1f, TweenJuice.EvaluatePopIn(1f), 0.001f);
     }
+
+    [Test]
+    public void GridManager_CanPlaceBounds_AllowsFlushAdjacentPlacement()
+    {
+        var gmGo = new GameObject("GMBoundsTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 10;
+        gm.gridHeight = 10;
+        gm.maxWidth = 20;
+        gm.maxHeight = 20;
+        typeof(GridManager).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(gm, null);
+
+        var b1 = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        b1.transform.position = new Vector3(0f, 0.5f, 0f);
+        var comp1 = b1.AddComponent<Building>();
+        comp1.placed = true;
+
+        var candidate = new Bounds(new Vector3(1.0f, 0.5f, 0f), new Vector3(1.0f, 1.0f, 1.0f));
+        Assert.IsTrue(gm.CanPlaceBounds(candidate), "Flush adjacent building should be allowed.");
+
+        Object.DestroyImmediate(b1);
+        Object.DestroyImmediate(gmGo);
+    }
+
+    [Test]
+    public void LockedAreaFog_UpdatesBoundsOnExpand()
+    {
+        var gmGo = new GameObject("GMFogTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 10;
+        gm.gridHeight = 10;
+        gm.maxWidth = 20;
+        gm.maxHeight = 20;
+        typeof(GridManager).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(gm, null);
+
+        var fogGo = new GameObject("FogTest");
+        var fog = fogGo.AddComponent<LockedAreaFog>();
+        fog.RefreshFog();
+        float northBefore = fog.GetCurtain(0).position.z;
+
+        gm.Expand(2);
+        fog.RefreshFog();
+        float northAfter = fog.GetCurtain(0).position.z;
+        Assert.Greater(northAfter, northBefore, "North fog curtain must move outward after Expand(2).");
+
+        Object.DestroyImmediate(fogGo);
+        Object.DestroyImmediate(gmGo);
+    }
 }
