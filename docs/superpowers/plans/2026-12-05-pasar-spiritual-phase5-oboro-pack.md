@@ -15,7 +15,8 @@ flowchart TB
     T11 --> T12["Task 12 (Paket C): TimeOfDayController + Dial Pagi-Malam di HUD"]
     T12 --> T13["Task 13: Oboro-Style UI (Slide Bar + Thumbnail Bangunan + Search + Dock)"]
     T13 --> T14["Task 14: Native Juice (Bounce), Wireframe Highlight, Fireworks VFX"]
-    T14 --> GATE{"run_tests (EditMode PASS) & git push"}
+    T14 --> T15["Task 15: Fluid Bounds Placement + Edge Snap + Locked Area Fog"]
+    T15 --> GATE{"run_tests (EditMode PASS) & git push"}
 ```
 
 ---
@@ -94,4 +95,20 @@ flowchart TB
 
 - [ ] **Step 1:** Tulis EditMode test `TweenJuice_PopInCurve_StartsAtZeroAndEndsAtOne()` (RED).
 - [ ] **Step 2:** Implementasi `TweenJuice.cs`, `LineRenderer` golden wireframe di `StallUpgradeCardUI.cs`, dan `VFX_Fireworks.prefab` (GREEN).
+- [ ] **Step 3:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
+
+---
+
+### Task 15: Fluid Bounds-Based Placement, Edge Snapping & Locked Area Fog
+
+**Goal:** Menghilangkan kesan kaku dari `tileSize = 2f` agar bangunan bisa ditempatkan secara **fluid & nempel rapat** seperti *Oboro no Ichi* (menggunakan *bounds overlap* + *micro-snap `0.25m`* + *edge-snap*), sekaligus menambahkan **kabut pembatas (`LockedAreaFog`)** yang menandai area terkunci di luar lahan aktif dan otomatis mundur saat pemain memperluas lahan (`Perluas 40`).
+
+**Files:**
+- Create: `PasarSpiritual/Assets/Scripts/World/LockedAreaFog.cs` (4 panel/partikel kabut di sisi Utara/Selatan/Timur/Barat luar batas `GridManager` aktif + update otomatis saat `Expand()`)
+- Modify: `PasarSpiritual/Assets/Scripts/Core/GridManager.cs` (tambah `CanPlaceBounds(Bounds b, Building ignore)` & event `OnGridExpanded`)
+- Modify: `PasarSpiritual/Assets/Scripts/Buildings/BuildingPlacer.cs` (micro-snap `0.25m`, edge-snap `< 0.35m` ke sisi bangunan terdekat, dan validasi `CanPlaceBounds`)
+- Test: `PasarSpiritual/Assets/Editor/Tests/PasarCoreTests.cs` (`GridManager_CanPlaceBounds_AllowsFlushAdjacentPlacement`, `LockedAreaFog_UpdatesBoundsOnExpand`)
+
+- [ ] **Step 1:** Tulis EditMode tests `GridManager_CanPlaceBounds_AllowsFlushAdjacentPlacement()` & `LockedAreaFog_UpdatesBoundsOnExpand()` (RED).
+- [ ] **Step 2:** Implementasi `CanPlaceBounds` + `OnGridExpanded` di `GridManager.cs`, `LockedAreaFog.cs`, dan micro-snap/edge-snap di `BuildingPlacer.cs` (GREEN).
 - [ ] **Step 3:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
