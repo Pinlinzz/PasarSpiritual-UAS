@@ -24,6 +24,7 @@ public class HudUI : MonoBehaviour
     int selected = -1;
     bool shown, cleaning;
     public static bool Paused { get; private set; }
+    public static bool CatalogOpen { get; private set; }
 
     public static bool MatchesCatalogFilter(string label, string kind, string activeTab, string search)
     {
@@ -64,9 +65,9 @@ public class HudUI : MonoBehaviour
         BuildCatalog();
         BuildCleanBanner();
         BuildPause();
-        var hintBox = UIKit.Anchored(canvasRt, "hint", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 20f), new Vector2(940f, 32f));
-        UIKit.Plate(hintBox, "plate", 940, 32, 0, 0, 0.55f);
-        UIKit.Label(hintBox, "Klik kiri memasang · klik aset memindah · T putar · klik kanan jual 40%", 14, UIKit.Text, 12, 6, 900);
+        var hintBox = UIKit.Anchored(canvasRt, "hint", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 20f), new Vector2(600f, 32f));
+        UIKit.Plate(hintBox, "plate", 600, 32, 0, 0, 0.55f);
+        UIKit.Label(hintBox, "Klik kiri memasang · klik aset memindah · T putar · klik kanan jual 40%", 12, UIKit.Text, 12, 7, 576);
         SetVisible(false);
     }
 
@@ -475,6 +476,7 @@ public class HudUI : MonoBehaviour
     void SetCatalog(bool on)
     {
         if (catalog == null) return;
+        CatalogOpen = on;
         catalog.alpha = on ? 1f : 0f;
         catalog.blocksRaycasts = on;
         if (on)
@@ -516,10 +518,16 @@ public class HudUI : MonoBehaviour
         UIKit.Label(resume.transform, "Lanjut", 16, UIKit.Ground, 0, 12, 304, TextAnchor.UpperCenter, true);
         resume.onClick.AddListener(TogglePause);
 
-        var quit = UIKit.ClickArea(panel, "btn-keluar", 304, 44, 28, 170);
+        var quit = UIKit.ClickArea(panel, "btn-keluar", 304, 44, 28, 224);
         UIKit.Rect(quit.transform, "bg", 304, 44, 0, 0, UIKit.Raised, 44f);
         UIKit.Label(quit.transform, "Keluar ke menu", 16, UIKit.Text, 0, 12, 304, TextAnchor.UpperCenter);
         quit.onClick.AddListener(() => { Time.timeScale = 1f; GameFlow.ToMenu(); });
+
+        var settingsBtn = UIKit.ClickArea(panel, "btn-pengaturan", 304, 44, 28, 170);
+        UIKit.Rect(settingsBtn.transform, "bg", 304, 44, 0, 0, UIKit.Raised, 44f);
+        UIKit.Label(settingsBtn.transform, "Pengaturan", 16, UIKit.Accent, 0, 12, 304, TextAnchor.UpperCenter);
+        SettingsUI.Build(canvasRt);
+        settingsBtn.onClick.AddListener(SettingsUI.Open);
 
         pausePanel.alpha = 0f;
         pausePanel.blocksRaycasts = false;

@@ -43,9 +43,9 @@ public class CameraController : MonoBehaviour
         // sengaja TIDAK gate Time.timeScale: kamera harus tetap bisa diputar saat jeda
         float s = SettingsUI.Sens;
 
-        // zoom (scroll wheel mentah)
+        // zoom (scroll wheel mentah) — jangan zoom kamera saat katalog Bangun terbuka
         float scroll = Input.mouseScrollDelta.y;
-        if (Mathf.Abs(scroll) > 0.01f)
+        if (!HudUI.CatalogOpen && Mathf.Abs(scroll) > 0.01f)
             targetDist = Mathf.Clamp(targetDist - scroll * zoomSpeed * 0.1f * s, minDistance, maxDistance);
 
         // orbit: tahan tombol tengah + gerak mouse (atau Q/E)
