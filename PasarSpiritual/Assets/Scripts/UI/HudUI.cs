@@ -398,7 +398,11 @@ public class HudUI : MonoBehaviour
         if (catalog == null) return;
         catalog.alpha = on ? 1f : 0f;
         catalog.blocksRaycasts = on;
-        if (on) ToggleCleanOff();
+        if (on)
+        {
+            ToggleCleanOff();
+            if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
+        }
     }
 
     void ToggleCleanOff()

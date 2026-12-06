@@ -136,9 +136,17 @@ public class BuildingPlacer : MonoBehaviour
     void TryPickUp()
     {
         var ray = cam.ScreenPointToRay(Input.mousePosition);
-        if (!Physics.Raycast(ray, out var hit, 200f)) return;
+        if (!Physics.Raycast(ray, out var hit, 200f))
+        {
+            if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
+            return;
+        }
         var b = hit.collider.GetComponentInParent<Building>();
-        if (b == null || !b.placed) return;
+        if (b == null || !b.placed)
+        {
+            if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
+            return;
+        }
 
         var prod = b.GetComponent<ProductionBuilding>();
         if (prod != null && StallUpgradeCardUI.Instance != null)
@@ -196,6 +204,7 @@ public class BuildingPlacer : MonoBehaviour
         foreach (var kv in savedTint) if (kv.Key != null) kv.Key.material.color = kv.Value;
         savedTint.Clear();
         moving = null;
+        if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
     }
 
     void Place(Def d, int x, int y)
