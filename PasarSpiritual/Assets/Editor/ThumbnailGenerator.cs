@@ -17,11 +17,20 @@ public static class ThumbnailGenerator
             return;
         }
 
+        AssetPreview.SetPreviewTextureCacheSize(64);
         int count = 0;
         foreach (var def in placer.catalog)
         {
             if (def.prefab == null) continue;
+            int id = def.prefab.GetInstanceID();
             Texture2D tex = AssetPreview.GetAssetPreview(def.prefab);
+            int tries = 0;
+            while (tex == null && AssetPreview.IsLoadingAssetPreview(id) && tries < 40)
+            {
+                System.Threading.Thread.Sleep(50);
+                tex = AssetPreview.GetAssetPreview(def.prefab);
+                tries++;
+            }
             if (tex == null) tex = AssetPreview.GetMiniThumbnail(def.prefab);
             if (tex == null) continue;
 
