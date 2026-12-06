@@ -27,8 +27,11 @@ public class MainMenuUI : MonoBehaviour
 
         UIKit.Fullscreen(root, "scrim", oboroBg, 0.92f);
 
-        UIKit.Label(root, "P A S A R   S P I R I T U A L", 56, oboroGold, 360, 220, 1200, TextAnchor.UpperCenter, true);
-        UIKit.Label(root, "-  Pasar Nusantara  -", 22, oboroGold, 560, 300, 800, TextAnchor.UpperCenter);
+        var center = UIKit.Anchored(root, "menu-center", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(1200f, 700f));
+
+        UIKit.Label(center, "P A S A R   S P I R I T U A L", 56, oboroGold, 0, 40, 1200, TextAnchor.UpperCenter, true);
+        UIKit.Label(center, "-  Pasar Nusantara  -", 22, oboroGold, 200, 120, 800, TextAnchor.UpperCenter);
 
         SettingsUI.Apply();
 
@@ -36,9 +39,9 @@ public class MainMenuUI : MonoBehaviour
         string[] items = { "Mulai", "Lanjutkan", "Pengaturan", "Keluar" };
         for (int i = 0; i < items.Length; i++)
         {
-            float y = 420 + i * 76;
+            float y = 240 + i * 76;
             bool active = i == 0 || (i == 1 && hasSave);
-            var btn = UIKit.ClickArea(root, "menu-" + items[i], 400, 54, 760, y);
+            var btn = UIKit.ClickArea(center, "menu-" + items[i], 400, 54, 400, y);
             UIKit.Label(btn.transform, items[i], 28, i == 0 ? oboroGold : (active ? oboroCream : UIKit.Faint), 0, 8, 400, TextAnchor.UpperCenter);
 
             int idx = i;
