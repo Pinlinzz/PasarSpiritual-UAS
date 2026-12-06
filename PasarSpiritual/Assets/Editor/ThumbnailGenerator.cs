@@ -22,7 +22,7 @@ public static class ThumbnailGenerator
         foreach (var def in placer.catalog)
         {
             if (def.prefab == null) continue;
-            int id = def.prefab.GetInstanceID();
+            var id = def.prefab.GetEntityId();
             Texture2D tex = AssetPreview.GetAssetPreview(def.prefab);
             int tries = 0;
             while (tex == null && AssetPreview.IsLoadingAssetPreview(id) && tries < 40)
