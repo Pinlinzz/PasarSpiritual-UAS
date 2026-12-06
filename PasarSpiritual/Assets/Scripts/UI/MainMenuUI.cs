@@ -20,13 +20,15 @@ public class MainMenuUI : MonoBehaviour
         go.AddComponent<GraphicRaycaster>();
         var root = (RectTransform)go.transform;
 
-        // scrim kiri supaya teks kebaca di atas scene 3D
-        UIKit.Fullscreen(root, "scrim", Color.black, 0.78f);
+        // Latar deep forest-night ala Oboro no Ichi
+        var oboroBg = new Color(0.055f, 0.082f, 0.063f, 0.92f);
+        var oboroGold = new Color(0.85f, 0.72f, 0.45f, 1f);
+        var oboroCream = new Color(0.88f, 0.85f, 0.76f, 1f);
 
-        UIKit.Label(root, "Pasar", 84, UIKit.Text, 120, 268, 720, TextAnchor.UpperLeft, true);
-        UIKit.Label(root, "Spiritual", 84, UIKit.Text, 120, 360, 720, TextAnchor.UpperLeft, true);
-        UIKit.Rect(root, "mark", 112, 3, 120, 476, UIKit.Accent);
-        UIKit.Label(root, "Bangun pasar tempat roh berdagang di tanah Jawa.", 19, UIKit.Muted, 120, 506, 620);
+        UIKit.Fullscreen(root, "scrim", oboroBg, 0.92f);
+
+        UIKit.Label(root, "P A S A R   S P I R I T U A L", 56, oboroGold, 360, 220, 1200, TextAnchor.UpperCenter, true);
+        UIKit.Label(root, "-  Pasar Nusantara  -", 22, oboroGold, 560, 300, 800, TextAnchor.UpperCenter);
 
         SettingsUI.Apply();
 
@@ -34,12 +36,10 @@ public class MainMenuUI : MonoBehaviour
         string[] items = { "Mulai", "Lanjutkan", "Pengaturan", "Keluar" };
         for (int i = 0; i < items.Length; i++)
         {
-            float y = 576 + i * 54;
+            float y = 420 + i * 76;
             bool active = i == 0 || (i == 1 && hasSave);
-            var btn = UIKit.ClickArea(root, "menu-" + items[i], 420, 50, 120, y - 4);
-            UIKit.Label(btn.transform, items[i], 24, active ? UIKit.Text : UIKit.Faint, 0, 4, 420);
-            var line = UIKit.Rect(btn.transform, "active", 88, 1, 0, 42, UIKit.Accent);
-            line.enabled = i == 0;
+            var btn = UIKit.ClickArea(root, "menu-" + items[i], 400, 54, 760, y);
+            UIKit.Label(btn.transform, items[i], 28, i == 0 ? oboroGold : (active ? oboroCream : UIKit.Faint), 0, 8, 400, TextAnchor.UpperCenter);
 
             int idx = i;
             btn.onClick.AddListener(() =>
