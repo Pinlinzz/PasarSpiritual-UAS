@@ -503,7 +503,7 @@ public class HudUI : MonoBehaviour
         UIKit.Stretch((RectTransform)scrim.transform);
         scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
 
-        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 244f));
+        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 296f));
         var bg = panel.gameObject.AddComponent<Image>();
         bg.sprite = UIKit.Rounded;
         bg.type = Image.Type.Sliced;
@@ -573,7 +573,7 @@ public class HudUI : MonoBehaviour
             if (paused) TogglePause();
             else if (catalog != null && catalog.alpha > 0.5f) SetCatalog(false);
             else if (cleaning) ToggleClean();
-            else if (placer == null || !placer.Busy) TogglePause();   // ghost/move aktif → biar placer yang batalkan
+            else if (BuildingPlacer.EscConsumedFrame != Time.frameCount && (placer == null || !placer.Busy)) TogglePause();
         }
 
         var cm = CurrencyManager.Instance;

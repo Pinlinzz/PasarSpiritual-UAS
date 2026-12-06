@@ -22,10 +22,14 @@ public static class ThumbnailGenerator
         {
             if (def.prefab == null) continue;
             Texture2D tex = AssetPreview.GetAssetPreview(def.prefab);
-            if (tex == null || !tex.isReadable) continue;
+            if (tex == null) tex = AssetPreview.GetMiniThumbnail(def.prefab);
+            if (tex == null) continue;
 
-            byte[] png = tex.EncodeToPNG();
+            Texture2D readable = tex.isReadable ? tex : CopyReadable(tex);
+            byte[] png = readable.EncodeToPNG();
+            if (!tex.isReadable) Object.DestroyImmediate(readable);
             if (png == null) continue;
+
             string safe = def.label.Replace(" ", "_");
             File.WriteAllBytes(Path.Combine(outDir, safe + ".png"), png);
             count++;
@@ -33,5 +37,19 @@ public static class ThumbnailGenerator
 
         AssetDatabase.Refresh();
         Debug.Log($"[ThumbnailGenerator] Generated {count} catalog thumbnails in {outDir}.");
+    }
+
+    static Texture2D CopyReadable(Texture src)
+    {
+        var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.Default, RenderTextureReadWrite.Linear);
+        Graphics.Blit(src, rt);
+        var prev = RenderTexture.active;
+        RenderTexture.active = rt;
+        var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
+        copy.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+        copy.Apply();
+        RenderTexture.active = prev;
+        RenderTexture.ReleaseTemporary(rt);
+        return copy;
     }
 }

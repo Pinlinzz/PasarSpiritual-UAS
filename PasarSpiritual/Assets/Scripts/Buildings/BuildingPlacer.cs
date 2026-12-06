@@ -42,6 +42,7 @@ public class BuildingPlacer : MonoBehaviour
 
     public int SelectedIndex => sel;
     public bool Busy => sel >= 0 || moving != null;   // ada ghost / aset yang sedang dipindah
+    public static int EscConsumedFrame { get; private set; }
 
     void Awake()
     {
@@ -129,7 +130,11 @@ public class BuildingPlacer : MonoBehaviour
         Tint(ghost, canPlace ? validColor : invalidColor);
 
         if (Input.GetMouseButtonDown(0) && canPlace) Place(d, gx, gy);
-        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape)) Cancel();
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) EscConsumedFrame = Time.frameCount;
+            Cancel();
+        }
     }
 
     // klik kiri aset milik player → angkat & pindahkan
@@ -164,7 +169,12 @@ public class BuildingPlacer : MonoBehaviour
 
     void HandleMove()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1)) { CancelMove(); return; }
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) EscConsumedFrame = Time.frameCount;
+            CancelMove();
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.T)) moving.transform.Rotate(0f, 90f, 0f);
 
         var ray = cam.ScreenPointToRay(Input.mousePosition);
