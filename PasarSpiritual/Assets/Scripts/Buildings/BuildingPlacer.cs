@@ -87,7 +87,7 @@ public class BuildingPlacer : MonoBehaviour
     {
         if (cam == null) cam = Camera.main;
         if (cam == null) return;
-        if (HudUI.Paused) return;   // jangan pakai Time.timeScale: sekali nyangkut 0, semua input mati
+        if (HudUI.Paused || HudUI.CatalogOpen) return;   // jangan pakai Time.timeScale / blokir input saat menu Bangun terbuka
 
         if (Cleaning)
         {
