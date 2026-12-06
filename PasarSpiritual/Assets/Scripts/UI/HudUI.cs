@@ -338,46 +338,77 @@ public class HudUI : MonoBehaviour
         scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.72f);
         scrim.onClick.AddListener(() => SetCatalog(false));
 
-        float rowH = (placer != null && placer.catalog.Length > 10) ? 44f : 58f;
-        float panelH = placer != null ? Mathf.Max(660f, 124f + placer.catalog.Length * rowH) : 660f;
-        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(540f, panelH));
-        var bg = panel.gameObject.AddComponent<Image>();
-        bg.sprite = UIKit.Rounded;
-        bg.type = Image.Type.Sliced;
-        bg.color = UIKit.Surface;
+        // Pop-up center-bottom ala "05 Niwa-Oboro Build Popup & HUD"
+        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+            new Vector2(0f, 110f), new Vector2(840f, 380f));
+        UIKit.Rect(panel, "bg", 840, 380, 0, 0, new Color(0.067f, 0.098f, 0.075f, 0.94f), 16f).raycastTarget = true;
+        UIKit.Label(panel, "Bangunan Pasar", 16, new Color(0.85f, 0.72f, 0.45f, 1f), 24, 16, 300, TextAnchor.UpperLeft, true);
 
-        UIKit.Label(panel, "Bangunan", 22, UIKit.Text, 24, 24, 260, TextAnchor.UpperLeft, true);
-        UIKit.Label(panel, placer != null ? placer.catalog.Length.ToString() : "0", 13, UIKit.Faint, 460, 32, 48, TextAnchor.UpperRight);
-        UIKit.Rect(panel, "head-rule", 492, 1, 24, 64, UIKit.Border);
+        var svGo = new GameObject("scroll", typeof(RectTransform), typeof(ScrollRect), typeof(RectMask2D));
+        svGo.transform.SetParent(panel, false);
+        var svRt = (RectTransform)svGo.transform;
+        svRt.anchorMin = new Vector2(0f, 1f); svRt.anchorMax = new Vector2(0f, 1f); svRt.pivot = new Vector2(0f, 1f);
+        svRt.anchoredPosition = new Vector2(20f, -52f);
+        svRt.sizeDelta = new Vector2(800f, 290f);
 
-        if (placer == null) { catalog.alpha = 0f; return; }
-        for (int i = 0; i < placer.catalog.Length; i++)
+        var contentGo = new GameObject("content", typeof(RectTransform));
+        contentGo.transform.SetParent(svRt, false);
+        var contentRt = (RectTransform)contentGo.transform;
+        contentRt.anchorMin = new Vector2(0f, 1f); contentRt.anchorMax = new Vector2(0f, 1f); contentRt.pivot = new Vector2(0f, 1f);
+
+        var sr = svGo.GetComponent<ScrollRect>();
+        sr.content = contentRt;
+        sr.horizontal = false;
+        sr.vertical = true;
+        sr.scrollSensitivity = 30f;
+
+        if (placer != null)
         {
-            int idx = i;
-            var d = placer.catalog[i];
-            float y = 74 + i * rowH;
+            int count = placer.catalog.Length;
+            int rows = Mathf.CeilToInt(count / 4f);
+            contentRt.sizeDelta = new Vector2(800f, Mathf.Max(290f, rows * 134f));
 
-            var row = UIKit.ClickArea(panel, "row-" + d.label, 540, rowH, 0, y);
-            row.onClick.AddListener(() => Pick(idx));
+            for (int i = 0; i < count; i++)
+            {
+                int idx = i;
+                var d = placer.catalog[i];
+                int col = i % 4;
+                int row = i / 4;
+                float cx = col * 198f;
+                float cy = row * 134f;
 
-            string kind = string.IsNullOrEmpty(d.kind) ? (d.production ? "Essential" : "Dekoratif") : d.kind;
-            if (d.production && !string.IsNullOrEmpty(d.item)) kind += " · " + d.item;
+                var card = UIKit.ClickArea(contentRt, "card-" + d.label, 186, 122, cx, cy);
+                UIKit.Rect(card.transform, "bg", 186, 122, 0, 0, new Color(0.095f, 0.135f, 0.105f, 0.95f), 10f);
 
-            var name = UIKit.Label(panel, d.label, 15, UIKit.Text, 24, y, 300);
-            UIKit.Label(panel, kind, 12, kind.StartsWith("Essential") ? UIKit.Accent : UIKit.Dim, 24, y + 20, 300);
-            var price = UIKit.Label(panel, d.cost.ToString(), 15, UIKit.Accent, 456, y + 4, 60, TextAnchor.UpperRight, true);
-            var selLine = UIKit.Rect(panel, "sel", 110, 1, 24, y + 42, UIKit.Accent);
-            selLine.enabled = false;
-            if (i < placer.catalog.Length - 1) UIKit.Rect(panel, "rule", 492, 1, 24, y + 50, UIKit.Rule);
+                var thumbTex = Resources.Load<Texture2D>("Thumbnails/" + d.label.Replace(" ", "_"));
+                if (thumbTex != null)
+                {
+                    var rawGo = new GameObject("thumb", typeof(RectTransform), typeof(RawImage));
+                    rawGo.transform.SetParent(card.transform, false);
+                    var rRt = (RectTransform)rawGo.transform;
+                    rRt.anchorMin = rRt.anchorMax = new Vector2(0f, 1f); rRt.pivot = new Vector2(0f, 1f);
+                    rRt.anchoredPosition = new Vector2(49f, -10f);
+                    rRt.sizeDelta = new Vector2(88f, 64f);
+                    rawGo.GetComponent<RawImage>().texture = thumbTex;
+                }
+                else
+                {
+                    UIKit.Rect(card.transform, "thumb-ph", 88, 64, 49, 10, new Color(0.055f, 0.082f, 0.063f, 1f), 8f);
+                }
 
-            rowName.Add(name);
-            rowPrice.Add(price);
-            rowLines.Add(selLine);
+                var name = UIKit.Label(card.transform, d.label, 12, UIKit.Text, 8, 80, 170, TextAnchor.UpperCenter);
+                var price = UIKit.Label(card.transform, d.cost + " Energi", 11, new Color(0.85f, 0.72f, 0.45f, 1f), 8, 98, 170, TextAnchor.UpperCenter, true);
+                var selLine = UIKit.Rect(card.transform, "sel", 140, 2, 23, 118, UIKit.Accent);
+                selLine.enabled = false;
+
+                card.onClick.AddListener(() => Pick(idx));
+                rowName.Add(name);
+                rowPrice.Add(price);
+                rowLines.Add(selLine);
+            }
         }
-        UIKit.Label(panel, "Esc menutup katalog", 12, UIKit.Dim, 24, 622, 300);
+        UIKit.Label(panel, "Klik kartu untuk pasang · T putar · Esc tutup", 12, UIKit.Dim, 24, 350, 500);
         catalog.alpha = 0f;
-        // scrim katalog selebar layar: kalau blocksRaycasts dibiarkan true (default
-        // CanvasGroup), dia menelan SEMUA klik HUD walau tak terlihat
         catalog.blocksRaycasts = false;
     }
 
