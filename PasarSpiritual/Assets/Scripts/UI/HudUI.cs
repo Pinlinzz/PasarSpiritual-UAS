@@ -227,8 +227,8 @@ public class HudUI : MonoBehaviour
         UIKit.Label(photoBtn.transform, "Photo", 13, UIKit.Text, 0, 8, 74, TextAnchor.UpperCenter, true);
         photoBtn.onClick.AddListener(() => SetVisible(!shown));
 
-        // Dial Waktu Pagi -> Siang -> Senja -> Malam di kiri-bawah
-        var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 64f), new Vector2(190f, 36f));
+        // Dial Waktu Pagi -> Siang -> Senja -> Malam di kiri-bawah (di atas tombol Simpan)
+        var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 108f), new Vector2(190f, 36f));
         UIKit.Plate(todBox, "plate", 190, 36, 0, 0, 0.68f).transform.SetAsFirstSibling();
         var todBtn = UIKit.ClickArea(todBox, "btn-tod", 190, 36, 0, 0);
         var todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 0, 9, 190, TextAnchor.UpperCenter, true);
@@ -252,7 +252,6 @@ public class HudUI : MonoBehaviour
             bool on = kontrolPanel.alpha < 0.5f;
             kontrolPanel.alpha = on ? 1f : 0f;
         });
-        UIKit.Rect(canvasRt, "top-rule", 1840, 1, 40, 108, UIKit.Border);
     }
 
     void BuildKontrol()
