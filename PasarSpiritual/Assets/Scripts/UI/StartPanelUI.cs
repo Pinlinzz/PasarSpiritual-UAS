@@ -25,36 +25,33 @@ public class StartPanelUI : MonoBehaviour
         var root = (RectTransform)go.transform;
         group = go.AddComponent<CanvasGroup>();
 
-        UIKit.Fullscreen(root, "scrim", Color.black, 0.85f);
+        var oboroBg = new Color(0.055f, 0.082f, 0.063f, 0.85f);
+        var oboroPanel = new Color(0.067f, 0.098f, 0.075f, 0.95f);
+        var oboroGold = new Color(0.85f, 0.72f, 0.45f, 1f);
+        var oboroCream = new Color(0.88f, 0.85f, 0.76f, 1f);
 
-        var col = UIKit.Anchored(root, "col", new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-            new Vector2(120f, 120f), new Vector2(900f, 620f));
-        UIKit.Plate(col, "plate", 940, 650, -24, -30, 0.55f);
+        UIKit.Fullscreen(root, "scrim", oboroBg, 0.85f);
 
-        UIKit.Label(col, "Sesi 1", 14, UIKit.Faint, 0, 0, 400);
-        UIKit.Label(col, "Pasar Nusantara", 72, UIKit.Text, 0, 28, 900, TextAnchor.UpperLeft, true);
-        UIKit.Rect(col, "mark", 112, 3, 0, 124, UIKit.Accent);
-        UIKit.Label(col, "Lahan kosong di tepi hutan. Bangun pasar tempat roh berdagang.", 20, UIKit.Muted, 0, 156, 620);
+        var modal = UIKit.Anchored(root, "intro-modal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(800f, 520f));
+        UIKit.Rect(modal, "bg", 800, 520, 0, 0, oboroPanel, 16f).raycastTarget = true;
 
-        string[,] facts = { { "Energi awal", "40" }, { "Reputasi", "100" }, { "Target pertama", "100" } };
-        for (int i = 0; i < facts.GetLength(0); i++)
-        {
-            float y = 232 + i * 46;
-            UIKit.Label(col, facts[i, 0], 15, UIKit.Faint, 0, y, 300);
-            UIKit.Label(col, facts[i, 1], 15, UIKit.Text, 400, y, 140, TextAnchor.UpperRight);
-            UIKit.Rect(col, "rule", 540, 1, 0, y + 30, UIKit.Rule);
-        }
+        UIKit.Label(modal, "P A S A R   S P I R I T U A L", 34, oboroGold, 50, 48, 700, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "-  Pasar Nusantara  -", 18, oboroCream, 100, 102, 600, TextAnchor.UpperCenter);
+        UIKit.Rect(modal, "rule", 640, 1, 80, 146, oboroGold);
 
-        var start = UIKit.ClickArea(col, "btn-start", 240, 44, 0, 404);
-        UIKit.Rect(start.transform, "bg", 240, 44, 0, 0, UIKit.Text, 44f);
-        UIKit.Label(start.transform, "Mulai membangun", 16, UIKit.Ground, 0, 12, 240, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "Energi Awal: 40   →   Target Pertama: 100", 18, oboroGold, 50, 184, 700, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "Bangun stan sesaji, batik, dan dupa. Hias pasar agar roh Nusantara datang.", 15, oboroCream, 50, 232, 700, TextAnchor.UpperCenter);
+        UIKit.Label(modal, "Klik kiri pasang · T putar · Klik kanan jual · Klik roh untuk dialog", 13, UIKit.Dim, 50, 270, 700, TextAnchor.UpperCenter);
+
+        var start = UIKit.ClickArea(modal, "btn-start", 280, 52, 260, 350);
+        UIKit.Rect(start.transform, "bg", 280, 52, 0, 0, oboroGold, 26f);
+        UIKit.Label(start.transform, "Mulai Bermain", 16, oboroBg, 0, 15, 280, TextAnchor.UpperCenter, true);
         start.onClick.AddListener(StartSession);
 
-        var back = UIKit.ClickArea(col, "btn-back", 220, 44, 264, 404);
-        UIKit.Label(back.transform, "Kembali ke menu", 16, UIKit.Faint, 0, 12, 220);
+        var back = UIKit.ClickArea(modal, "btn-back", 220, 36, 290, 424);
+        UIKit.Label(back.transform, "Kembali ke menu", 14, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
         back.onClick.AddListener(GameFlow.ToMenu);
-
-        UIKit.Label(root, "Kamera: W A S D geser · scroll zoom · Q / E putar", 13, UIKit.Dim, 120, 1016, 700);
     }
 
     void StartSession()
