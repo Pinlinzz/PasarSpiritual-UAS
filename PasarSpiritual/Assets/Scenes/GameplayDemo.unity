@@ -476,6 +476,66 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+  - label: Menara Kentongan
+    prefab: {fileID: 3955470102730265293, guid: b6875568e10ad1f4e9523fff17cd35db, type: 3}
+    cost: 30
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 3
+    rewardMax: 7
+  - label: Rumah Joglo
+    prefab: {fileID: 4375869244939277840, guid: 604869a21bc8c494c9f8631df94d1b9a, type: 3}
+    cost: 35
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 3
+    rewardMax: 7
+  - label: Pendopo Agung
+    prefab: {fileID: 6219469021511568959, guid: f097332898a9cde40899330eaaf03a6b, type: 3}
+    cost: 45
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 3
+    rewardMax: 7
+  - label: Wooden Bridge
+    prefab: {fileID: 3288705309237817238, guid: 20ccf032d84561f489f4190fb9963739, type: 3}
+    cost: 20
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 3
+    rewardMax: 7
+  - label: Water Canal
+    prefab: {fileID: 6553259782830912606, guid: 87beecf34b08e254fa07a0c62b163d43, type: 3}
+    cost: 10
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 3
+    rewardMax: 7
+  - label: Floating Lantern
+    prefab: {fileID: 5310026669837478494, guid: 86d5452264eb8374085bf306c641070f, type: 3}
+    cost: 12
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 3
+    rewardMax: 7
   validColor: {r: 0.2, g: 1, b: 0.3, a: 1}
   invalidColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   Cleaning: 0
