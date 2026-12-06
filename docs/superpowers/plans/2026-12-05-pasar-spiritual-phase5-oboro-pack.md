@@ -16,7 +16,8 @@ flowchart TB
     T12 --> T13["Task 13: Oboro-Style UI (Slide Bar + Thumbnail Bangunan + Search + Dock)"]
     T13 --> T14["Task 14: Native Juice (Bounce), Wireframe Highlight, Fireworks VFX"]
     T14 --> T15["Task 15: Fluid Bounds Placement + Edge Snap + Locked Area Fog"]
-    T15 --> GATE{"run_tests (EditMode PASS) & git push"}
+    T15 --> T16["Task 16: Niwa-Style Center Pop-Up Build UI + Figma Design Sync"]
+    T16 --> GATE{"run_tests (EditMode PASS) & git push"}
 ```
 
 ---
@@ -99,6 +100,24 @@ flowchart TB
 
 ---
 
+### Task 16: *Niwa*-Inspired Center Pop-Up Building UI & Figma Design Sync
+
+**Goal:** Mendesain ulang pop-up pembelian bangunan di Figma (`e5YgsEkmDu2IeofJHmoZUM`) dan mengimplementasikannya di `HudUI.cs` dengan gaya **Niwa** (*center-bottom floating dark-glass pop-up*, grid **4×2 thumbnail 3D isometrik**, tab kategori `Esensial / Dekorasi / Jalan & Lampu`, footer hint `Klik pasang · T putar`, dan bottom pill bar yang ringkas) agar selaras dengan HUD manajemen ala *Oboro no Ichi*.
+
+**Tools & MCP:** `figma_figma` (`get_design_context`, `generate_figma_design` / `use_figma`), `ThumbnailGenerator.cs` (`Assets/Resources/Thumbnails/`), `HudUI.cs`.
+
+**Files:**
+- Figma: File `e5YgsEkmDu2IeofJHmoZUM` — frame baru `"05 Niwa-Oboro Build Popup"` (pill bar bawah + pop-up 4×2 grid thumbnail + footer hint).
+- Modify: `PasarSpiritual/Assets/Scripts/UI/HudUI.cs` (layout pop-up center-bottom 4×2 grid thumbnail + footer hint bar + bottom pill bar).
+- Test: `PasarSpiritual/Assets/Editor/Tests/PasarCoreTests.cs` (`HudUI_CatalogFilter_MatchesCategoryAndSearch`).
+
+- [ ] **Step 1:** Buat/update frame UI `"05 Niwa-Oboro Build Popup"` di Figma (`e5YgsEkmDu2IeofJHmoZUM`) sebagai acuan visual.
+- [ ] **Step 2:** Pastikan `ThumbnailGenerator` sudah menghasilkan PNG thumbnail 3D untuk semua item katalog di `Assets/Resources/Thumbnails/`.
+- [ ] **Step 3:** Implementasikan pop-up center-bottom 4×2 grid thumbnail + footer hint di `HudUI.cs` sesuai desain Figma.
+- [ ] **Step 4:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
+
+---
+
 ### Task 15: Fluid Bounds-Based Placement, Edge Snapping & Locked Area Fog
 
 **Goal:** Menghilangkan kesan kaku dari `tileSize = 2f` agar bangunan bisa ditempatkan secara **fluid & nempel rapat** seperti *Oboro no Ichi* (menggunakan *bounds overlap* + *micro-snap `0.25m`* + *edge-snap*), sekaligus menambahkan **kabut pembatas (`LockedAreaFog`)** yang menandai area terkunci di luar lahan aktif dan otomatis mundur saat pemain memperluas lahan (`Perluas 40`).
@@ -112,3 +131,21 @@ flowchart TB
 - [ ] **Step 1:** Tulis EditMode tests `GridManager_CanPlaceBounds_AllowsFlushAdjacentPlacement()` & `LockedAreaFog_UpdatesBoundsOnExpand()` (RED).
 - [ ] **Step 2:** Implementasi `CanPlaceBounds` + `OnGridExpanded` di `GridManager.cs`, `LockedAreaFog.cs`, dan micro-snap/edge-snap di `BuildingPlacer.cs` (GREEN).
 - [ ] **Step 3:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
+
+---
+
+### Task 16: *Niwa*-Inspired Center Pop-Up Building UI & Figma Design Sync
+
+**Goal:** Mendesain ulang pop-up pembelian bangunan di Figma (`e5YgsEkmDu2IeofJHmoZUM`) dan mengimplementasikannya di `HudUI.cs` dengan gaya **Niwa** (*center-bottom floating dark-glass pop-up*, grid **4×2 thumbnail 3D isometrik**, tab kategori `Esensial / Dekorasi / Jalan & Lampu`, footer hint `Klik pasang · T putar`, dan bottom pill bar yang ringkas) agar selaras dengan HUD manajemen ala *Oboro no Ichi*.
+
+**Tools & MCP:** `figma_figma` (`get_design_context`, `generate_figma_design` / `use_figma`), `ThumbnailGenerator.cs` (`Assets/Resources/Thumbnails/`), `HudUI.cs`.
+
+**Files:**
+- Figma: File `e5YgsEkmDu2IeofJHmoZUM` — frame baru `"05 Niwa-Oboro Build Popup"` (pill bar bawah + pop-up 4×2 grid thumbnail + footer hint).
+- Modify: `PasarSpiritual/Assets/Scripts/UI/HudUI.cs` (layout pop-up center-bottom 4×2 grid thumbnail + footer hint bar + bottom pill bar).
+- Test: `PasarSpiritual/Assets/Editor/Tests/PasarCoreTests.cs` (`HudUI_CatalogFilter_MatchesCategoryAndSearch`).
+
+- [ ] **Step 1:** Buat/update frame UI `"05 Niwa-Oboro Build Popup"` di Figma (`e5YgsEkmDu2IeofJHmoZUM`) sebagai acuan visual.
+- [ ] **Step 2:** Pastikan `ThumbnailGenerator` sudah menghasilkan PNG thumbnail 3D untuk semua item katalog di `Assets/Resources/Thumbnails/`.
+- [ ] **Step 3:** Implementasikan pop-up center-bottom 4×2 grid thumbnail + footer hint di `HudUI.cs` sesuai desain Figma.
+- [ ] **Step 4:** Jalankan `run_tests(mode="EditMode")` → PASS, commit & push ke `main`.
