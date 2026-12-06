@@ -12,6 +12,9 @@ public class CurrencyManager : MonoBehaviour
     public int Reputation { get; private set; }
     public int milestone { get; private set; } = 1;
     public int Served { get; set; }
+    public int MarketLevel { get; private set; } = 1;
+    public int MarketXp { get; private set; }
+    public int XpToNextLevel => 50 * MarketLevel;
 
     public bool Won { get; private set; }
     public bool Lost { get; private set; }
@@ -79,10 +82,23 @@ public class CurrencyManager : MonoBehaviour
     public void Earn(int amount)
     {
         Energy += amount;
+        AddXp(Mathf.Max(5, amount));
         if (!Won && Energy >= winEnergy)
         {
             Won = true;
             Debug.Log($"WIN! Energi Spiritual mencapai {Energy}");
+        }
+    }
+
+    public void AddXp(int amount)
+    {
+        if (amount <= 0) return;
+        MarketXp += amount;
+        while (MarketXp >= XpToNextLevel)
+        {
+            MarketXp -= XpToNextLevel;
+            MarketLevel++;
+            Debug.Log($"[MarketLevel] Naik ke Lv {MarketLevel}!");
         }
     }
 

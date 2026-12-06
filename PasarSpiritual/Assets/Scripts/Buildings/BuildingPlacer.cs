@@ -15,6 +15,7 @@ public class BuildingPlacer : MonoBehaviour
         public string kind;               // "Essential" / "Dekoratif"
         public bool gate;                 // monumen teleport pengunjung
         public int rewardMin = 3, rewardMax = 7;   // spirit per transaksi dari aset ini
+        public int unlockLevel = 1;
     }
 
     public static BuildingPlacer Instance { get; private set; }

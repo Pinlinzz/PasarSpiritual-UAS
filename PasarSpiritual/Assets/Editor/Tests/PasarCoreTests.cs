@@ -396,4 +396,20 @@ public class PasarCoreTests
         Object.DestroyImmediate(fogGo);
         Object.DestroyImmediate(gmGo);
     }
+
+    [Test]
+    public void CurrencyManager_AddXp_LevelsUpAndCarriesOverflow()
+    {
+        var go = new GameObject("CMXpTest");
+        var cm = go.AddComponent<CurrencyManager>();
+        Assert.AreEqual(1, cm.MarketLevel);
+        Assert.AreEqual(50, cm.XpToNextLevel);
+
+        cm.AddXp(65);
+        Assert.AreEqual(2, cm.MarketLevel);
+        Assert.AreEqual(15, cm.MarketXp);
+        Assert.AreEqual(100, cm.XpToNextLevel);
+
+        Object.DestroyImmediate(go);
+    }
 }
