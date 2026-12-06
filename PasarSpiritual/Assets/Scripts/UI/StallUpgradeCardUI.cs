@@ -65,6 +65,13 @@ public class StallUpgradeCardUI : MonoBehaviour
         wireframe.SetPosition(3, c + new Vector3(-r, 0.08f, r));
     }
 
+    void Update()
+    {
+        if (!IsVisible) return;
+        if (target == null) { Hide(); return; }
+        UpdateWireframe(true);
+    }
+
     public void OnBuildingRemoved(Building b)
     {
         if (b != null && b == target) Hide();
