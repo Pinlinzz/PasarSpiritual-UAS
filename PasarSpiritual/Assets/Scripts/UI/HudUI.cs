@@ -208,6 +208,38 @@ public class HudUI : MonoBehaviour
             trackLabel.text = AudioManager.Instance.CurrentTrackName;
         });
 
+        // Tombol Codex & Photo Mode sesuai desain Figma "05 Niwa-Oboro Build Popup & HUD"
+        var codexBtn = UIKit.ClickArea(canvasRt, "btn-codex", 74, 34, 0, 0);
+        var crt = (RectTransform)codexBtn.transform;
+        crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
+        crt.pivot = new Vector2(1f, 1f);
+        crt.anchoredPosition = new Vector2(-422f, -31f);
+        UIKit.Plate(codexBtn.transform, "plate", 74, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
+        UIKit.Label(codexBtn.transform, "Codex", 13, UIKit.Accent, 0, 8, 74, TextAnchor.UpperCenter, true);
+        codexBtn.onClick.AddListener(() => CodexUI.Toggle(canvasRt));
+
+        var photoBtn = UIKit.ClickArea(canvasRt, "btn-photo", 74, 34, 0, 0);
+        var prt = (RectTransform)photoBtn.transform;
+        prt.anchorMin = prt.anchorMax = new Vector2(1f, 1f);
+        prt.pivot = new Vector2(1f, 1f);
+        prt.anchoredPosition = new Vector2(-504f, -31f);
+        UIKit.Plate(photoBtn.transform, "plate", 74, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
+        UIKit.Label(photoBtn.transform, "Photo", 13, UIKit.Text, 0, 8, 74, TextAnchor.UpperCenter, true);
+        photoBtn.onClick.AddListener(() => SetVisible(!shown));
+
+        // Dial Waktu Pagi -> Siang -> Senja -> Malam di kiri-bawah
+        var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 64f), new Vector2(190f, 36f));
+        UIKit.Plate(todBox, "plate", 190, 36, 0, 0, 0.68f).transform.SetAsFirstSibling();
+        var todBtn = UIKit.ClickArea(todBox, "btn-tod", 190, 36, 0, 0);
+        var todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 0, 9, 190, TextAnchor.UpperCenter, true);
+        todBtn.onClick.AddListener(() =>
+        {
+            if (TimeOfDayController.Instance == null)
+                new GameObject("TimeOfDayController").AddComponent<TimeOfDayController>();
+            TimeOfDayController.Instance.NextPhase();
+            todLbl.text = "Waktu: " + TimeOfDayController.Instance.CurrentPhase;
+        });
+
         var opt = UIKit.ClickArea(canvasRt, "btn-opsi", 80, 30, 1700, 36);
         var rt = (RectTransform)opt.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
