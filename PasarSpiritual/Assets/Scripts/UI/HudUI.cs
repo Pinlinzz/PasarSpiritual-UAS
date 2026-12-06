@@ -105,9 +105,10 @@ public class HudUI : MonoBehaviour
 
     void BuildIdentity()
     {
-        UIKit.Plate(canvasRt, "id-plate", 360, 76, 30, 26, 0.6f);
-        UIKit.Label(canvasRt, "Pasar Spiritual", 22, UIKit.Text, 40, 36, 340, TextAnchor.UpperLeft, true);
-        sessionText = UIKit.Label(canvasRt, "Sesi 1 · Pasar Nusantara", 14, UIKit.Muted, 40, 66, 340);
+        // Kiri-atas sesuai Figma "01 HUD in-game": Energi + Lv + Reputasi
+        UIKit.Plate(canvasRt, "id-plate", 320, 84, 28, 24, 0.72f);
+        UIKit.Label(canvasRt, "Pasar Spiritual", 16, new Color(0.85f, 0.72f, 0.45f, 1f), 44, 34, 280, TextAnchor.UpperLeft, true);
+        sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 13, UIKit.Muted, 44, 60, 280);
     }
 
     void BuildEnergy()
@@ -286,8 +287,9 @@ public class HudUI : MonoBehaviour
 
     void BuildActionBar()
     {
-        var bar = UIKit.Anchored(canvasRt, "aksi", new Vector2(1f, 0f), new Vector2(1f, 0f),
-            new Vector2(-40f, 40f), new Vector2(570f, 44f));
+        // Tengah-bawah sesuai Figma "01 HUD in-game"
+        var bar = UIKit.Anchored(canvasRt, "aksi", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+            new Vector2(0f, 32f), new Vector2(570f, 44f));
         var plate = UIKit.Plate(bar, "plate", 590, 64, -10, -10, 0.6f);
         plate.transform.SetAsFirstSibling();
 
