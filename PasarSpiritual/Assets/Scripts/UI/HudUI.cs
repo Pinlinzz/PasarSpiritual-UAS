@@ -338,18 +338,24 @@ public class HudUI : MonoBehaviour
         scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.72f);
         scrim.onClick.AddListener(() => SetCatalog(false));
 
-        // Pop-up center-bottom ala "05 Niwa-Oboro Build Popup & HUD"
+        // Pop-up center-bottom ala "05 Niwa-Oboro Build Popup & HUD" dengan 5 Tab
         var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0f, 110f), new Vector2(840f, 380f));
-        UIKit.Rect(panel, "bg", 840, 380, 0, 0, new Color(0.067f, 0.098f, 0.075f, 0.94f), 16f).raycastTarget = true;
-        UIKit.Label(panel, "Bangunan Pasar", 16, new Color(0.85f, 0.72f, 0.45f, 1f), 24, 16, 300, TextAnchor.UpperLeft, true);
+            new Vector2(0f, 110f), new Vector2(840f, 410f));
+        UIKit.Rect(panel, "bg", 840, 410, 0, 0, new Color(0.067f, 0.098f, 0.075f, 0.94f), 16f).raycastTarget = true;
+
+        string[] tabs = { "Building", "Stalls", "Decor", "Paths & Water", "Lights" };
+        string activeTab = tabs[0];
+        var tabBgs = new Image[tabs.Length];
+        var tabLbls = new Text[tabs.Length];
+        var cardGos = new List<GameObject>();
+        var cardDefs = new List<BuildingPlacer.Def>();
 
         var svGo = new GameObject("scroll", typeof(RectTransform), typeof(ScrollRect), typeof(RectMask2D));
         svGo.transform.SetParent(panel, false);
         var svRt = (RectTransform)svGo.transform;
         svRt.anchorMin = new Vector2(0f, 1f); svRt.anchorMax = new Vector2(0f, 1f); svRt.pivot = new Vector2(0f, 1f);
-        svRt.anchoredPosition = new Vector2(20f, -52f);
-        svRt.sizeDelta = new Vector2(800f, 290f);
+        svRt.anchoredPosition = new Vector2(20f, -68f);
+        svRt.sizeDelta = new Vector2(800f, 300f);
 
         var contentGo = new GameObject("content", typeof(RectTransform));
         contentGo.transform.SetParent(svRt, false);
@@ -362,22 +368,46 @@ public class HudUI : MonoBehaviour
         sr.vertical = true;
         sr.scrollSensitivity = 30f;
 
+        System.Action rebuildLayout = () =>
+        {
+            int vis = 0;
+            for (int i = 0; i < cardGos.Count; i++)
+            {
+                bool show = MatchesSection(cardDefs[i], activeTab);
+                cardGos[i].SetActive(show);
+                if (!show) continue;
+                int col = vis % 4;
+                int row = vis / 4;
+                var rt = (RectTransform)cardGos[i].transform;
+                rt.anchoredPosition = new Vector2(col * 198f, -row * 134f);
+                vis++;
+            }
+            int rows = Mathf.CeilToInt(vis / 4f);
+            contentRt.sizeDelta = new Vector2(800f, Mathf.Max(300f, rows * 134f));
+            for (int t = 0; t < tabs.Length; t++)
+            {
+                bool on = tabs[t] == activeTab;
+                tabBgs[t].color = on ? new Color(0.85f, 0.72f, 0.45f, 1f) : new Color(0.095f, 0.135f, 0.105f, 1f);
+                tabLbls[t].color = on ? new Color(0.055f, 0.082f, 0.063f, 1f) : UIKit.Text;
+            }
+        };
+
+        for (int t = 0; t < tabs.Length; t++)
+        {
+            int tIdx = t;
+            var tb = UIKit.ClickArea(panel, "tab-" + tabs[t], 148, 34, 24 + t * 158, 18);
+            tabBgs[t] = UIKit.Rect(tb.transform, "bg", 148, 34, 0, 0, new Color(0.095f, 0.135f, 0.105f, 1f), 8f);
+            tabLbls[t] = UIKit.Label(tb.transform, tabs[t], 12, UIKit.Text, 0, 8, 148, TextAnchor.UpperCenter, true);
+            tb.onClick.AddListener(() => { activeTab = tabs[tIdx]; rebuildLayout(); });
+        }
+
         if (placer != null)
         {
-            int count = placer.catalog.Length;
-            int rows = Mathf.CeilToInt(count / 4f);
-            contentRt.sizeDelta = new Vector2(800f, Mathf.Max(290f, rows * 134f));
-
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < placer.catalog.Length; i++)
             {
                 int idx = i;
                 var d = placer.catalog[i];
-                int col = i % 4;
-                int row = i / 4;
-                float cx = col * 198f;
-                float cy = row * 134f;
-
-                var card = UIKit.ClickArea(contentRt, "card-" + d.label, 186, 122, cx, cy);
+                var card = UIKit.ClickArea(contentRt, "card-" + d.label, 186, 122, 0, 0);
                 UIKit.Rect(card.transform, "bg", 186, 122, 0, 0, new Color(0.095f, 0.135f, 0.105f, 0.95f), 10f);
 
                 var thumbTex = Resources.Load<Texture2D>("Thumbnails/" + d.label.Replace(" ", "_"));
@@ -405,11 +435,27 @@ public class HudUI : MonoBehaviour
                 rowName.Add(name);
                 rowPrice.Add(price);
                 rowLines.Add(selLine);
+                cardGos.Add(card.gameObject);
+                cardDefs.Add(d);
             }
+            rebuildLayout();
         }
-        UIKit.Label(panel, "Klik kartu untuk pasang · T putar · Esc tutup", 12, UIKit.Dim, 24, 350, 500);
+        UIKit.Label(panel, "Klik kartu untuk pasang · T putar · Esc tutup", 12, UIKit.Dim, 24, 380, 500);
         catalog.alpha = 0f;
         catalog.blocksRaycasts = false;
+    }
+
+    static bool MatchesSection(BuildingPlacer.Def d, string tab)
+    {
+        if (d == null) return false;
+        string l = d.label ?? "";
+        if (tab == "Stalls") return d.production;
+        if (tab == "Lights") return l.Contains("Lampu") || l.Contains("Lampion") || l.Contains("Lantern");
+        if (tab == "Paths & Water") return l.Contains("Path") || l.Contains("Kolam") || l.Contains("Bridge") || l.Contains("Canal");
+        if (tab == "Building") return d.gate || l.Contains("Menara") || l.Contains("Joglo") || l.Contains("Pendopo Agung") || l.Contains("Lumbung") || l.Contains("Candi");
+        return !d.production && !l.Contains("Lampu") && !l.Contains("Lampion") && !l.Contains("Lantern") &&
+               !l.Contains("Path") && !l.Contains("Kolam") && !l.Contains("Bridge") && !l.Contains("Canal") &&
+               !d.gate && !l.Contains("Menara") && !l.Contains("Joglo") && !l.Contains("Pendopo Agung");
     }
 
     void Pick(int index)
