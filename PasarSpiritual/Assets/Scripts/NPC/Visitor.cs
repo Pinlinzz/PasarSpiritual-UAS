@@ -118,7 +118,7 @@ public class Visitor : MonoBehaviour
     void GoLeave()
     {
         var gate = Gate.Nearest(transform.position);
-        if (gate == null) { Destroy(gameObject); return; }
+        if (gate == null) { if (Application.isPlaying) Destroy(gameObject); return; }
         WalkTo(gate.transform.position, Phase.Leaving);
     }
 
@@ -146,9 +146,26 @@ public class Visitor : MonoBehaviour
             return;
         }
 
-        transform.position += to.normalized * speed * Time.deltaTime;
+        float moveSpeed = speed;
+        if (GridManager.Instance != null)
+        {
+            var curCell = GridManager.Instance.ClosestCell(transform.position);
+            if (GridManager.Instance.IsPath(curCell.x, curCell.y)) moveSpeed *= 1.35f;
+        }
+        transform.position += to.normalized * moveSpeed * Time.deltaTime;
         var look = Quaternion.LookRotation(to.normalized);
         transform.rotation = Quaternion.Slerp(transform.rotation, look, 8f * Time.deltaTime);
+    }
+
+    void OnMouseDown()
+    {
+        if (HudUI.Paused || HudUI.CatalogOpen) return;
+        if (BuildingPlacer.Instance != null && (BuildingPlacer.Instance.Busy || BuildingPlacer.Instance.Cleaning)) return;
+        if (SpiritSpeechBubbleUI.Instance == null) return;
+        bool isLeluhur = desiredItem == "Sesaji Bunga";
+        SpiritSpeechBubbleUI.Instance.Show(transform, SpiritSpeechBubbleUI.RandomLine(isLeluhur));
+        if (SpiritSpeechBubbleUI.Instance.TryGrantClickReward(CurrencyManager.Instance, Time.unscaledTime))
+            FloatingText.Show(transform.position + Vector3.up * 2.0f, "+2");
     }
 
     void Arrive()
@@ -164,12 +181,21 @@ public class Visitor : MonoBehaviour
     {
         if (target != null && target.TryTakeItem())
         {
-            int reward = Random.Range(target.rewardMin, target.rewardMax + 1);   // nilainya ikut aset yang dibeli
+            int baseReward = Random.Range(target.rewardMin, target.rewardMax + 1);
+            float upgradeMult = target.RewardMultiplier;
+            float appealMult = 1f;
+            if (MarketState.Instance != null && GridManager.Instance != null)
+            {
+                var cell = GridManager.Instance.CellOf(target);
+                if (cell.x >= 0) appealMult = MarketState.Instance.RewardMultiplierForCell(cell);
+            }
+            int reward = Mathf.Max(1, Mathf.RoundToInt(baseReward * upgradeMult * appealMult));
             if (CurrencyManager.Instance != null)
             {
                 CurrencyManager.Instance.Earn(reward);
                 CurrencyManager.Instance.Served++;
             }
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(SfxId.Purchase);
             FloatingText.Show(target.transform.position + Vector3.up * 1.6f, "+" + reward);
             buys--;
         }
@@ -184,9 +210,11 @@ public class Visitor : MonoBehaviour
         timer = 0.3f;
     }
 
-    void MissedSale()
+    public void MissedSale()
     {
-        if (CurrencyManager.Instance != null) CurrencyManager.Instance.AddReputation(-5);
+        bool applyPenalty = MarketState.Instance == null || MarketState.Instance.ShouldApplyMissedSalePenalty();
+        if (applyPenalty && CurrencyManager.Instance != null)
+            CurrencyManager.Instance.AddReputation(-5);
         GoLeave();
     }
 }

@@ -47,8 +47,8 @@ public class MainMenuUI : MonoBehaviour
             int idx = i;
             btn.onClick.AddListener(() =>
             {
-                if (idx == 0) GameFlow.Play();
-                else if (idx == 1) { if (hasSave) GameFlow.Play(); }
+                if (idx == 0) { SaveManager.PendingLoad = false; GameFlow.Play(); }
+                else if (idx == 1) { if (hasSave) { SaveManager.PendingLoad = true; GameFlow.Play(); } }
                 else if (idx == 3) GameFlow.Quit();
                 else SettingsUI.Open();
             });
@@ -57,7 +57,7 @@ public class MainMenuUI : MonoBehaviour
         UIKit.Label(root, "Tugas Game Development", 12, UIKit.Dim, 120, 1014, 400);
 
         // fakta sesi, kanan bawah
-        string[,] facts = { { "Bangunan tersedia", "9" }, { "Roh Nusantara", "2 jenis" }, { "Durasi sesi", "10–15 menit" } };
+        string[,] facts = { { "Bangunan tersedia", "19" }, { "Roh Nusantara", "2 jenis" }, { "Durasi sesi", "10–15 menit" } };
         for (int i = 0; i < facts.GetLength(0); i++)
         {
             float y = 700 + i * 46;

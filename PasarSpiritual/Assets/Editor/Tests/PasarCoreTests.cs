@@ -412,4 +412,63 @@ public class PasarCoreTests
 
         Object.DestroyImmediate(go);
     }
+
+    [Test]
+    public void BuildingPlacer_WaterCanalAndKolam_AreNotWalkablePaths()
+    {
+        Assert.IsTrue(BuildingPlacer.IsWalkablePathLabel("Path Batu"));
+        Assert.IsTrue(BuildingPlacer.IsWalkablePathLabel("Wooden Bridge"));
+        Assert.IsFalse(BuildingPlacer.IsWalkablePathLabel("Water Canal"));
+        Assert.IsFalse(BuildingPlacer.IsWalkablePathLabel("Kolam Air"));
+    }
+
+    [Test]
+    public void Visitor_MissedSale_DoesNotDeductReputationWhenMarketClosed()
+    {
+        var cmGo = new GameObject("CMClosedTest");
+        var cm = cmGo.AddComponent<CurrencyManager>();
+        typeof(CurrencyManager).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(cm, null);
+
+        var msGo = new GameObject("MSClosedTest");
+        var ms = msGo.AddComponent<MarketState>();
+        typeof(MarketState).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(ms, null);
+        ms.SetMarketOpen(false);
+
+        var vGo = new GameObject("VisitorClosedTest");
+        var v = vGo.AddComponent<Visitor>();
+        int repBefore = cm.Reputation;
+        v.MissedSale();
+        Assert.AreEqual(repBefore, cm.Reputation, "Closed market must not deduct Reputation on MissedSale.");
+
+        Object.DestroyImmediate(vGo);
+        Object.DestroyImmediate(msGo);
+        Object.DestroyImmediate(cmGo);
+    }
+
+    [Test]
+    public void SaveManager_RoundTrip_PreservesMarketLevelXpAndWorldPos()
+    {
+        string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pasar_test_v1b.json");
+        var data = new PasarSaveData { energy = 88, marketLevel = 3, marketXp = 42 };
+        data.buildings.Add(new SavedBuilding { buildingId = "Warung Dupa", posX = 2.25f, posZ = -1.75f, hasWorldPos = true, level = 2 });
+
+        Assert.IsTrue(SaveManager.Save(data, tmp));
+        Assert.IsTrue(SaveManager.TryLoad(tmp, out var loaded));
+        Assert.AreEqual(3, loaded.marketLevel);
+        Assert.AreEqual(42, loaded.marketXp);
+        Assert.IsTrue(loaded.buildings[0].hasWorldPos);
+        Assert.AreEqual(2.25f, loaded.buildings[0].posX, 0.001f);
+        Assert.AreEqual(-1.75f, loaded.buildings[0].posZ, 0.001f);
+
+        if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+    }
+
+    [Test]
+    public void AudioManager_ResourcesContainsAllSixSfxAndTwoBgm()
+    {
+        Assert.GreaterOrEqual(Resources.LoadAll<AudioClip>("Audio/BGM").Length, 2);
+        string[] sfxNames = { "sfx_place", "sfx_sell", "sfx_purchase", "sfx_spirit_arrive", "sfx_upgrade", "sfx_ui_click" };
+        foreach (var n in sfxNames)
+            Assert.IsNotNull(Resources.Load<AudioClip>("Audio/SFX/" + n), "Missing Resources Audio/SFX/" + n);
+    }
 }

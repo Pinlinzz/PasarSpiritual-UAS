@@ -9,6 +9,9 @@ public class SavedBuilding
     public string buildingId;
     public int cellX;
     public int cellY;
+    public float posX;
+    public float posZ;
+    public bool hasWorldPos;
     public float yaw;
     public int level = 1;
 }
@@ -23,11 +26,14 @@ public class PasarSaveData
     public int reputation = 100;
     public int milestone = 1;
     public int served;
+    public int marketLevel = 1;
+    public int marketXp;
     public List<SavedBuilding> buildings = new List<SavedBuilding>();
 }
 
 public static class SaveManager
 {
+    public static bool PendingLoad;
     public static string DefaultPath => Path.Combine(Application.persistentDataPath, "pasar_save.json");
 
     public static bool HasValidSave(string path = null)

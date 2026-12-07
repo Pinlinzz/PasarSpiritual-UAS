@@ -102,12 +102,14 @@ public class CurrencyManager : MonoBehaviour
         }
     }
 
-    public void LoadState(int energy, int reputation, int loadedMilestone, int served)
+    public void LoadState(int energy, int reputation, int loadedMilestone, int served, int marketLevel = 1, int marketXp = 0)
     {
         Energy = Mathf.Max(0, energy);
         Reputation = Mathf.Clamp(reputation, 0, 100);
         milestone = Mathf.Max(1, loadedMilestone);
         Served = Mathf.Max(0, served);
+        MarketLevel = Mathf.Max(1, marketLevel);
+        MarketXp = Mathf.Max(0, marketXp);
         Won = false;
         Lost = false;
         winEnergy = Mathf.Max(TargetEnergy(), Energy + 100);

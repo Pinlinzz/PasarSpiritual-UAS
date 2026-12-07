@@ -71,6 +71,27 @@ public class HudUI : MonoBehaviour
         SetVisible(false);
     }
 
+    void Start()
+    {
+        if (!SaveManager.PendingLoad) return;
+        SaveManager.PendingLoad = false;
+        if (!SaveManager.TryLoad(SaveManager.DefaultPath, out var data)) return;
+
+        var gm = GridManager.Instance;
+        if (gm != null)
+        {
+            while (gm.gridWidth < data.gridWidth && !gm.FullyExpanded) gm.Expand(2);
+        }
+        if (CurrencyManager.Instance != null)
+            CurrencyManager.Instance.LoadState(data.energy, data.reputation, data.milestone, data.served, data.marketLevel, data.marketXp);
+        if (placer != null && data.buildings != null)
+        {
+            foreach (var sb in data.buildings) placer.SpawnSaved(sb);
+        }
+        if (MarketState.Instance != null) MarketState.Instance.RecalculateTotalAppeal();
+        if (GameSession.Instance != null && !GameSession.Instance.Started) GameSession.Instance.Begin();
+    }
+
     void BuildCanvas()
     {
         var go = new GameObject("HUD Canvas");
@@ -160,15 +181,36 @@ public class HudUI : MonoBehaviour
         var saveLbl = UIKit.Label(saveBtn.transform, "Simpan", 13, UIKit.Text, 0, 7, 96, TextAnchor.UpperCenter, true);
         saveBtn.onClick.AddListener(() =>
         {
+            var cm = CurrencyManager.Instance;
+            var gm = GridManager.Instance;
             var data = new PasarSaveData
             {
-                gridWidth = GridManager.Instance != null ? GridManager.Instance.gridWidth : 10,
-                gridHeight = GridManager.Instance != null ? GridManager.Instance.gridHeight : 10,
-                energy = CurrencyManager.Instance != null ? CurrencyManager.Instance.Energy : 40,
-                reputation = CurrencyManager.Instance != null ? CurrencyManager.Instance.Reputation : 100,
-                milestone = CurrencyManager.Instance != null ? CurrencyManager.Instance.milestone : 1,
-                served = CurrencyManager.Instance != null ? CurrencyManager.Instance.Served : 0
+                gridWidth = gm != null ? gm.gridWidth : 10,
+                gridHeight = gm != null ? gm.gridHeight : 10,
+                energy = cm != null ? cm.Energy : 40,
+                reputation = cm != null ? cm.Reputation : 100,
+                milestone = cm != null ? cm.milestone : 1,
+                served = cm != null ? cm.Served : 0,
+                marketLevel = cm != null ? cm.MarketLevel : 1,
+                marketXp = cm != null ? cm.MarketXp : 0
             };
+            foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
+            {
+                if (b == null || !b.placed || string.IsNullOrEmpty(b.buildingId)) continue;
+                var cell = gm != null ? gm.ClosestCell(b.transform.position) : Vector2Int.zero;
+                var pb = b.GetComponent<ProductionBuilding>();
+                data.buildings.Add(new SavedBuilding
+                {
+                    buildingId = b.buildingId,
+                    cellX = cell.x,
+                    cellY = cell.y,
+                    posX = b.transform.position.x,
+                    posZ = b.transform.position.z,
+                    hasWorldPos = true,
+                    yaw = b.transform.eulerAngles.y,
+                    level = pb != null ? pb.level : 1
+                });
+            }
             bool ok = SaveManager.Save(data);
             saveLbl.text = ok ? "Tersimpan!" : "Gagal";
         });
@@ -210,7 +252,7 @@ public class HudUI : MonoBehaviour
             trackLabel.text = AudioManager.Instance.CurrentTrackName;
         });
 
-        // Tombol Codex & Photo Mode sesuai desain Figma "05 Niwa-Oboro Build Popup & HUD"
+        // Tombol Codex (Photo Mode dihapus karena di luar scope inti GDD §1.3)
         var codexBtn = UIKit.ClickArea(canvasRt, "btn-codex", 74, 34, 0, 0);
         var crt = (RectTransform)codexBtn.transform;
         crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
@@ -219,15 +261,6 @@ public class HudUI : MonoBehaviour
         UIKit.Plate(codexBtn.transform, "plate", 74, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
         UIKit.Label(codexBtn.transform, "Codex", 13, UIKit.Accent, 0, 8, 74, TextAnchor.UpperCenter, true);
         codexBtn.onClick.AddListener(() => CodexUI.Toggle(canvasRt));
-
-        var photoBtn = UIKit.ClickArea(canvasRt, "btn-photo", 74, 34, 0, 0);
-        var prt = (RectTransform)photoBtn.transform;
-        prt.anchorMin = prt.anchorMax = new Vector2(1f, 1f);
-        prt.pivot = new Vector2(1f, 1f);
-        prt.anchoredPosition = new Vector2(-504f, -31f);
-        UIKit.Plate(photoBtn.transform, "plate", 74, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
-        UIKit.Label(photoBtn.transform, "Photo", 13, UIKit.Text, 0, 8, 74, TextAnchor.UpperCenter, true);
-        photoBtn.onClick.AddListener(() => SetVisible(!shown));
 
         // Dial Waktu Pagi -> Siang -> Senja -> Malam di kiri-bawah (di atas tombol Simpan)
         var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 108f), new Vector2(190f, 36f));
@@ -540,7 +573,8 @@ public class HudUI : MonoBehaviour
         Paused = paused;
         pausePanel.alpha = paused ? 1f : 0f;
         pausePanel.blocksRaycasts = paused;
-        Time.timeScale = paused ? 0f : 1f;
+        float speed = MarketState.Instance != null ? MarketState.Instance.SpeedMultiplier : 1f;
+        Time.timeScale = paused ? 0f : speed;
     }
 
     void BuildCleanBanner()
@@ -580,7 +614,7 @@ public class HudUI : MonoBehaviour
         if (cm == null) return;
         energyValue.text = cm.Energy.ToString();
         energyTarget.text = "/ " + cm.winEnergy;
-        sessionText.text = "Sesi " + cm.milestone + " · Pasar Nusantara";
+        sessionText.text = $"Lv {cm.MarketLevel} ({cm.MarketXp}/{cm.XpToNextLevel} XP) · Sesi {cm.milestone}";
         float ratio = Mathf.Clamp01((float)cm.Energy / cm.winEnergy);
         energyFill.rectTransform.sizeDelta = new Vector2(220f * ratio, 3f);
         reputationText.text = "Reputasi " + cm.Reputation;

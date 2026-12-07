@@ -162,7 +162,7 @@ public class BuildingPlacer : MonoBehaviour
         }
     }
 
-    // klik kiri aset milik player → angkat & pindahkan
+    // klik kiri aset milik player → pilih stan (upgrade/pindah) atau angkat bangunan non-stan
     void TryPickUp()
     {
         var ray = cam.ScreenPointToRay(Input.mousePosition);
@@ -180,8 +180,19 @@ public class BuildingPlacer : MonoBehaviour
 
         var prod = b.GetComponent<ProductionBuilding>();
         if (prod != null && StallUpgradeCardUI.Instance != null)
+        {
             StallUpgradeCardUI.Instance.Show(prod);
+            return; // pilih dulu supaya kartu Upgrade bisa diklik; pindah lewat tombol "Pindah"
+        }
 
+        BeginMove(b);
+    }
+
+    public void BeginMove(Building b)
+    {
+        if (b == null || !b.placed) return;
+        Cancel();
+        if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
         moving = b;
         moveHomePos = b.transform.position;
         moveHomeCell = GridManager.Instance.CellOf(b);
@@ -242,18 +253,66 @@ public class BuildingPlacer : MonoBehaviour
         if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
     }
 
+    public static bool IsWalkablePathLabel(string label)
+    {
+        if (string.IsNullOrEmpty(label)) return false;
+        return label.Contains("Path") || label.Contains("Bridge");
+    }
+
+    static int DefaultAppealFor(string label)
+    {
+        if (string.IsNullOrEmpty(label)) return 0;
+        if (label.Contains("Pendopo Agung")) return 20;
+        if (label.Contains("Pendopo") || label.Contains("Menara")) return 15;
+        if (label.Contains("Gazebo") || label.Contains("Kolam")) return 12;
+        if (label.Contains("Lampu") || label.Contains("Lampion") || label.Contains("Lantern") || label.Contains("Sumur")) return 8;
+        return 0;
+    }
+
+    static ItemType ItemTypeFor(string item)
+    {
+        if (!string.IsNullOrEmpty(item) && item.Contains("Batik")) return ItemType.Batik;
+        if (!string.IsNullOrEmpty(item) && item.Contains("Dupa")) return ItemType.Dupa;
+        return ItemType.Sesaji;
+    }
+
     void Place(Def d, int x, int y)
     {
         if (CurrencyManager.Instance != null && !CurrencyManager.Instance.Spend(d.cost)) return;
         Vector3 spawnPos = ghost != null ? ghost.transform.position : (GridManager.Instance.GridToWorld(x, y) + ghostOffset);
+        var go = InstantiateBuilding(d, x, y, spawnPos, yaw, 1);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(SfxId.Place);
+        if (MarketState.Instance != null) MarketState.Instance.RecalculateTotalAppeal();
+        if (go != null) TweenJuice.PlayPopIn(go.transform);
+    }
+
+    public Building SpawnSaved(SavedBuilding sb)
+    {
+        if (sb == null || string.IsNullOrEmpty(sb.buildingId)) return null;
+        Def match = null;
+        foreach (var d in catalog)
+            if (d != null && d.label == sb.buildingId) { match = d; break; }
+        if (match == null || match.prefab == null) return null;
+
+        Vector3 pos = sb.hasWorldPos
+            ? new Vector3(sb.posX, 0f, sb.posZ)
+            : GridManager.Instance.GridToWorld(sb.cellX, sb.cellY);
+        var go = InstantiateBuilding(match, sb.cellX, sb.cellY, pos, sb.yaw, Mathf.Max(1, sb.level));
+        return go != null ? go.GetComponent<Building>() : null;
+    }
+
+    GameObject InstantiateBuilding(Def d, int x, int y, Vector3 spawnPos, float rotY, int level)
+    {
         var go = Instantiate(d.prefab, spawnPos, Quaternion.identity);
         go.transform.localScale = Vector3.one * d.scale;
-        go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        go.transform.rotation = Quaternion.Euler(0f, rotY, 0f);
         var b = go.GetComponent<Building>();
         if (b == null) b = go.AddComponent<Building>();
+        b.buildingId = d.label;
         b.cost = d.cost;
         b.placed = true;
-        if (d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge"))
+        b.appealBonus = DefaultAppealFor(d.label);
+        if (IsWalkablePathLabel(d.label))
             b.isWalkablePath = true;
         if (go.GetComponentInChildren<Collider>() == null)
         {
@@ -269,11 +328,17 @@ public class BuildingPlacer : MonoBehaviour
         }
         if (d.production)
         {
-            var p = go.AddComponent<ProductionBuilding>();
+            var p = go.GetComponent<ProductionBuilding>();
+            if (p == null) p = go.AddComponent<ProductionBuilding>();
+            p.buildingId = d.label;
             p.itemName = d.item;
+            p.itemType = ItemTypeFor(d.item);
             p.cost = d.cost;
+            p.placed = true;
+            p.level = Mathf.Clamp(level, 1, p.maxLevel);
             p.rewardMin = d.rewardMin;
             p.rewardMax = d.rewardMax;
+            b = p;
         }
         GridManager.Instance.PlaceBuilding(b, x, y);
 
@@ -283,8 +348,7 @@ public class BuildingPlacer : MonoBehaviour
         // aset liar di area bangunan otomatis hilang
         float extent = Mathf.Max(b.sizeX, b.sizeY) * GridManager.Instance.tileSize * 0.55f;
         TerrainProp.ClearWithin(go.transform.position, extent);
-
-        StartCoroutine(FadeIn(go.transform));
+        return go;
     }
 
     IEnumerator FadeIn(Transform t)
@@ -331,9 +395,12 @@ public class BuildingPlacer : MonoBehaviour
         var b = hit.collider.GetComponentInParent<Building>();
         if (b == null) return;
         if (!b.placed) return; // cuma bangunan player yang bisa dijual
+        if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.OnBuildingRemoved(b);
         GridManager.Instance.RemoveBuilding(b);
         if (CurrencyManager.Instance != null) CurrencyManager.Instance.Earn(Mathf.Max(1, Mathf.RoundToInt(b.cost * 0.4f)));
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(SfxId.Sell);
         Destroy(b.gameObject);
+        if (MarketState.Instance != null) MarketState.Instance.RecalculateTotalAppeal();
     }
 
     static void Tint(GameObject go, Color c)

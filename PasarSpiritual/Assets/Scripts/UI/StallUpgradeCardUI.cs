@@ -88,13 +88,24 @@ public class StallUpgradeCardUI : MonoBehaviour
         titleText = UIKit.Label(cardRt, "Stan", 16, UIKit.Text, 14, 12, 272, TextAnchor.UpperLeft, true);
         infoText = UIKit.Label(cardRt, "Stok 0/2", 13, UIKit.Muted, 14, 38, 272);
 
-        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 272, 34, 14, 78);
-        UIKit.Rect(upgradeBtn.transform, "bg", 272, 34, 0, 0, UIKit.Accent, 16f);
-        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 13, UIKit.Ground, 0, 8, 272, TextAnchor.UpperCenter, true);
+        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 184, 34, 14, 78);
+        UIKit.Rect(upgradeBtn.transform, "bg", 184, 34, 0, 0, UIKit.Accent, 16f);
+        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 12, UIKit.Ground, 0, 9, 184, TextAnchor.UpperCenter, true);
         upgradeBtn.onClick.AddListener(() =>
         {
             if (target == null) { Hide(); return; }
             if (target.TryUpgrade(CurrencyManager.Instance)) RefreshText();
+        });
+
+        var moveBtn = UIKit.ClickArea(cardRt, "btn-move", 80, 34, 206, 78);
+        UIKit.Rect(moveBtn.transform, "bg", 80, 34, 0, 0, UIKit.Raised, 16f);
+        UIKit.Label(moveBtn.transform, "Pindah", 12, UIKit.Text, 0, 9, 80, TextAnchor.UpperCenter, true);
+        moveBtn.onClick.AddListener(() =>
+        {
+            if (target == null || BuildingPlacer.Instance == null) { Hide(); return; }
+            var stallToMove = target;
+            Hide();
+            BuildingPlacer.Instance.BeginMove(stallToMove);
         });
     }
 
