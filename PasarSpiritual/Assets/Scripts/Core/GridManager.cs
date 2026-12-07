@@ -10,6 +10,7 @@ public class GridManager : MonoBehaviour
     public float tileSize = 2f;
     public int maxWidth = 20;    // batas lahan maksimal (ukuran array)
     public int maxHeight = 20;
+    public Vector3 worldOffset = Vector3.zero;
 
     private Building[,] grid;
     private bool[,] pathGrid;
@@ -85,16 +86,17 @@ public class GridManager : MonoBehaviour
 
     public bool IsPath(int x, int y) => InBounds(x, y) && pathGrid[x + offX, y + offY];
 
-    // grid di-center di world origin
+    // grid di-center di worldOffset (default origin)
     public Vector3 GridToWorld(int x, int y)
     {
-        return new Vector3((x + offX - maxWidth * 0.5f + 0.5f) * tileSize, 0, (y + offY - maxHeight * 0.5f + 0.5f) * tileSize);
+        return new Vector3((x + offX - maxWidth * 0.5f + 0.5f) * tileSize, 0f, (y + offY - maxHeight * 0.5f + 0.5f) * tileSize) + worldOffset;
     }
 
     public bool WorldToGrid(Vector3 worldPos, out int x, out int y)
     {
-        x = Mathf.RoundToInt(worldPos.x / tileSize + maxWidth * 0.5f - 0.5f) - offX;
-        y = Mathf.RoundToInt(worldPos.z / tileSize + maxHeight * 0.5f - 0.5f) - offY;
+        Vector3 local = worldPos - worldOffset;
+        x = Mathf.RoundToInt(local.x / tileSize + maxWidth * 0.5f - 0.5f) - offX;
+        y = Mathf.RoundToInt(local.z / tileSize + maxHeight * 0.5f - 0.5f) - offY;
         return x >= 0 && x < gridWidth && y >= 0 && y < gridHeight;
     }
     

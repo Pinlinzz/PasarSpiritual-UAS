@@ -23,6 +23,9 @@ public class Visitor : MonoBehaviour
 
     void Start()
     {
+        var p = transform.position;
+        p.y = GroundSampler.SampleY(p.x, p.z, p.y);
+        transform.position = p;
         stopsLeft = Random.Range(2, 4);
         buys = Random.value < 0.3f ? 0 : 2; // 30% cuma jalan-jalan
         timer = Random.Range(0.2f, 1f);
@@ -153,6 +156,9 @@ public class Visitor : MonoBehaviour
             if (GridManager.Instance.IsPath(curCell.x, curCell.y)) moveSpeed *= 1.35f;
         }
         transform.position += to.normalized * moveSpeed * Time.deltaTime;
+        var pos = transform.position;
+        pos.y = GroundSampler.SampleY(pos.x, pos.z, pos.y);
+        transform.position = pos;
         var look = Quaternion.LookRotation(to.normalized);
         transform.rotation = Quaternion.Slerp(transform.rotation, look, 8f * Time.deltaTime);
     }

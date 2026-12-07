@@ -109,7 +109,11 @@ public class BuildingPlacer : MonoBehaviour
         bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge");
         var ray = cam.ScreenPointToRay(Input.mousePosition);
         Vector3 hitPoint;
-        if (isPaint)
+        if (Physics.Raycast(ray, out var terrainHit, 300f))
+        {
+            hitPoint = terrainHit.point;
+        }
+        else if (isPaint)
         {
             var groundPlane = new Plane(Vector3.up, Vector3.zero);
             if (!groundPlane.Raycast(ray, out float enter)) { ghost.SetActive(false); return; }
@@ -117,16 +121,18 @@ public class BuildingPlacer : MonoBehaviour
         }
         else
         {
-            if (!Physics.Raycast(ray, out var hit, 300f)) { ghost.SetActive(false); return; }
-            hitPoint = hit.point;
+            ghost.SetActive(false);
+            return;
         }
 
         // Fluid micro-snap 0.25m agar bangunan bisa nempel rapat seperti Oboro no Ichi
         float snap = 0.25f;
+        float sx = Mathf.Round(hitPoint.x / snap) * snap;
+        float sz = Mathf.Round(hitPoint.z / snap) * snap;
         Vector3 snapped = new Vector3(
-            Mathf.Round(hitPoint.x / snap) * snap,
-            0f,
-            Mathf.Round(hitPoint.z / snap) * snap);
+            sx,
+            GroundSampler.SampleY(sx, sz, 0f),
+            sz);
         var cell = GridManager.Instance.ClosestCell(snapped);
         gx = cell.x; gy = cell.y;
 
@@ -217,10 +223,12 @@ public class BuildingPlacer : MonoBehaviour
         if (!Physics.Raycast(ray, out var hit, 300f)) return;
 
         float snap = 0.25f;
+        float mx = Mathf.Round(hit.point.x / snap) * snap;
+        float mz = Mathf.Round(hit.point.z / snap) * snap;
         Vector3 snapped = new Vector3(
-            Mathf.Round(hit.point.x / snap) * snap,
-            0f,
-            Mathf.Round(hit.point.z / snap) * snap);
+            mx,
+            GroundSampler.SampleY(mx, mz, 0f),
+            mz);
         var cell = GridManager.Instance.ClosestCell(snapped);
 
         moving.transform.position = snapped + moveOffset;
@@ -295,7 +303,7 @@ public class BuildingPlacer : MonoBehaviour
         if (match == null || match.prefab == null) return null;
 
         Vector3 pos = sb.hasWorldPos
-            ? new Vector3(sb.posX, 0f, sb.posZ)
+            ? new Vector3(sb.posX, GroundSampler.SampleY(sb.posX, sb.posZ, 0f), sb.posZ)
             : GridManager.Instance.GridToWorld(sb.cellX, sb.cellY);
         var go = InstantiateBuilding(match, sb.cellX, sb.cellY, pos, sb.yaw, Mathf.Max(1, sb.level));
         return go != null ? go.GetComponent<Building>() : null;
