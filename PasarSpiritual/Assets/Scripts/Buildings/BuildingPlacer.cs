@@ -106,15 +106,27 @@ public class BuildingPlacer : MonoBehaviour
         }
 
         var d = catalog[sel];
+        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge");
         var ray = cam.ScreenPointToRay(Input.mousePosition);
-        if (!Physics.Raycast(ray, out var hit, 300f)) { ghost.SetActive(false); return; }
+        Vector3 hitPoint;
+        if (isPaint)
+        {
+            var groundPlane = new Plane(Vector3.up, Vector3.zero);
+            if (!groundPlane.Raycast(ray, out float enter)) { ghost.SetActive(false); return; }
+            hitPoint = ray.GetPoint(enter);
+        }
+        else
+        {
+            if (!Physics.Raycast(ray, out var hit, 300f)) { ghost.SetActive(false); return; }
+            hitPoint = hit.point;
+        }
 
         // Fluid micro-snap 0.25m agar bangunan bisa nempel rapat seperti Oboro no Ichi
         float snap = 0.25f;
         Vector3 snapped = new Vector3(
-            Mathf.Round(hit.point.x / snap) * snap,
+            Mathf.Round(hitPoint.x / snap) * snap,
             0f,
-            Mathf.Round(hit.point.z / snap) * snap);
+            Mathf.Round(hitPoint.z / snap) * snap);
         var cell = GridManager.Instance.ClosestCell(snapped);
         gx = cell.x; gy = cell.y;
 
@@ -130,11 +142,10 @@ public class BuildingPlacer : MonoBehaviour
         canPlace = GridManager.Instance.CanPlaceBounds(gb) && afford;
         Tint(ghost, canPlace ? validColor : invalidColor);
 
-        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge");
         if (Input.GetMouseButtonUp(0)) lastPaintPos = new Vector3(9999f, 0f, 9999f);
         if (isPaint)
         {
-            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 2.0f)
+            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 1.5f)
             {
                 lastPaintPos = snapped;
                 Place(d, gx, gy);
