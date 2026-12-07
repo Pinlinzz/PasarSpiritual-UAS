@@ -17,48 +17,80 @@ public static class ThumbnailGenerator
             return;
         }
 
-        AssetPreview.SetPreviewTextureCacheSize(64);
+        var util = new PreviewRenderUtility();
+        util.cameraFieldOfView = 30f;
+        util.lights[0].intensity = 1.4f;
+        util.lights[0].transform.rotation = Quaternion.Euler(45f, 35f, 0f);
+        util.lights[1].intensity = 0.6f;
+
         int count = 0;
-        foreach (var def in placer.catalog)
+        try
         {
-            if (def.prefab == null) continue;
-            var id = def.prefab.GetEntityId();
-            Texture2D tex = AssetPreview.GetAssetPreview(def.prefab);
-            int tries = 0;
-            while (tex == null && AssetPreview.IsLoadingAssetPreview(id) && tries < 40)
+            foreach (var def in placer.catalog)
             {
-                System.Threading.Thread.Sleep(50);
-                tex = AssetPreview.GetAssetPreview(def.prefab);
-                tries++;
+                if (def.prefab == null) continue;
+                Texture2D tex = RenderPrefab(util, def.prefab, 128);
+                if (tex == null) continue;
+
+                byte[] png = tex.EncodeToPNG();
+                Object.DestroyImmediate(tex);
+                if (png == null) continue;
+
+                string safe = def.label.Replace(" ", "_");
+                File.WriteAllBytes(Path.Combine(outDir, safe + ".png"), png);
+                count++;
             }
-            if (tex == null) tex = AssetPreview.GetMiniThumbnail(def.prefab);
-            if (tex == null) continue;
-
-            Texture2D readable = tex.isReadable ? tex : CopyReadable(tex);
-            byte[] png = readable.EncodeToPNG();
-            if (!tex.isReadable) Object.DestroyImmediate(readable);
-            if (png == null) continue;
-
-            string safe = def.label.Replace(" ", "_");
-            File.WriteAllBytes(Path.Combine(outDir, safe + ".png"), png);
-            count++;
+        }
+        finally
+        {
+            util.Cleanup();
         }
 
         AssetDatabase.Refresh();
         Debug.Log($"[ThumbnailGenerator] Generated {count} catalog thumbnails in {outDir}.");
     }
 
-    static Texture2D CopyReadable(Texture src)
+    static Texture2D RenderPrefab(PreviewRenderUtility util, GameObject prefab, int size)
     {
-        var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.Default, RenderTextureReadWrite.Linear);
-        Graphics.Blit(src, rt);
+        var inst = Object.Instantiate(prefab);
+        inst.transform.position = Vector3.zero;
+        inst.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
+
+        var rs = inst.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) { Object.DestroyImmediate(inst); return null; }
+
+        Bounds b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+
+        float radius = Mathf.Max(0.5f, b.extents.magnitude);
+        float dist = radius * 2.6f;
+        util.camera.transform.position = b.center + new Vector3(0f, radius * 0.6f, -dist);
+        util.camera.transform.LookAt(b.center);
+        util.camera.nearClipPlane = 0.1f;
+        util.camera.farClipPlane = dist * 4f;
+
+        util.BeginPreview(new Rect(0, 0, size, size), GUIStyle.none);
+        foreach (var mf in inst.GetComponentsInChildren<MeshFilter>())
+        {
+            var mr = mf.GetComponent<MeshRenderer>();
+            if (mf.sharedMesh == null || mr == null) continue;
+            for (int s = 0; s < mf.sharedMesh.subMeshCount; s++)
+            {
+                var mat = s < mr.sharedMaterials.Length ? mr.sharedMaterials[s] : mr.sharedMaterial;
+                if (mat != null) util.DrawMesh(mf.sharedMesh, mf.transform.localToWorldMatrix, mat, s);
+            }
+        }
+        util.camera.Render();
+        Texture rt = util.EndPreview();
+
         var prev = RenderTexture.active;
-        RenderTexture.active = rt;
-        var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
-        copy.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
-        copy.Apply();
+        RenderTexture.active = rt as RenderTexture;
+        var outTex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        outTex.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+        outTex.Apply();
         RenderTexture.active = prev;
-        RenderTexture.ReleaseTemporary(rt);
-        return copy;
+
+        Object.DestroyImmediate(inst);
+        return outTex;
     }
 }
