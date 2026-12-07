@@ -1,13 +1,12 @@
 using UnityEngine;
 
-// Kabut pembatas area terkunci di luar lahan aktif GridManager; otomatis mundur saat Expand()
+// Kabut partikel lembut di luar area aktif GridManager; otomatis mundur saat Expand()
 public class LockedAreaFog : MonoBehaviour
 {
-    public Color fogColor = new Color(0.72f, 0.82f, 0.96f, 0.32f);
-    public float curtainDepth = 30f;
-    public float curtainHeight = 3.0f;
+    public Color fogColor = new Color(0.75f, 0.84f, 0.96f, 0.28f);
+    public float curtainDepth = 18f;
 
-    readonly Transform[] curtains = new Transform[4];
+    readonly ParticleSystem[] emitters = new ParticleSystem[4];
     LineRenderer borderLine;
 
     void Start()
@@ -30,10 +29,10 @@ public class LockedAreaFog : MonoBehaviour
         float w = b.size.x;
         float d = b.size.z;
 
-        SetCurtain(0, "Fog_North", new Vector3(b.center.x, curtainHeight * 0.5f, b.max.z + curtainDepth * 0.5f), new Vector3(w + curtainDepth * 2f, curtainHeight, curtainDepth));
-        SetCurtain(1, "Fog_South", new Vector3(b.center.x, curtainHeight * 0.5f, b.min.z - curtainDepth * 0.5f), new Vector3(w + curtainDepth * 2f, curtainHeight, curtainDepth));
-        SetCurtain(2, "Fog_East", new Vector3(b.max.x + curtainDepth * 0.5f, curtainHeight * 0.5f, b.center.z), new Vector3(curtainDepth, curtainHeight, d));
-        SetCurtain(3, "Fog_West", new Vector3(b.min.x - curtainDepth * 0.5f, curtainHeight * 0.5f, b.center.z), new Vector3(curtainDepth, curtainHeight, d));
+        SetEmitter(0, "Fog_North", new Vector3(b.center.x, 0.8f, b.max.z + curtainDepth * 0.5f), new Vector3(w + curtainDepth * 1.5f, 1.2f, curtainDepth));
+        SetEmitter(1, "Fog_South", new Vector3(b.center.x, 0.8f, b.min.z - curtainDepth * 0.5f), new Vector3(w + curtainDepth * 1.5f, 1.2f, curtainDepth));
+        SetEmitter(2, "Fog_East", new Vector3(b.max.x + curtainDepth * 0.5f, 0.8f, b.center.z), new Vector3(curtainDepth, 1.2f, d));
+        SetEmitter(3, "Fog_West", new Vector3(b.min.x - curtainDepth * 0.5f, 0.8f, b.center.z), new Vector3(curtainDepth, 1.2f, d));
 
         if (borderLine == null)
         {
@@ -44,32 +43,45 @@ public class LockedAreaFog : MonoBehaviour
             borderLine.useWorldSpace = true;
             borderLine.loop = true;
             borderLine.positionCount = 4;
-            borderLine.startWidth = borderLine.endWidth = 0.12f;
-            borderLine.startColor = borderLine.endColor = new Color(0.85f, 0.92f, 1f, 0.7f);
+            borderLine.startWidth = borderLine.endWidth = 0.08f;
+            borderLine.startColor = borderLine.endColor = new Color(0.85f, 0.92f, 1f, 0.55f);
         }
-        borderLine.SetPosition(0, new Vector3(b.min.x, 0.08f, b.min.z));
-        borderLine.SetPosition(1, new Vector3(b.max.x, 0.08f, b.min.z));
-        borderLine.SetPosition(2, new Vector3(b.max.x, 0.08f, b.max.z));
-        borderLine.SetPosition(3, new Vector3(b.min.x, 0.08f, b.max.z));
+        borderLine.SetPosition(0, new Vector3(b.min.x, 0.06f, b.min.z));
+        borderLine.SetPosition(1, new Vector3(b.max.x, 0.06f, b.min.z));
+        borderLine.SetPosition(2, new Vector3(b.max.x, 0.06f, b.max.z));
+        borderLine.SetPosition(3, new Vector3(b.min.x, 0.06f, b.max.z));
     }
 
-    void SetCurtain(int idx, string label, Vector3 pos, Vector3 scale)
+    void SetEmitter(int idx, string label, Vector3 pos, Vector3 boxSize)
     {
-        if (curtains[idx] == null)
+        if (emitters[idx] == null)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = label;
+            var go = new GameObject(label);
             go.transform.SetParent(transform, false);
-            var col = go.GetComponent<Collider>();
-            if (col != null) DestroyImmediate(col);
-            var mat = new Material(Shader.Find("Sprites/Default"));
-            mat.color = fogColor;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            curtains[idx] = go.transform;
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.maxParticles = 60;
+            main.startLifetime = 4.5f;
+            main.startSpeed = 0.15f;
+            main.startSize = new ParticleSystem.MinMaxCurve(3.5f, 6.0f);
+            main.startColor = fogColor;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 12f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
+
+            emitters[idx] = ps;
         }
-        curtains[idx].position = pos;
-        curtains[idx].localScale = scale;
+        emitters[idx].transform.position = pos;
+        var sh = emitters[idx].shape;
+        sh.scale = boxSize;
     }
 
-    public Transform GetCurtain(int idx) => idx >= 0 && idx < 4 ? curtains[idx] : null;
+    public Transform GetCurtain(int idx) => idx >= 0 && idx < 4 && emitters[idx] != null ? emitters[idx].transform : null;
 }
