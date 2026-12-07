@@ -145,7 +145,7 @@ public class BuildingPlacer : MonoBehaviour
         if (Input.GetMouseButtonUp(0)) lastPaintPos = new Vector3(9999f, 0f, 9999f);
         if (isPaint)
         {
-            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 1.5f)
+            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 0.75f)
             {
                 lastPaintPos = snapped;
                 Place(d, gx, gy);
