@@ -471,4 +471,120 @@ public class PasarCoreTests
         foreach (var n in sfxNames)
             Assert.IsNotNull(Resources.Load<AudioClip>("Audio/SFX/" + n), "Missing Resources Audio/SFX/" + n);
     }
+
+    [Test]
+    public void Gate_NextGate_RotatesRoundRobinAcrossMultipleGates()
+    {
+        Gate.All.Clear();
+        var g1Go = new GameObject("GateA"); var g1 = g1Go.AddComponent<Gate>();
+        var g2Go = new GameObject("GateB"); var g2 = g2Go.AddComponent<Gate>();
+        var g3Go = new GameObject("GateC"); var g3 = g3Go.AddComponent<Gate>();
+        Gate.All.Add(g1); Gate.All.Add(g2); Gate.All.Add(g3);
+
+        var seen = new System.Collections.Generic.HashSet<Gate>();
+        for (int i = 0; i < 3; i++) seen.Add(Gate.NextGate());
+        Assert.AreEqual(3, seen.Count, "Three consecutive NextGate() calls should visit all 3 gates.");
+
+        Object.DestroyImmediate(g1Go);
+        Object.DestroyImmediate(g2Go);
+        Object.DestroyImmediate(g3Go);
+        Gate.All.Clear();
+    }
+
+    [Test]
+    public void Gate_TryGetSpawnPoint_FallsBackWhenForwardBlocked()
+    {
+        Gate.All.Clear();
+        var gmGo = new GameObject("GMGateTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 10; gm.gridHeight = 10; gm.maxWidth = 10; gm.maxHeight = 10;
+        gm.InitForTest();
+
+        var gGo = new GameObject("GateBlockedTest");
+        gGo.transform.position = Vector3.zero;
+        gGo.transform.rotation = Quaternion.identity; // forward = +Z
+        var g = gGo.AddComponent<Gate>();
+        Gate.All.Add(g);
+
+        var blkGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        try
+        {
+            blkGo.transform.position = new Vector3(0f, 0.5f, 1.2f);
+            var blk = blkGo.AddComponent<Building>();
+            blk.buildingId = "Hut";
+            blk.placed = true;
+
+            Assert.IsTrue(Gate.TryGetSpawnPoint(out var spawnPos));
+            Assert.Less(spawnPos.z, 0.5f, "SpawnPoint should fall back away from blocked +forward.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(blkGo);
+            Object.DestroyImmediate(gGo);
+            Object.DestroyImmediate(gmGo);
+            Gate.All.Clear();
+        }
+    }
+
+    [Test]
+    public void Gate_TryGetSpawnPoint_HandlesZeroOriginWithoutFalseFallback()
+    {
+        Gate.All.Clear();
+        var gGo = new GameObject("GateZeroTest");
+        gGo.transform.position = new Vector3(0f, 0f, -1.2f);
+        gGo.transform.rotation = Quaternion.identity; // +forward * 1.2f == Vector3.zero
+        var g = gGo.AddComponent<Gate>();
+        Gate.All.Add(g);
+
+        Assert.IsTrue(Gate.TryGetSpawnPoint(out var spawnPos));
+        Assert.AreEqual(0f, spawnPos.x, 0.4f);
+
+        Object.DestroyImmediate(gGo);
+        Gate.All.Clear();
+    }
+
+    [Test]
+    public void HudUI_MatchesSection_RoutesAllSixTabsIncludingNature()
+    {
+        var natureDef = new BuildingPlacer.Def { label = "Rumpun Bambu", kind = "Nature", unlockLevel = 2 };
+        Assert.IsTrue(HudUI.MatchesSection(natureDef, "Nature"));
+        Assert.IsFalse(HudUI.MatchesSection(natureDef, "Decor"));
+
+        var bridgeDef = new BuildingPlacer.Def { label = "Jembatan Kayu Modular", kind = "Jalan" };
+        Assert.IsTrue(HudUI.MatchesSection(bridgeDef, "Paths & Water"));
+
+        var gateDef = new BuildingPlacer.Def { label = "Gerbang Suci", kind = "Essential", gate = true };
+        Assert.IsTrue(HudUI.MatchesSection(gateDef, "Building"));
+
+        var benchDef = new BuildingPlacer.Def { label = "Bangku Roh", kind = "Dekoratif" };
+        Assert.IsTrue(HudUI.MatchesSection(benchDef, "Decor"));
+    }
+
+    [Test]
+    public void BuildingPlacer_GetAppealBonus_AndWalkableBridge_WorkForLegacyAndNewItems()
+    {
+        Assert.IsTrue(BuildingPlacer.IsWalkablePathLabel("Jembatan Kayu Modular"));
+        var legacy = new BuildingPlacer.Def { label = "Pendopo Agung", appealBonus = -1 };
+        Assert.AreEqual(20, BuildingPlacer.GetAppealBonus(legacy));
+
+        var custom = new BuildingPlacer.Def { label = "Pendopo Leluhur", appealBonus = 22 };
+        Assert.AreEqual(22, BuildingPlacer.GetAppealBonus(custom));
+    }
+
+    [Test]
+    public void SaveManager_SchemaV1_LoadsLegacyAndNewBuildingIds()
+    {
+        string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pasar_test_phase3_compat.json");
+        var data = new PasarSaveData { version = 1, energy = 120, marketLevel = 3 };
+        data.buildings.Add(new SavedBuilding { buildingId = "Stand Sesaji", posX = -2f, posZ = -2f, hasWorldPos = true, level = 2 });
+        data.buildings.Add(new SavedBuilding { buildingId = "Gerbang Suci", posX = 4f, posZ = -4f, hasWorldPos = true, level = 1 });
+
+        Assert.IsTrue(SaveManager.Save(data, tmp));
+        Assert.IsTrue(SaveManager.TryLoad(tmp, out var loaded));
+        Assert.AreEqual(2, loaded.buildings.Count);
+        Assert.AreEqual("Stand Sesaji", loaded.buildings[0].buildingId);
+        Assert.AreEqual("Gerbang Suci", loaded.buildings[1].buildingId);
+
+        if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+    }
 }

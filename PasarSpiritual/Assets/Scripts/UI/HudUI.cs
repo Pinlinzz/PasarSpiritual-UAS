@@ -20,7 +20,9 @@ public class HudUI : MonoBehaviour
     bool paused;
     readonly List<Text> rowPrice = new List<Text>();
     readonly List<Text> rowName = new List<Text>();
+    readonly List<Text> rowLock = new List<Text>();
     readonly List<Image> rowLines = new List<Image>();
+    string activeTab = "Building";
     int selected = -1;
     bool shown, cleaning;
     public static bool Paused { get; private set; }
@@ -379,8 +381,8 @@ public class HudUI : MonoBehaviour
             new Vector2(0f, 110f), new Vector2(840f, 410f));
         UIKit.Rect(panel, "bg", 840, 410, 0, 0, new Color(0.067f, 0.098f, 0.075f, 0.94f), 16f).raycastTarget = true;
 
-        string[] tabs = { "Building", "Stalls", "Decor", "Paths & Water", "Lights" };
-        string activeTab = tabs[0];
+        string[] tabs = { "Building", "Stalls", "Decor", "Nature", "Paths & Water", "Lights" };
+        if (System.Array.IndexOf(tabs, activeTab) < 0) activeTab = tabs[0];
         var tabBgs = new Image[tabs.Length];
         var tabLbls = new Text[tabs.Length];
         var cardGos = new List<GameObject>();
@@ -390,8 +392,8 @@ public class HudUI : MonoBehaviour
         svGo.transform.SetParent(panel, false);
         var svRt = (RectTransform)svGo.transform;
         svRt.anchorMin = new Vector2(0f, 1f); svRt.anchorMax = new Vector2(0f, 1f); svRt.pivot = new Vector2(0f, 1f);
-        svRt.anchoredPosition = new Vector2(20f, -68f);
-        svRt.sizeDelta = new Vector2(800f, 300f);
+        svRt.anchoredPosition = new Vector2(20f, -66f);
+        svRt.sizeDelta = new Vector2(800f, 304f);
 
         var contentGo = new GameObject("content", typeof(RectTransform));
         contentGo.transform.SetParent(svRt, false);
@@ -415,11 +417,11 @@ public class HudUI : MonoBehaviour
                 int col = vis % 4;
                 int row = vis / 4;
                 var rt = (RectTransform)cardGos[i].transform;
-                rt.anchoredPosition = new Vector2(col * 198f, -row * 134f);
+                rt.anchoredPosition = new Vector2(col * 198f, -row * 138f);
                 vis++;
             }
             int rows = Mathf.CeilToInt(vis / 4f);
-            contentRt.sizeDelta = new Vector2(800f, Mathf.Max(300f, rows * 134f));
+            contentRt.sizeDelta = new Vector2(800f, Mathf.Max(304f, rows * 138f));
             for (int t = 0; t < tabs.Length; t++)
             {
                 bool on = tabs[t] == activeTab;
@@ -431,9 +433,9 @@ public class HudUI : MonoBehaviour
         for (int t = 0; t < tabs.Length; t++)
         {
             int tIdx = t;
-            var tb = UIKit.ClickArea(panel, "tab-" + tabs[t], 148, 34, 24 + t * 158, 18);
-            tabBgs[t] = UIKit.Rect(tb.transform, "bg", 148, 34, 0, 0, new Color(0.095f, 0.135f, 0.105f, 1f), 8f);
-            tabLbls[t] = UIKit.Label(tb.transform, tabs[t], 12, UIKit.Text, 0, 8, 148, TextAnchor.UpperCenter, true);
+            var tb = UIKit.ClickArea(panel, "tab-" + tabs[t], 124, 34, 23 + t * 134, 18);
+            tabBgs[t] = UIKit.Rect(tb.transform, "bg", 124, 34, 0, 0, new Color(0.095f, 0.135f, 0.105f, 1f), 8f);
+            tabLbls[t] = UIKit.Label(tb.transform, tabs[t], 12, UIKit.Text, 0, 8, 124, TextAnchor.UpperCenter, true);
             tb.onClick.AddListener(() => { activeTab = tabs[tIdx]; rebuildLayout(); });
         }
 
@@ -443,8 +445,8 @@ public class HudUI : MonoBehaviour
             {
                 int idx = i;
                 var d = placer.catalog[i];
-                var card = UIKit.ClickArea(contentRt, "card-" + d.label, 186, 122, 0, 0);
-                UIKit.Rect(card.transform, "bg", 186, 122, 0, 0, new Color(0.095f, 0.135f, 0.105f, 0.95f), 10f);
+                var card = UIKit.ClickArea(contentRt, "card-" + d.label, 186, 128, 0, 0);
+                UIKit.Rect(card.transform, "bg", 186, 128, 0, 0, new Color(0.095f, 0.135f, 0.105f, 0.95f), 10f);
 
                 var thumbTex = Resources.Load<Texture2D>("Thumbnails/" + d.label.Replace(" ", "_"));
                 if (thumbTex != null)
@@ -453,23 +455,26 @@ public class HudUI : MonoBehaviour
                     rawGo.transform.SetParent(card.transform, false);
                     var rRt = (RectTransform)rawGo.transform;
                     rRt.anchorMin = rRt.anchorMax = new Vector2(0f, 1f); rRt.pivot = new Vector2(0f, 1f);
-                    rRt.anchoredPosition = new Vector2(49f, -10f);
-                    rRt.sizeDelta = new Vector2(88f, 64f);
+                    rRt.anchoredPosition = new Vector2(49f, -8f);
+                    rRt.sizeDelta = new Vector2(88f, 60f);
                     rawGo.GetComponent<RawImage>().texture = thumbTex;
                 }
                 else
                 {
-                    UIKit.Rect(card.transform, "thumb-ph", 88, 64, 49, 10, new Color(0.055f, 0.082f, 0.063f, 1f), 8f);
+                    UIKit.Rect(card.transform, "thumb-ph", 88, 60, 49, 8, new Color(0.055f, 0.082f, 0.063f, 1f), 8f);
                 }
 
-                var name = UIKit.Label(card.transform, d.label, 12, UIKit.Text, 8, 80, 170, TextAnchor.UpperCenter);
-                var price = UIKit.Label(card.transform, d.cost + " Energi", 11, new Color(0.85f, 0.72f, 0.45f, 1f), 8, 98, 170, TextAnchor.UpperCenter, true);
-                var selLine = UIKit.Rect(card.transform, "sel", 140, 2, 23, 118, UIKit.Accent);
+                var lockBadge = UIKit.Label(card.transform, d.unlockLevel > 1 ? "Lv " + d.unlockLevel : "", 10, UIKit.Accent, 136, 6, 44, TextAnchor.UpperRight, true);
+                var name = UIKit.Label(card.transform, d.label, 12, UIKit.Text, 8, 72, 170, TextAnchor.UpperCenter);
+                var price = UIKit.Label(card.transform, d.cost + " Energi", 11, new Color(0.85f, 0.72f, 0.45f, 1f), 8, 90, 170, TextAnchor.UpperCenter, true);
+                UIKit.Label(card.transform, CardInfoTag(d), 10, UIKit.Muted, 8, 107, 170, TextAnchor.UpperCenter);
+                var selLine = UIKit.Rect(card.transform, "sel", 140, 2, 23, 124, UIKit.Accent);
                 selLine.enabled = false;
 
                 card.onClick.AddListener(() => Pick(idx));
                 rowName.Add(name);
                 rowPrice.Add(price);
+                rowLock.Add(lockBadge);
                 rowLines.Add(selLine);
                 cardGos.Add(card.gameObject);
                 cardDefs.Add(d);
@@ -481,21 +486,39 @@ public class HudUI : MonoBehaviour
         catalog.blocksRaycasts = false;
     }
 
-    static bool MatchesSection(BuildingPlacer.Def d, string tab)
+    public static string CardInfoTag(BuildingPlacer.Def d)
+    {
+        if (d == null) return "";
+        if (d.production && !string.IsNullOrEmpty(d.item)) return "Produksi: " + d.item;
+        if (d.gate) return "Gerbang Pengunjung";
+        if (BuildingPlacer.IsWalkablePathLabel(d.label)) return "Jalan +35% Kecepatan";
+        int appeal = BuildingPlacer.GetAppealBonus(d);
+        if (appeal > 0) return "+" + appeal + " Appeal";
+        if (string.Equals(d.kind, "Nature", System.StringComparison.OrdinalIgnoreCase)) return "Alam";
+        return string.IsNullOrEmpty(d.kind) ? "" : d.kind;
+    }
+
+    public static bool MatchesSection(BuildingPlacer.Def d, string tab)
     {
         if (d == null) return false;
         string l = d.label ?? "";
+        if (tab == "Nature") return string.Equals(d.kind, "Nature", System.StringComparison.OrdinalIgnoreCase);
+        if (string.Equals(d.kind, "Nature", System.StringComparison.OrdinalIgnoreCase)) return false;
         if (tab == "Stalls") return d.production;
         if (tab == "Lights") return l.Contains("Lampu") || l.Contains("Lampion") || l.Contains("Lantern");
-        if (tab == "Paths & Water") return l.Contains("Path") || l.Contains("Kolam") || l.Contains("Bridge") || l.Contains("Canal");
-        if (tab == "Building") return d.gate || l.Contains("Menara") || l.Contains("Joglo") || l.Contains("Pendopo Agung") || l.Contains("Lumbung") || l.Contains("Candi");
+        if (tab == "Paths & Water") return l.Contains("Path") || l.Contains("Kolam") || l.Contains("Bridge") || l.Contains("Canal") || l.Contains("Jembatan");
+        if (tab == "Building") return d.gate || l.Contains("Menara") || l.Contains("Joglo") || l.Contains("Pendopo Agung") || l.Contains("Lumbung") || l.Contains("Candi") || l.Contains("Gerbang") || l.Contains("Pendopo Leluhur");
         return !d.production && !l.Contains("Lampu") && !l.Contains("Lampion") && !l.Contains("Lantern") &&
-               !l.Contains("Path") && !l.Contains("Kolam") && !l.Contains("Bridge") && !l.Contains("Canal") &&
-               !d.gate && !l.Contains("Menara") && !l.Contains("Joglo") && !l.Contains("Pendopo Agung");
+               !l.Contains("Path") && !l.Contains("Kolam") && !l.Contains("Bridge") && !l.Contains("Canal") && !l.Contains("Jembatan") &&
+               !d.gate && !l.Contains("Menara") && !l.Contains("Joglo") && !l.Contains("Pendopo Agung") &&
+               !l.Contains("Gerbang") && !l.Contains("Pendopo Leluhur");
     }
 
     void Pick(int index)
     {
+        if (placer == null || index < 0 || index >= placer.catalog.Length) return;
+        int mLv = CurrencyManager.Instance != null ? CurrencyManager.Instance.MarketLevel : 1;
+        if (mLv < placer.catalog[index].unlockLevel) return;
         placer.Select(index);
         selected = index;
         for (int i = 0; i < rowLines.Count; i++)
@@ -620,11 +643,19 @@ public class HudUI : MonoBehaviour
         reputationText.text = "Reputasi " + cm.Reputation;
 
         if (placer == null) return;
+        int marketLv = cm.MarketLevel;
         for (int i = 0; i < rowPrice.Count && i < placer.catalog.Length; i++)
         {
-            bool afford = cm.CanAfford(placer.catalog[i].cost);
+            var d = placer.catalog[i];
+            bool locked = marketLv < d.unlockLevel;
+            bool afford = !locked && cm.CanAfford(d.cost);
             rowPrice[i].color = afford ? UIKit.Accent : UIKit.Dim;
-            rowName[i].color = afford ? UIKit.Text : UIKit.Faint;
+            rowName[i].color = locked ? UIKit.Dim : (afford ? UIKit.Text : UIKit.Faint);
+            if (i < rowLock.Count && rowLock[i] != null)
+            {
+                rowLock[i].text = locked ? "Lv " + d.unlockLevel : "";
+                rowLock[i].color = UIKit.Accent;
+            }
         }
     }
 }

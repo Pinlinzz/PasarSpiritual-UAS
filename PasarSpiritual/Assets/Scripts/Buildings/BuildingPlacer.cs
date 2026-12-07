@@ -7,14 +7,16 @@ public class BuildingPlacer : MonoBehaviour
     public class Def
     {
         public string label;
+        public string labelEn;            // padanan Bahasa Inggris (siap untuk localization)
         public GameObject prefab;
         public int cost = 10;
         public float scale = 1f;          // absolute localScale (lihat Asset-Import-Rules §7)
         public bool production;
         public string item;
-        public string kind;               // "Essential" / "Dekoratif"
-        public bool gate;                 // monumen teleport pengunjung
+        public string kind;               // "Essential" / "Dekoratif" / "Nature" / "Jalan"
+        public bool gate;                 // monumen teleport / gerbang pengunjung
         public int rewardMin = 3, rewardMax = 7;   // spirit per transaksi dari aset ini
+        public int appealBonus = -1;      // -1 = fallback ke DefaultAppealFor(label)
         public int unlockLevel = 1;
     }
 
@@ -106,7 +108,7 @@ public class BuildingPlacer : MonoBehaviour
         }
 
         var d = catalog[sel];
-        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge");
+        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge") || d.label.Contains("Jembatan");
         var ray = cam.ScreenPointToRay(Input.mousePosition);
         Vector3 hitPoint;
         if (Physics.Raycast(ray, out var terrainHit, 300f))
@@ -264,7 +266,13 @@ public class BuildingPlacer : MonoBehaviour
     public static bool IsWalkablePathLabel(string label)
     {
         if (string.IsNullOrEmpty(label)) return false;
-        return label.Contains("Path") || label.Contains("Bridge");
+        return label.Contains("Path") || label.Contains("Bridge") || label.Contains("Jembatan");
+    }
+
+    public static int GetAppealBonus(Def d)
+    {
+        if (d == null) return 0;
+        return d.appealBonus >= 0 ? d.appealBonus : DefaultAppealFor(d.label);
     }
 
     static int DefaultAppealFor(string label)
@@ -319,7 +327,7 @@ public class BuildingPlacer : MonoBehaviour
         b.buildingId = d.label;
         b.cost = d.cost;
         b.placed = true;
-        b.appealBonus = DefaultAppealFor(d.label);
+        b.appealBonus = GetAppealBonus(d);
         if (IsWalkablePathLabel(d.label))
             b.isWalkablePath = true;
         if (go.GetComponentInChildren<Collider>() == null)

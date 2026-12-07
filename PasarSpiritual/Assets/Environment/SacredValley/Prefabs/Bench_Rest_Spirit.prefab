@@ -9,20 +9,8 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 0.35
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalPosition.y
@@ -34,11 +22,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071067
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalRotation.y
@@ -46,7 +34,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4457deaec1c02394b8f20eee50cd6a9c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -96,5 +84,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.95, y: 1.885, z: 0.95000017}
-  m_Center: {x: 0, y: 0, z: -0.97249985}
+  m_Size: {x: 0.6825, y: 0.65975, z: 0.33249998}
+  m_Center: {x: 0, y: 0.340375, z: 0}

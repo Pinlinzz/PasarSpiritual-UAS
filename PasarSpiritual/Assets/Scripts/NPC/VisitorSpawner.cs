@@ -21,8 +21,7 @@ public class VisitorSpawner : MonoBehaviour
         {
             timer = 0f;
             var prefab = visitorPrefabs[Random.Range(0, visitorPrefabs.Length)];
-            var spawnPos = Gate.SpawnPoint();
-            if (spawnPos == Vector3.zero) spawnPos = spawnPoint;
+            if (!Gate.TryGetSpawnPoint(out var spawnPos)) spawnPos = spawnPoint;
             spawnPos.y = GroundSampler.SampleY(spawnPos.x, spawnPos.z, spawnPos.y);
             var go = Instantiate(prefab, spawnPos, Quaternion.identity);
             var v = go.GetComponent<Visitor>();

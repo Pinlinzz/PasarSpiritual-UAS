@@ -347,6 +347,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingPlacer
   catalog:
   - label: Warung kerajinan
+    labelEn: 
     prefab: {fileID: 6162957855695388290, guid: bb5b444ce7848fc43ad70af2c9a1d055, type: 3}
     cost: 25
     scale: 1
@@ -356,8 +357,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 6
     rewardMax: 11
+    appealBonus: -1
     unlockLevel: 1
   - label: Pendopo
+    labelEn: 
     prefab: {fileID: 9028733761318815669, guid: 17594dd2b9b6b934eb831b13fa9ea80a, type: 3}
     cost: 35
     scale: 1
@@ -367,8 +370,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Monumen Teleport Pengunjung
+    labelEn: 
     prefab: {fileID: 671314615999808703, guid: c1490612435e94541b1054bf6c9ccd1b, type: 3}
     cost: 35
     scale: 1
@@ -378,8 +383,10 @@ MonoBehaviour:
     gate: 1
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Gazebo
+    labelEn: 
     prefab: {fileID: 1316330590771970989, guid: f74ebf6e65e025048969572b85f83651, type: 3}
     cost: 25
     scale: 1
@@ -389,8 +396,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Hut
+    labelEn: 
     prefab: {fileID: 5607373287320378730, guid: bd4015c35a1a7bf4e98faf80da8e9c5d, type: 3}
     cost: 25
     scale: 1
@@ -400,8 +409,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Stand Sesaji
+    labelEn: 
     prefab: {fileID: 4014257301096747587, guid: ec2280817cf6a7b48a321b5cbc394771, type: 3}
     cost: 15
     scale: 1
@@ -411,8 +422,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Cart
+    labelEn: 
     prefab: {fileID: 4259985196998571228, guid: bd9739bb7d1dd174694098ab45cd993c, type: 3}
     cost: 10
     scale: 1
@@ -422,8 +435,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Sumur
+    labelEn: 
     prefab: {fileID: 7961339825023713107, guid: b2b4a69fb787e7d4dadbf9a8b8869133, type: 3}
     cost: 10
     scale: 1
@@ -433,8 +448,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Lampu Jalan
+    labelEn: 
     prefab: {fileID: 1305384402900344058, guid: 78e7bbdfa57f1ec4683f5eb81511b1ab, type: 3}
     cost: 8
     scale: 1
@@ -444,8 +461,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Warung Dupa
+    labelEn: 
     prefab: {fileID: 558935149360688811, guid: ef58db5a2a80d45439a9b3f5dc84fa9d, type: 3}
     cost: 20
     scale: 1
@@ -455,8 +474,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 4
     rewardMax: 8
+    appealBonus: -1
     unlockLevel: 1
   - label: Path Batu
+    labelEn: 
     prefab: {fileID: 861974616682505452, guid: ed66f817df0065546befc683b99f8bc1, type: 3}
     cost: 3
     scale: 1
@@ -466,8 +487,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+    appealBonus: -1
     unlockLevel: 1
   - label: Lampion Gantung
+    labelEn: 
     prefab: {fileID: 4888359233156980090, guid: 4f80609b50919b0419bdec5d99e1bf67, type: 3}
     cost: 12
     scale: 1
@@ -477,8 +500,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+    appealBonus: -1
     unlockLevel: 1
   - label: Kolam Air
+    labelEn: 
     prefab: {fileID: 7436882853564578496, guid: b1884b0c6f206494990be725a9a5f0be, type: 3}
     cost: 18
     scale: 1
@@ -488,8 +513,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+    appealBonus: -1
     unlockLevel: 1
   - label: Menara Kentongan
+    labelEn: 
     prefab: {fileID: 3955470102730265293, guid: b6875568e10ad1f4e9523fff17cd35db, type: 3}
     cost: 30
     scale: 1
@@ -499,8 +526,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Rumah Joglo
+    labelEn: 
     prefab: {fileID: 4375869244939277840, guid: 604869a21bc8c494c9f8631df94d1b9a, type: 3}
     cost: 35
     scale: 1
@@ -510,8 +539,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Pendopo Agung
+    labelEn: 
     prefab: {fileID: 6219469021511568959, guid: f097332898a9cde40899330eaaf03a6b, type: 3}
     cost: 45
     scale: 1
@@ -521,8 +552,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Wooden Bridge
+    labelEn: 
     prefab: {fileID: 3288705309237817238, guid: 20ccf032d84561f489f4190fb9963739, type: 3}
     cost: 20
     scale: 1
@@ -532,8 +565,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Water Canal
+    labelEn: 
     prefab: {fileID: 6553259782830912606, guid: 87beecf34b08e254fa07a0c62b163d43, type: 3}
     cost: 5
     scale: 1
@@ -543,8 +578,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
   - label: Floating Lantern
+    labelEn: 
     prefab: {fileID: 5310026669837478494, guid: 86d5452264eb8374085bf306c641070f, type: 3}
     cost: 12
     scale: 1
@@ -554,7 +591,138 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
     unlockLevel: 1
+  - label: Rumput Tinggi
+    labelEn: Tall Grass
+    prefab: {fileID: 6547369495373925226, guid: bbf9c0e45a9e7f741919ca7f5fe4466a, type: 3}
+    cost: 3
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 0
+    unlockLevel: 1
+  - label: Semak Bunga
+    labelEn: Flower Bush
+    prefab: {fileID: 3779520142751465658, guid: 5e39c7610b257c642ab646a5ba13fa7a, type: 3}
+    cost: 6
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 3
+    unlockLevel: 1
+  - label: Batu Lembah
+    labelEn: Valley Rocks
+    prefab: {fileID: 6064078848573691475, guid: ad87a326f23991549bcb5b3973deba87, type: 3}
+    cost: 6
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 0
+    unlockLevel: 1
+  - label: Rumpun Bambu
+    labelEn: Bamboo Cluster
+    prefab: {fileID: 6698031720222840913, guid: ce58f091f7000ba468d530df233979f7, type: 3}
+    cost: 12
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 6
+    unlockLevel: 2
+  - label: Pohon Lembah
+    labelEn: Valley Tree
+    prefab: {fileID: 7673413961444424892, guid: b2917af0c2da12146bb1936fe899302c, type: 3}
+    cost: 14
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 6
+    unlockLevel: 2
+  - label: Bangku Roh
+    labelEn: Spirit Bench
+    prefab: {fileID: 1624509407753776488, guid: 624c97e18b2b8274b8e0b626395625c9, type: 3}
+    cost: 10
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 5
+    unlockLevel: 1
+  - label: Papan Petunjuk
+    labelEn: Valley Signpost
+    prefab: {fileID: 4965453893972502757, guid: 7c5acb93611db1e4f920a9e06dbb2fd6, type: 3}
+    cost: 12
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 6
+    unlockLevel: 2
+  - label: Jembatan Kayu Modular
+    labelEn: Modular Wooden Bridge
+    prefab: {fileID: 7737860416575753846, guid: fa8bbcdfa49e17b42bcffca10d6d5d4e, type: 3}
+    cost: 22
+    scale: 1
+    production: 0
+    item: 
+    kind: Jalan
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 5
+    unlockLevel: 2
+  - label: Gerbang Suci
+    labelEn: Sacred Gate
+    prefab: {fileID: 5715014890735130410, guid: f976ef8b5f5bbee4aaf804fc6a1ab1f5, type: 3}
+    cost: 40
+    scale: 1
+    production: 0
+    item: 
+    kind: Essential
+    gate: 1
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 15
+    unlockLevel: 3
+  - label: Pendopo Leluhur
+    labelEn: Ancestor Pavilion
+    prefab: {fileID: 5775115234676747293, guid: 4184b83936cc1cf44821168fe5f7067c, type: 3}
+    cost: 50
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 22
+    unlockLevel: 4
   validColor: {r: 0.2, g: 1, b: 0.3, a: 1}
   invalidColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   Cleaning: 0
@@ -808,6 +976,7 @@ MonoBehaviour:
   tileSize: 2
   maxWidth: 20
   maxHeight: 20
+  worldOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1285380248
 Transform:
   m_ObjectHideFlags: 0

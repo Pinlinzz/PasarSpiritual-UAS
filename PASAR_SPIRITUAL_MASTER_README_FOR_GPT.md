@@ -8,7 +8,7 @@
 **Backups & Staging:**
 - `Assets/Scenes/_Backup_GameplayDemo_Flat.unity` (safe flat-terrain backup)
 - `Assets/Scenes/_Staging_GameplayDemo_SacredValley.unity` (archived Phase 2 Sacred Valley staging — **paused**, not replacing `GameplayDemo.unity`)
-- Git branch: `feat/phase0b-stabilize` · Baseline tag: `baseline-phase0-bdf9bd0` · Automated EditMode Tests: **`27 / 27 PASSED`** (`0` Console errors)
+- Git branch: `feat/phase0b-stabilize` · Baseline tag: `baseline-phase0-bdf9bd0` · Automated EditMode Tests: **`33 / 33 PASSED`** (`0` Console errors)
 
 > **CRITICAL RULE FOR FUTURE COLLABORATION:**  
 > This document is the **single technical source of truth** for what is ALREADY implemented in `PasarSpiritual`. Do **not** assume a feature is missing if listed as `Implemented` below, and do **not** propose rebuilding the terrain or creating a new gameplay scene — **Roadmap Direction v2** focuses strictly on **non-terrain gameplay mechanics, catalog/placement polish, living world NPCs/fauna, story/quests, economy, atmosphere, and release polish** on the existing `GameplayDemo.unity` scene.
@@ -82,37 +82,30 @@ All scripts reside under `PasarSpiritual/Assets/Scripts/`:
 
 ### D. World, UI & Audio (`Scripts/World/`, `Scripts/UI/`, `Scripts/Audio/`)
 - **World:** `Gate.cs`, `LockedAreaFog.cs`, `PasarWorld.cs`, `PropSpawner.cs`, `TerrainProp.cs`.
-- **UI (Programmatic `UIKit`):** `HudUI.cs` (5-tab Build Catalog: `Building`, `Stalls`, `Decor`, `Paths & Water`, `Lights`; top HUD; BGM mini-player; Save button; Expand button), `StallUpgradeCardUI.cs` (click stall to view stock, upgrade Lv 1–3, or Move, with gold selection wireframe), `CodexUI.cs` (3-tab guide modal: `Bangunan`, `Roh Nusantara`, `Tips`), `SpiritSpeechBubbleUI.cs`, `FloatingText.cs`, `StartPanelUI.cs`, `EndScreenUI.cs`, `MainMenuUI.cs`, `SettingsUI.cs`.
+- **`Gate.cs` & `VisitorSpawner.cs`**: Multi-gate round-robin selection (`Gate.NextGate()`), safe spawn validation (`Gate.TryGetSpawnPoint()` checking `ActiveWorldBounds()`, `Blocked()`, `OverlapSphere` + 4-direction fallback + safe lateral jitter), `GroundSampler.SampleY` height snap on spawn.
+- **UI (Programmatic `UIKit`):** `HudUI.cs` (6-tab Build Catalog: `Building`, `Stalls`, `Decor`, `Nature`, `Paths & Water`, `Lights`; persistent `activeTab`; `unlockLevel` gating + `Lv X` badge; card info tags `+X Appeal` / `Produksi` / `Jalan +35%`; top HUD; BGM mini-player; Save button; Expand button), `StallUpgradeCardUI.cs`, `CodexUI.cs`, `SpiritSpeechBubbleUI.cs`, `FloatingText.cs`, `StartPanelUI.cs`, `EndScreenUI.cs`, `MainMenuUI.cs`, `SettingsUI.cs`.
 - **Audio:** `AudioManager.cs` with 2 BGM tracks (`Angin_Malam_Pasar.wav`, `Gamelan_Senja.wav`) and 6 SFX (`sfx_place`, `sfx_purchase`, `sfx_sell`, `sfx_spirit_arrive`, `sfx_ui_click`, `sfx_upgrade`).
 
 ---
 
 ## 4. Complete Asset Inventory
 
-### A. Current `GameplayDemo.unity` Build Catalog (`19` Items — All Have Thumbnails in `Assets/Resources/Thumbnails/`)
-| # | Label | Kind | Cost | Production / Item | Reward | Unlock Lv | Prefab |
-|---:|---|---|---:|---|---|---:|---|
-| 0 | Warung kerajinan | Essential | 25 | Yes (`Kain Batik`) | 6–11 | 1 | `Buildable_Warung_kerajinan` |
-| 1 | Pendopo | Dekoratif | 35 | No (+15 Appeal) | 3–7 | 1 | `Buildable_Pendopo` |
-| 2 | Monumen Teleport Pengunjung | Essential | 35 | Gate (`true`) | 3–7 | 1 | `Buildable_Monumen_Teleport_Pengunjung` |
-| 3 | Gazebo | Dekoratif | 25 | No (+12 Appeal) | 3–7 | 1 | `Buildable_Gazebo` |
-| 4 | Hut | Dekoratif | 25 | No | 3–7 | 1 | `Buildable_Hut` |
-| 5 | Stand Sesaji | Essential | 15 | Yes (`Sesaji Bunga`) | 3–7 | 1 | `Buildable_Stand_Sesaji` |
-| 6 | Cart | Dekoratif | 10 | No | 3–7 | 1 | `Buildable_Cart` |
-| 7 | Sumur | Dekoratif | 10 | No (+8 Appeal) | 3–7 | 1 | `Buildable_Sumur` |
-| 8 | Lampu Jalan | Dekoratif | 8 | No (+8 Appeal) | 3–7 | 1 | `Buildable_LampuJalan` |
-| 9 | Warung Dupa | Essential | 20 | Yes (`Dupa`) | 4–8 | 1 | `Buildable_WarungDupa` |
-| 10 | Path Batu | Jalan | 3 | Walkable (+35% speed) | 0 | 1 | `Buildable_PathBatu` |
-| 11 | Lampion Gantung | Dekoratif | 12 | No (+8 Appeal) | 0 | 1 | `Buildable_LampionGantung` |
-| 12 | Kolam Air | Dekoratif | 18 | No (+12 Appeal) | 0 | 1 | `Buildable_KolamAir` |
-| 13 | Menara Kentongan | Dekoratif | 30 | No (+15 Appeal) | 3–7 | 1 | `Buildable_Menara_Kentongan` |
-| 14 | Rumah Joglo | Dekoratif | 35 | No | 3–7 | 1 | `Buildable_Rumah_Joglo` |
-| 15 | Pendopo Agung | Dekoratif | 45 | No (+20 Appeal) | 3–7 | 1 | `Buildable_Pendopo_Agung` |
-| 16 | Wooden Bridge | Dekoratif | 20 | Walkable | 3–7 | 1 | `Buildable_Wooden_Bridge` |
-| 17 | Water Canal | Dekoratif | 5 | Paintable | 3–7 | 1 | `Buildable_Water_Canal` |
-| 18 | Floating Lantern | Dekoratif | 12 | No (+8 Appeal) | 3–7 | 1 | `Buildable_Floating_Lantern` |
+### A. Current `GameplayDemo.unity` Build Catalog (`29` Items — All Have `128×128` Thumbnails in `Assets/Resources/Thumbnails/`)
+Indices `0..18` preserved untouched (`unlockLevel = 1`), plus indices `19..28` added in Phase 3 (`d.scale = 1.0`, normalized in FBX `ModelImporter.globalScale`, with `labelEn` English translation metadata):
 
-*(Note: All 19 items currently have `unlockLevel = 1` — level-gated unlocking is wired in `Def` but not yet configured/enforced in `HudUI`!)*
+| # | Label (ID) | English (`labelEn`) | Tab | Cost | Appeal / Info | Unlock Lv | Prefab |
+|---:|---|---|---|---:|---|---:|---|
+| 0–18 | *(19 Legacy Items Preserved)* | — | Building / Stalls / Decor / Paths & Water / Lights | `3–45` | `Sesaji Bunga`, `Kain Batik`, `Dupa`, Appeal `0–20` | 1 | `Buildable_*` |
+| 19 | Rumput Tinggi | Tall Grass | Nature | 3 | `Alam` (0 Appeal) | 1 | `Prop_TallGrass_Clump` |
+| 20 | Semak Bunga | Flower Bush | Nature | 6 | `+3 Appeal` | 1 | `Prop_FlowerBush` |
+| 21 | Batu Lembah | Valley Rocks | Nature | 6 | `Alam` (0 Appeal) | 1 | `Prop_RockCluster` |
+| 22 | Rumpun Bambu | Bamboo Cluster | Nature | 12 | `+6 Appeal` | 2 | `Prop_BambooCluster` |
+| 23 | Pohon Lembah | Valley Tree | Nature | 14 | `+6 Appeal` | 2 | `Tree_ValleyCanopy_01` |
+| 24 | Bangku Roh | Spirit Bench | Decor | 10 | `+5 Appeal` | 1 | `Bench_Rest_Spirit` |
+| 25 | Papan Petunjuk | Valley Signpost | Decor | 12 | `+6 Appeal` | 2 | `Signpost_SacredValley` |
+| 26 | Jembatan Kayu Modular | Modular Wooden Bridge | Paths & Water | 22 | `Jalan +35%`, `+5 Appeal` | 2 | `Bridge_Modular_Wood_6m` |
+| 27 | Gerbang Suci | Sacred Gate | Building (`gate=true`) | 40 | `Gerbang Pengunjung`, `+15 Appeal` | 3 | `Landmark_SacredEntrance_Gate_v2` |
+| 28 | Pendopo Leluhur | Ancestor Pavilion | Building | 50 | `+22 Appeal` | 4 | `Landmark_AncestorPavilion_v2` |
 
 ### B. Existing NPC & VFX Prefabs (`Assets/Prefabs/`)
 - **NPCs (`9` prefabs):** `NPC_Merchant_Chef`, `NPC_Merchant_Farmer`, `NPC_Merchant_Wizard`, `NPC_Visitor_Builder`, `NPC_Visitor_Magician`, `NPC_Visitor_Maid`, `NPC_Visitor_Ninja`, `NPC_Visitor_Nun`, `NPC_Visitor_Pirate` (plus FBX `Roh_Leluhur.fbx`, `Roh_Pedagang.fbx`).
