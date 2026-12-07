@@ -130,11 +130,11 @@ public class BuildingPlacer : MonoBehaviour
         canPlace = GridManager.Instance.CanPlaceBounds(gb) && afford;
         Tint(ghost, canPlace ? validColor : invalidColor);
 
-        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal");
+        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge");
         if (Input.GetMouseButtonUp(0)) lastPaintPos = new Vector3(9999f, 0f, 9999f);
         if (isPaint)
         {
-            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 1.75f)
+            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 2.0f)
             {
                 lastPaintPos = snapped;
                 Place(d, gx, gy);
@@ -242,6 +242,8 @@ public class BuildingPlacer : MonoBehaviour
         if (b == null) b = go.AddComponent<Building>();
         b.cost = d.cost;
         b.placed = true;
+        if (d.label.Contains("Path") || d.label.Contains("Canal") || d.label.Contains("Kolam") || d.label.Contains("Bridge"))
+            b.isWalkablePath = true;
         if (go.GetComponentInChildren<Collider>() == null)
         {
             var rs = go.GetComponentsInChildren<Renderer>();
