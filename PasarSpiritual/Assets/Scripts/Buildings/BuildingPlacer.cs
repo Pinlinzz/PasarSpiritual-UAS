@@ -32,6 +32,7 @@ public class BuildingPlacer : MonoBehaviour
     Camera cam;
     Vector3 ghostOffset;
     float yaw;                                  // rotasi 90° untuk ghost / aset
+    Vector3 lastPaintPos = new Vector3(9999f, 0f, 9999f);
 
     // mode pindah aset: bangunan asli dipakai sebagai ghost
     Building moving;
@@ -129,7 +130,20 @@ public class BuildingPlacer : MonoBehaviour
         canPlace = GridManager.Instance.CanPlaceBounds(gb) && afford;
         Tint(ghost, canPlace ? validColor : invalidColor);
 
-        if (Input.GetMouseButtonDown(0) && canPlace) Place(d, gx, gy);
+        bool isPaint = d.label.Contains("Path") || d.label.Contains("Canal");
+        if (Input.GetMouseButtonUp(0)) lastPaintPos = new Vector3(9999f, 0f, 9999f);
+        if (isPaint)
+        {
+            if (Input.GetMouseButton(0) && canPlace && Vector3.Distance(snapped, lastPaintPos) >= 1.75f)
+            {
+                lastPaintPos = snapped;
+                Place(d, gx, gy);
+            }
+        }
+        else if (Input.GetMouseButtonDown(0) && canPlace)
+        {
+            Place(d, gx, gy);
+        }
         if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
         {
             if (Input.GetKeyDown(KeyCode.Escape)) EscConsumedFrame = Time.frameCount;
