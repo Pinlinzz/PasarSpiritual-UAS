@@ -1358,6 +1358,61 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 20dfa23a9e9914644adc51325ebaed4b, type: 3}
+--- !u!1 &2052040596
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2052040598}
+  - component: {fileID: 2052040597}
+  m_Layer: 0
+  m_Name: LivingWorldManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2052040597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052040596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2704a610f6c70b7419e75c8cee2638de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LivingWorldManager
+  kitsunePrefab: {fileID: 6726614777517446901, guid: f195a15a522fd044695a3b7c6de6153d, type: 3}
+  kodamaPrefab: {fileID: 2095281019784401834, guid: fd57df04ab2c60040a08434441a8c4d6, type: 3}
+  koiOrangeWhitePrefab: {fileID: 5571408675257795773, guid: e32b9356e3bc42d448f938c03d4c6893, type: 3}
+  koiGoldenPrefab: {fileID: 1365736104170214574, guid: 60669472ba8e37b46bf0b0c586c45549, type: 3}
+  frogPrefab: {fileID: 6730959554129562084, guid: 0ea572b6bb30467489a0773a552f7edf, type: 3}
+  tanukiPrefab: {fileID: 862367821177039000, guid: 30de8ec2e458f1041b133ea9d27c42d6, type: 3}
+  maxKitsune: 1
+  maxKodama: 2
+  maxTanuki: 2
+  maxFrogs: 3
+  maxKoiPerPond: 2
+--- !u!4 &2052040598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052040596}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1376,3 +1431,4 @@ SceneRoots:
   - {fileID: 734100513}
   - {fileID: 1510525998}
   - {fileID: 948304468}
+  - {fileID: 2052040598}

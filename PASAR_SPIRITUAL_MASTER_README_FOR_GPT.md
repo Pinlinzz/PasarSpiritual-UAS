@@ -8,7 +8,7 @@
 **Backups & Staging:**
 - `Assets/Scenes/_Backup_GameplayDemo_Flat.unity` (safe flat-terrain backup)
 - `Assets/Scenes/_Staging_GameplayDemo_SacredValley.unity` (archived Phase 2 Sacred Valley staging — **paused**, not replacing `GameplayDemo.unity`)
-- Git branch: `feat/phase0b-stabilize` · Baseline tag: `baseline-phase0-bdf9bd0` · Automated EditMode Tests: **`33 / 33 PASSED`** (`0` Console errors)
+- Git branch: `feat/phase0b-stabilize` · Baseline tag: `baseline-phase0-bdf9bd0` · Automated EditMode Tests: **`37 / 37 PASSED`** (`0` Console errors)
 
 > **CRITICAL RULE FOR FUTURE COLLABORATION:**  
 > This document is the **single technical source of truth** for what is ALREADY implemented in `PasarSpiritual`. Do **not** assume a feature is missing if listed as `Implemented` below, and do **not** propose rebuilding the terrain or creating a new gameplay scene — **Roadmap Direction v2** focuses strictly on **non-terrain gameplay mechanics, catalog/placement polish, living world NPCs/fauna, story/quests, economy, atmosphere, and release polish** on the existing `GameplayDemo.unity` scene.
@@ -76,9 +76,13 @@ All scripts reside under `PasarSpiritual/Assets/Scripts/`:
   - Auto-produces stock up to `maxStack = 2` (`productionTime = 9f`), toggles `stockVisuals[]`.
   - **Upgrade Lv 1 → Lv 3**: `UpgradeCost = Max(10, cost * level)`, `RewardMultiplier = 1 + (level-1)*0.25` (`1.0×`, `1.25×`, `1.50×`), `EffectiveProductionTime` speeds up by `15%` per level (min `0.7×`).
 
-### C. NPCs & Visitors (`Scripts/NPC/`)
-- **`VisitorSpawner.cs`**: Spawns random prefabs from `visitorPrefabs` (`6` prefabs assigned) every `6s` up to `maxConcurrent = 6` at `Gate.SpawnPoint()` when `GameSession.Started && MarketState.IsOpen`.
+### C. NPCs, Visitors & Living World (`Scripts/NPC/`, `Scripts/LivingWorld/`)
+- **`VisitorSpawner.cs`**: Spawns random prefabs from `visitorPrefabs` (`6` prefabs assigned) every `6s` up to `maxConcurrent = 6` at `Gate.TryGetSpawnPoint()` when `GameSession.Started && MarketState.IsOpen`.
 - **`Visitor.cs`**: State machine (`Idle`, `Walk`, `Dwell`, `Buying`, `Leaving`). Picks a produced item, wanders 2–3 stops or buys up to 2 times, moves `+35%` faster on `Path` tiles, snaps Y via `GroundSampler`, pays `baseReward × upgradeMult × appealMult`, triggers `SpiritSpeechBubbleUI` + `+2` bonus energy on click (10s cooldown).
+- **`LivingWorldCreature.cs` & `KoiSwimBehavior.cs` & `LivingWorldManager.cs`**:
+  - `Kitsune` (`±0.55m`), `Kodama` (`±0.38m`), `Tanuki` (`±0.32m`), and `Frog` (`±0.12m`, parabolic hop arc) wander/hop safely within `ActiveWorldBounds()` using `GroundSampler.SampleY()`, avoiding buildings/blocked cells. Clicking `Kitsune`/`Kodama` triggers `SpiritSpeechBubbleUI` + `+2` Energy (shared 10s cooldown).
+  - `Fauna_KoiFish_OrangeWhite` & `Fauna_KoiFish_Golden` (`±0.22m`) spawn dynamically inside player-placed `Kolam Air` / `Water Canal`, swimming bounded elliptical paths with tail wiggle and despawning cleanly if the pond is removed.
+  - `CodexUI.LivingWorldEntries` registers all 6 entries under the `"Roh Nusantara"` tab with discovery-ready metadata for Phase 5.
 
 ### D. World, UI & Audio (`Scripts/World/`, `Scripts/UI/`, `Scripts/Audio/`)
 - **World:** `Gate.cs`, `LockedAreaFog.cs`, `PasarWorld.cs`, `PropSpawner.cs`, `TerrainProp.cs`.
@@ -117,13 +121,14 @@ Already Blender-validated, FBX-exported, Built-in RP materialized (`31` material
 - **Market Props & Landmarks:** `Bench_Rest_Spirit` (scale `0.35`), `Signpost_SacredValley` (scale `0.38`), `Landmark_SacredEntrance_Gate_v2` (scale `0.50`), `Landmark_AncestorPavilion_v2` (scale `0.50`), `Bridge_Modular_Wood_6m` (scale `1.0, 0.48, 0.60`).
 - *(Archived / Not used for main scene: `Terrain_SacredValley_Final_120m_v1_1`, `Water_SacredRiver_and_Pond_Continuous_v0_2`, `Path_Stone_Valley_MainRoutes`.)*
 
-### D. Phase 4 Approved Living World Source Pack (Pending Blender → FBX → Unity Integration)
-Located at `C:\Users\Vincent\Downloads\brainstorming chatgpt\Pasar_Spiritual_Phase4_Living_World_Asset_Pack_v0.1\Models_OBJ\`:
-- `NPC_Kitsune.obj/.mtl` (`1,834` tris, raw height `1.5m` → normalize to `~0.55m`)
-- `NPC_Kodama.obj/.mtl` (`1,308` tris, raw height `0.962m` → normalize to `~0.38m`)
-- `Fauna_KoiFish_OrangeWhite.obj/.mtl` & `Fauna_KoiFish_Golden.obj/.mtl` (`1,018` tris each, raw length `0.45m` → normalize to `~0.22m`)
-- `Fauna_Frog.obj/.mtl` (`1,434` tris, raw height `0.25m` → normalize to `~0.12m`)
-- `Fauna_Tanuki.obj/.mtl` (`2,238` tris, raw height `0.75m` → normalize to `~0.32m`)
+### D. Phase 4 Living World Assets (`Assets/LivingWorld/` — Integrated in `GameplayDemo.unity`)
+Blender-validated, FBX-exported, `23` Built-in RP materials mapped, scale-normalized (`localScale = (1,1,1)`), trigger-collidered, and wired to `LivingWorldManager` in `GameplayDemo.unity`:
+- `Assets/LivingWorld/Prefabs/NPC_Kitsune.prefab` (`1,834` tris, `±0.55m`, `LivingWorldCreature`)
+- `Assets/LivingWorld/Prefabs/NPC_Kodama.prefab` (`1,308` tris, `±0.38m`, `LivingWorldCreature`)
+- `Assets/LivingWorld/Prefabs/Fauna_KoiFish_OrangeWhite.prefab` (`1,018` tris, `±0.22m`, `KoiSwimBehavior`)
+- `Assets/LivingWorld/Prefabs/Fauna_KoiFish_Golden.prefab` (`1,018` tris, `±0.22m`, `KoiSwimBehavior`)
+- `Assets/LivingWorld/Prefabs/Fauna_Frog.prefab` (`1,434` tris, `±0.12m`, `LivingWorldCreature` hopper)
+- `Assets/LivingWorld/Prefabs/Fauna_Tanuki.prefab` (`2,238` tris, `±0.32m`, `LivingWorldCreature`)
 
 ---
 

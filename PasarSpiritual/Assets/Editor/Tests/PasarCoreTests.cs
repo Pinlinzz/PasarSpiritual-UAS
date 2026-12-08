@@ -587,4 +587,91 @@ public class PasarCoreTests
 
         if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
     }
+
+    [Test]
+    public void LivingWorld_AllSixPrefabs_ExistWithUnitScaleAndBehavior()
+    {
+        string preDir = "Assets/LivingWorld/Prefabs/";
+        string[] creatures = { "NPC_Kitsune", "NPC_Kodama", "Fauna_Frog", "Fauna_Tanuki" };
+        foreach (var n in creatures)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(preDir + n + ".prefab");
+            Assert.IsNotNull(p, "Missing prefab " + n);
+            Assert.AreEqual(Vector3.one, p.transform.localScale, n + " must have unit root scale.");
+            Assert.IsNotNull(p.GetComponent<LivingWorldCreature>(), n + " must have LivingWorldCreature.");
+        }
+
+        string[] kois = { "Fauna_KoiFish_OrangeWhite", "Fauna_KoiFish_Golden" };
+        foreach (var k in kois)
+        {
+            var p = AssetDatabase.LoadAssetAtPath<GameObject>(preDir + k + ".prefab");
+            Assert.IsNotNull(p, "Missing prefab " + k);
+            Assert.AreEqual(Vector3.one, p.transform.localScale, k + " must have unit root scale.");
+            Assert.IsNotNull(p.GetComponent<KoiSwimBehavior>(), k + " must have KoiSwimBehavior.");
+        }
+    }
+
+    [Test]
+    public void LivingWorld_KoiSwimBehavior_StaysWithinPondBounds()
+    {
+        var pondGo = new GameObject("PondHost");
+        pondGo.transform.position = new Vector3(4f, 0f, -4f);
+        var pondB = pondGo.AddComponent<Building>();
+        pondB.buildingId = "Kolam Air";
+
+        var koiGo = new GameObject("KoiTest");
+        var swim = koiGo.AddComponent<KoiSwimBehavior>();
+        swim.BindToWater(pondB, 0.68f, 0.03f);
+
+        for (float a = 0f; a < 6.28f; a += 0.5f)
+        {
+            Vector3 p = swim.ComputeOrbitalPosition(a);
+            float distXZ = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(pondGo.transform.position.x, pondGo.transform.position.z));
+            Assert.LessOrEqual(distXZ, 0.70f, "Koi must stay within pond swim radius.");
+        }
+
+        Object.DestroyImmediate(koiGo);
+        Object.DestroyImmediate(pondGo);
+    }
+
+    [Test]
+    public void LivingWorld_Manager_RespectsPopulationCaps()
+    {
+        var gmGo = new GameObject("GMLWTest");
+        var gm = gmGo.AddComponent<GridManager>();
+        gm.gridWidth = 10; gm.gridHeight = 10; gm.maxWidth = 10; gm.maxHeight = 10;
+        gm.InitForTest();
+
+        var mgrGo = new GameObject("LWMgrTest");
+        var mgr = mgrGo.AddComponent<LivingWorldManager>();
+        mgr.kitsunePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LivingWorld/Prefabs/NPC_Kitsune.prefab");
+        mgr.kodamaPrefab  = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LivingWorld/Prefabs/NPC_Kodama.prefab");
+        mgr.tanukiPrefab  = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LivingWorld/Prefabs/Fauna_Tanuki.prefab");
+        mgr.frogPrefab    = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LivingWorld/Prefabs/Fauna_Frog.prefab");
+        mgr.maxKitsune = 1; mgr.maxKodama = 2; mgr.maxTanuki = 2; mgr.maxFrogs = 3;
+
+        try
+        {
+            mgr.SpawnInitialLandPopulation();
+            mgr.SpawnInitialLandPopulation(); // Second call must NOT exceed caps
+            Assert.AreEqual(1, mgr.CountActiveKind(LivingWorldKind.Kitsune));
+            Assert.AreEqual(2, mgr.CountActiveKind(LivingWorldKind.Kodama));
+            Assert.AreEqual(2, mgr.CountActiveKind(LivingWorldKind.Tanuki));
+            Assert.LessOrEqual(mgr.CountActiveKind(LivingWorldKind.Frog), 3);
+        }
+        finally
+        {
+            Object.DestroyImmediate(mgrGo);
+            Object.DestroyImmediate(gmGo);
+        }
+    }
+
+    [Test]
+    public void CodexUI_RohNusantara_ContainsAllSixLivingWorldEntries()
+    {
+        Assert.AreEqual(6, CodexUI.LivingWorldEntries.Length);
+        string[] expected = { "kitsune", "kodama", "koi_orange_white", "koi_golden", "frog", "tanuki" };
+        for (int i = 0; i < expected.Length; i++)
+            Assert.AreEqual(expected[i], CodexUI.LivingWorldEntries[i].id);
+    }
 }

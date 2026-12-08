@@ -8,21 +8,42 @@ public static class CodexUI
     static Text bodyText;
     static int activeTab;
 
+    public class CodexEntry
+    {
+        public string id;
+        public string title;
+        public string category;
+        public string description;
+        public bool discovered = true;
+    }
+
+    public static readonly CodexEntry[] LivingWorldEntries =
+    {
+        new CodexEntry { id = "kitsune", title = "Kitsune", category = "Spirit NPC", description = "Roh rubah penjaga lentera yang gemar berjalan di sekitar pasar. Klik untuk mendengar bisikannya (+2 Energi)." },
+        new CodexEntry { id = "kodama", title = "Kodama", category = "Spirit NPC", description = "Roh penjaga pepohonan & rumpun bambu. Hadir membawa keteduhan alami (+2 Energi saat disapa)." },
+        new CodexEntry { id = "koi_orange_white", title = "Koi Merah-Putih", category = "Fauna Air", description = "Ikan koi pembawa harmoni yang berenang tenang di Kolam Air atau Kanal." },
+        new CodexEntry { id = "koi_golden", title = "Koi Emas", category = "Fauna Air", description = "Ikan koi keemasan langka yang muncul menghiasi Kolam Air di pasarmu." },
+        new CodexEntry { id = "frog", title = "Katak Roh", category = "Fauna Tepi Air", description = "Katak kecil yang melompat riang di sekitar kolam dan semak lembap." },
+        new CodexEntry { id = "tanuki", title = "Tanuki", category = "Fauna Darat", description = "Makhluk rakun bertopi daun yang berkeliling mengamati keramaian pasar." }
+    };
+
     static readonly string[] Tabs = { "Bangunan", "Roh Nusantara", "Tips" };
     static readonly string[] Bodies =
     {
         "• Stand Sesaji & Warung Dupa: Menghasilkan item spiritual untuk dijual.\n" +
         "• Pendopo, Gazebo, & Menara Kentongan: Menambah Appeal & bonus energi di sekitarnya.\n" +
-        "• Path Batu: Mempercepat langkah roh sebesar +35%.\n" +
-        "• Rumah Joglo & Kolam Air: Tempat singgah nyaman bagi roh yang berkunjung.",
+        "• Path Batu & Jembatan: Mempercepat langkah roh sebesar +35%.\n" +
+        "• Tab Nature (Bambu, Pohon, Semak): Menghadirkan suasana Lembah Suci di pasar.",
 
-        "• Roh Leluhur: Menyukai Sesaji Bunga & Dupa. Memberi energi spiritual stabil.\n" +
-        "• Roh Pedagang: Menyukai Kain Batik & Dupa. Membayar lebih tinggi di stan level 2–3.\n" +
-        "• Klik roh yang sedang berjalan untuk melihat dialog & mendapat +2 Energi bonus!",
+        "• Roh Leluhur & Pedagang: Pengunjung utama pasar (klik untuk +2 Energi).\n" +
+        "• Kitsune: Roh rubah penjaga lentera (+2 Energi saat disapa).\n" +
+        "• Kodama: Roh penjaga pepohonan & bambu (+2 Energi saat disapa).\n" +
+        "• Koi Merah-Putih & Koi Emas: Berenang di Kolam Air & Water Canal.\n" +
+        "• Katak Roh & Tanuki: Fauna ambient penghuni tepi air dan daratan pasar.",
 
         "• Gunakan tombol 'Pasar Tutup' jika ingin menata ulang stan tanpa penalti reputasi.\n" +
         "• Klik stan yang sudah terpasang untuk membuka Kartu Upgrade (Lv 1 → Lv 3).\n" +
-        "• Lampu Jalan & Lampion bisa dipasang langsung di atas Path Batu.\n" +
+        "• Bangun Kolam Air untuk memunculkan ikan Koi & Katak Roh di pasarmu.\n" +
         "• Klik 'Perluas (40)' untuk mendorong kabut pembatas dan membuka lahan baru."
     };
 
