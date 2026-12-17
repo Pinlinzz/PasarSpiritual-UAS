@@ -13,7 +13,6 @@
 - **Asset & Design Pipeline:** 42 file `.blend` di `Asset_Blender/`, Blender 5.2 + `blender-mcp` (`unityMCP` `blender_bridge`), Mixamo (gratis), audio CC0 (Gamelan + SFX), referensi visual `Referensi_oboro/` (8 screenshot *Oboro no Ichi*), dan pola MIT `MengTo/Skills`.
 
 **Spec & Baseline Referensi:**
-- Master Plan: `C:\Users\Vincent\.gemini\antigravity\brain\6200e2b3-a534-4d21-b05b-322ad22a2a71\pasar_spiritual_master_plan.md`
 - UAS Plan (Phase 0): `docs/superpowers/plans/2026-12-03-pasar-spiritual-uas-plan.md` `[Sudah Ada]`
 - Audit Aset & Kode Terverifikasi: `Asset_Blender/` (42 `.blend`) & `PasarSpiritual/Assets/` (26 `.cs`, 23 `.prefab`, 19 `.fbx`, 3 custom `.unity`)
 
@@ -21,7 +20,7 @@
 
 ## 1. Status Baseline Saat Ini (Phase 0 Selesai di `HEAD`)
 
-Berdasarkan audit langsung terhadap repository `c:\Users\Vincent\IT Project\GameDev`, **Phase 0 (Tasks 1–2 dari UAS Plan)** sudah **selesai dan ter-commit** pada `HEAD`:
+Berdasarkan audit langsung terhadap repository, **Phase 0 (Tasks 1–2 dari UAS Plan)** sudah **selesai dan ter-commit** pada `HEAD`:
 
 | Item Baseline | Kondisi Terverifikasi di `HEAD` | Bukti / Lokasi File |
 |---|---|---|
@@ -203,8 +202,6 @@ flowchart TD
 ---
 
 ### 3.2 Tabel B — Rekonsiliasi Lengkap Seluruh 42 File `.blend` di `Asset_Blender/`
-
-Seluruh **42 file `.blend`** yang terverifikasi di `c:\Users\Vincent\IT Project\GameDev\Asset_Blender\` dipertanggungjawabkan di bawah ini (tidak ada file yang terlewat):
 
 | # | Nama Exact File `.blend` | Kategori | Status Rekonsiliasi | FBX / Target Asset di Unity |
 |---:|---|---|---|---|
