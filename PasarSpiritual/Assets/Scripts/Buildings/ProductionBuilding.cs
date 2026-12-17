@@ -25,6 +25,14 @@ public class ProductionBuilding : Building
     float timer;
 
     public int Stock => stock;
+    public float ProductionTimer => timer;
+
+    public void RestoreProduction(int count, float elapsed)
+    {
+        stock = Mathf.Clamp(count, 0, maxStack);
+        timer = Mathf.Clamp(elapsed, 0, EffectiveProductionTime);
+        SyncStockVisuals();
+    }
     public bool HasStock => stock > 0;
     public bool IsFull => stock >= maxStack;
     public bool CanUpgrade => level < maxLevel;

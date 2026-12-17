@@ -10,10 +10,11 @@ public class MainMenuUI : MonoBehaviour
             : GameFlow.GameScene;
 
     RectTransform menu;
+    SaveSlotsUI slots;
 
     void LateUpdate()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) SettingsUI.CloseIfOpen();
+        if (Input.GetKeyDown(KeyCode.Escape) && !SettingsUI.CloseIfOpen()) slots?.Close();
         if (!menu) return;
         float aspect = (float)Screen.width / Mathf.Max(Screen.height, 1);
         float center = Mathf.Lerp(.5f, .245f, Mathf.InverseLerp(.6f, 1.2f, aspect));
@@ -72,7 +73,7 @@ public class MainMenuUI : MonoBehaviour
         {
             bool primary = row == 0;
             var button = UIKit.ClickArea(menu, label, 390, 82, 155, 397 + row++ * 86);
-            var text = UIKit.Label(button.transform, label, primary ? 43 : 37,
+            var text = UIKit.Label(button.transform, label, primary ? 36 : 34,
                 Color.white, 0, 0, 390, TextAnchor.MiddleCenter);
             UIKit.Stretch(text.rectTransform);
             text.font = font;
@@ -96,19 +97,14 @@ public class MainMenuUI : MonoBehaviour
             button.onClick.AddListener(callback);
         }
 
-        var slots = BuildLoadSlotModal(root, gold);
-        if (SaveManager.HasAnyValidSave()) Action("Lanjutkan", () =>
+        slots = new SaveSlotsUI(root);
+        Action("Permainan Baru", () =>
         {
-            slots.alpha = 1;
-            slots.blocksRaycasts = slots.interactable = true;
-        });
-        Action("Mulai", () =>
-        {
-            SaveManager.ActiveSlot = 1;
             SaveManager.PendingLoad = false;
-            if (ResolveStartTargetScene() == GameFlow.TutorialScene) GameFlow.PlayTutorial();
-            else GameFlow.Play();
+            SaveManager.ActiveSlot = 1;
+            GameFlow.Play();
         });
+        Action("Muat Permainan", () => slots.Open(false));
         Action("Latihan", () => { SaveManager.PendingLoad = false; GameFlow.PlayTutorial(); });
         Action("Pengaturan", SettingsUI.Open);
         Action("Keluar", GameFlow.Quit);
@@ -120,47 +116,5 @@ public class MainMenuUI : MonoBehaviour
         var mark = UIKit.Rect(parent, "Diamond", size, size, x, y, color).rectTransform;
         mark.pivot = Vector2.one * .5f;
         mark.localRotation = Quaternion.Euler(0, 0, 45);
-    }
-    CanvasGroup BuildLoadSlotModal(RectTransform root, Color gold)
-    {
-        var overlay = UIKit.Fullscreen(root, "Slot overlay", UIKit.Ground, .72f);
-        overlay.raycastTarget = true;
-        var modal = UIKit.Anchored(overlay.transform, "load-slot-modal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, new Vector2(560f, 300f));
-        UIKit.Plate(modal, "plate", 560, 300, 0, 0, 0.95f);
-        UIKit.Label(modal, "Pilih Simpanan", 26, gold, 24, 20, 400, TextAnchor.UpperLeft, true);
-
-        var cg = overlay.gameObject.AddComponent<CanvasGroup>();
-        cg.alpha = 0f;
-        cg.blocksRaycasts = false;
-        cg.interactable = false;
-
-        var closeBtn = UIKit.ClickArea(modal, "btn-close-load-slots", 80, 30, 456, 16);
-        UIKit.Rect(closeBtn.transform, "bg", 80, 30, 0, 0, UIKit.Raised, 8f);
-        UIKit.Label(closeBtn.transform, "Batal", 13, UIKit.Muted, 0, 6, 80, TextAnchor.UpperCenter);
-        closeBtn.onClick.AddListener(() =>
-        {
-            cg.alpha = 0f;
-            cg.blocksRaycasts = false;
-            cg.interactable = false;
-        });
-
-        for (int i = 0; i < SaveManager.MaxSlots; i++)
-        {
-            int slot = i + 1;
-            bool valid = SaveManager.HasValidSave(slot);
-            var row = UIKit.ClickArea(modal, "load-slot-" + slot, 512, 56, 24, 72 + i * 68);
-            UIKit.Rect(row.transform, "bg", 512, 56, 0, 0, UIKit.Raised, 10f);
-            UIKit.Label(row.transform, SaveManager.FormatSlotSummary(slot), 15, valid ? UIKit.Text : UIKit.Dim, 16, 18, 480, TextAnchor.UpperLeft);
-            row.onClick.AddListener(() =>
-            {
-                if (!valid) return;
-                SaveManager.ActiveSlot = slot;
-                SaveManager.PendingLoad = true;
-                GameFlow.Play();
-            });
-        }
-
-        return cg;
     }
 }

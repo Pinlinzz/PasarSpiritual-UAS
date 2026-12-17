@@ -13,7 +13,7 @@ public class HudUI : MonoBehaviour
 
     RectTransform canvasRt;
     CanvasGroup group;
-    Text energyValue;
+    Text energyValue, mktLbl;
     Image energyFill;
     Text reputationText;
     Text energyTarget, sessionText, woodStoneText, loseGraceText, expandLbl, tradeBtnLbl;
@@ -79,6 +79,7 @@ public class HudUI : MonoBehaviour
             gameObject.AddComponent<StoryDialogueUI>();
 
         BuildCanvas();
+        slots = new SaveSlotsUI(canvasRt, SaveCurrentStateToSlot);
         BuildIdentity();
         BuildEnergy();
         BuildSaveButton();
@@ -116,11 +117,26 @@ public class HudUI : MonoBehaviour
         {
             while (gm.gridWidth < data.gridWidth && !gm.FullyExpanded) gm.Expand(2, silent: true);
         }
-        if (CurrencyManager.Instance != null)
-            CurrencyManager.Instance.LoadState(data.energy, data.reputation, data.milestone, data.served, data.marketLevel, data.marketXp, data.wood, data.stone);
-        if (placer != null && data.buildings != null)
+        if (placer != null)
         {
-            foreach (var sb in data.buildings) placer.SpawnSaved(sb);
+            foreach (var sb in data.buildings)
+            {
+                var stall = placer.SpawnSaved(sb) as ProductionBuilding;
+                if (stall != null) stall.RestoreProduction(sb.stock, sb.productionTimer);
+            }
+        }
+        // Warehouses must exist before LoadState clamps wood and stone to capacity.
+        var cm = CurrencyManager.Instance;
+        if (cm != null)
+        {
+            cm.LoadState(data.energy, data.reputation, data.milestone, data.served, data.marketLevel, data.marketXp, data.wood, data.stone);
+            cm.winEnergy = data.energyTarget > cm.Energy ? data.energyTarget : Mathf.Max(cm.TargetEnergy(), cm.Energy + 1);
+        }
+        if (MarketState.Instance != null && data.marketClosed)
+        {
+            MarketState.Instance.SetMarketOpen(false);
+            mktLbl.text = "Pasar Tutup";
+            mktLbl.color = UIKit.Muted;
         }
         if (MarketState.Instance != null) MarketState.Instance.RecalculateTotalAppeal(silent: true);
         if (QuestManager.Instance != null && data.questState != null)
@@ -197,7 +213,7 @@ public class HudUI : MonoBehaviour
         // Toggle Pasar Terbuka / Tutup + 1X/2X Speed ala Oboro no Ichi
         var mktBtn = UIKit.ClickArea(box, "btn-market-toggle", 160, 34, 28, 119);
         var mktBg = UIKit.Rect(mktBtn.transform, "bg", 160, 34, 0, 0, UIKit.Raised, 14f);
-        var mktLbl = UIKit.Label(mktBtn.transform, "Pasar Terbuka", 15, UIKit.Accent, 0, 6, 160, TextAnchor.UpperCenter, true);
+        mktLbl = UIKit.Label(mktBtn.transform, "Pasar Terbuka", 15, UIKit.Accent, 0, 6, 160, TextAnchor.UpperCenter, true);
         mktBtn.onClick.AddListener(() =>
         {
             if (MarketState.Instance == null) return;
@@ -235,66 +251,12 @@ public class HudUI : MonoBehaviour
                 saveLbl.text = "Mode Tutorial";
                 return;
             }
-            ToggleSaveSlotPanel(saveLbl);
+            if (!paused) TogglePause();
+            slots.Open(true);
         });
     }
 
-    CanvasGroup saveSlotPanel;
-    Text[] saveSlotLabels;
-
-    void ToggleSaveSlotPanel(Text saveLbl)
-    {
-        if (saveSlotPanel == null)
-        {
-            var rt = UIKit.Anchored(canvasRt, "save-slot-panel", new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(40f, -104f), new Vector2(360f, 184f));
-            UIKit.Plate(rt, "plate", 360, 184, 0, 0, 0.94f);
-            UIKit.Label(rt, "Pilih Slot Simpan", 13, UIKit.Accent, 14, 10, 240, TextAnchor.UpperLeft, true);
-
-            var closeBtn = UIKit.ClickArea(rt, "btn-close-save", 64, 22, 282, 8);
-            UIKit.Rect(closeBtn.transform, "bg", 64, 22, 0, 0, UIKit.Raised, 6f);
-            UIKit.Label(closeBtn.transform, "Tutup", 11, UIKit.Muted, 0, 4, 64, TextAnchor.UpperCenter);
-            closeBtn.onClick.AddListener(() => SetSaveSlotPanelVisible(false));
-
-            saveSlotLabels = new Text[SaveManager.MaxSlots];
-            for (int i = 0; i < SaveManager.MaxSlots; i++)
-            {
-                int slot = i + 1;
-                var rowBtn = UIKit.ClickArea(rt, "save-slot-" + slot, 332, 38, 14, 40 + i * 44);
-                UIKit.Rect(rowBtn.transform, "bg", 332, 38, 0, 0, UIKit.Raised, 8f);
-                saveSlotLabels[i] = UIKit.Label(rowBtn.transform, SaveManager.FormatSlotSummary(slot), 12, UIKit.Text, 10, 10, 312, TextAnchor.UpperLeft);
-                rowBtn.onClick.AddListener(() =>
-                {
-                    bool ok = SaveCurrentStateToSlot(slot);
-                    saveLbl.text = ok ? $"Slot {slot} OK" : "Gagal";
-                    RefreshSaveSlotLabels();
-                    SetSaveSlotPanelVisible(false);
-                });
-            }
-
-            saveSlotPanel = rt.gameObject.AddComponent<CanvasGroup>();
-            SetSaveSlotPanelVisible(false);
-        }
-
-        bool next = saveSlotPanel.alpha < 0.5f;
-        if (next) RefreshSaveSlotLabels();
-        SetSaveSlotPanelVisible(next);
-    }
-
-    void SetSaveSlotPanelVisible(bool visible)
-    {
-        if (saveSlotPanel == null) return;
-        saveSlotPanel.alpha = visible ? 1f : 0f;
-        saveSlotPanel.blocksRaycasts = visible;
-        saveSlotPanel.interactable = visible;
-    }
-
-    void RefreshSaveSlotLabels()
-    {
-        if (saveSlotLabels == null) return;
-        for (int i = 0; i < saveSlotLabels.Length; i++)
-            if (saveSlotLabels[i] != null) saveSlotLabels[i].text = SaveManager.FormatSlotSummary(i + 1);
-    }
+    SaveSlotsUI slots;
 
     bool SaveCurrentStateToSlot(int slot)
     {
@@ -307,6 +269,8 @@ public class HudUI : MonoBehaviour
             gridWidth = gm != null ? gm.gridWidth : 10,
             gridHeight = gm != null ? gm.gridHeight : 10,
             energy = cm != null ? cm.Energy : 40,
+            energyTarget = cm != null ? cm.winEnergy : 100,
+            marketClosed = MarketState.Instance != null && !MarketState.Instance.IsOpen,
             wood = cm != null ? cm.Wood : 20,
             stone = cm != null ? cm.Stone : 15,
             reputation = cm != null ? cm.Reputation : 100,
@@ -335,6 +299,8 @@ public class HudUI : MonoBehaviour
                 hasWorldPos = true,
                 yaw = b.transform.eulerAngles.y,
                 level = pb != null ? pb.level : 1,
+                stock = pb != null ? pb.Stock : 0,
+                productionTimer = pb != null ? pb.ProductionTimer : 0,
                 hp = b.hp
             });
         }
@@ -840,9 +806,9 @@ public class HudUI : MonoBehaviour
         UIKit.Stretch((RectTransform)scrim.transform);
         scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
 
-        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 296f));
+        var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 406f));
         panel.localScale = Vector3.one * 1.35f;
-        UIKit.Frame(panel, 360, 296);
+        UIKit.Frame(panel, 360, 406);
 
         UIKit.Label(panel, "Jeda", 33, UIKit.Accent, 0, 16, 360, TextAnchor.UpperCenter, true);
         UIKit.Label(panel, "Pasar berhenti sejenak.", 15, UIKit.Muted, 0, 62, 360, TextAnchor.UpperCenter);
@@ -853,12 +819,31 @@ public class HudUI : MonoBehaviour
         UIKit.Label(resume.transform, "Lanjut", 19, UIKit.Ground, 0, 9, 304, TextAnchor.UpperCenter, true);
         resume.onClick.AddListener(TogglePause);
 
-        var quit = UIKit.ClickArea(panel, "btn-keluar", 304, 44, 28, 224);
+        void SlotButton(bool saving, int y)
+        {
+            var btn = UIKit.ClickArea(panel, saving ? "pause-save" : "pause-load", 304, 44, 28, y);
+            UIKit.Rect(btn.transform, "bg", 304, 44, 0, 0, UIKit.Raised, 10);
+            var label = UIKit.Label(btn.transform, saving ? "Simpan Permainan" : "Muat Permainan", 19,
+                UIKit.Text, 0, 9, 304, TextAnchor.UpperCenter);
+            btn.onClick.AddListener(() =>
+            {
+                if (saving && (TutorialManager.IsTutorialActive || TutorialOverrideProfile.Active?.IsTutorialScene == true))
+                {
+                    label.text = "Tidak tersedia di latihan";
+                    return;
+                }
+                slots.Open(saving);
+            });
+        }
+        SlotButton(true, 168);
+        SlotButton(false, 224);
+
+        var quit = UIKit.ClickArea(panel, "btn-keluar", 304, 44, 28, 336);
         UIKit.Rect(quit.transform, "bg", 304, 44, 0, 0, UIKit.Raised, 10f);
         UIKit.Label(quit.transform, "Keluar ke menu", 19, UIKit.Text, 0, 9, 304, TextAnchor.UpperCenter);
         quit.onClick.AddListener(() => { Time.timeScale = 1f; GameFlow.ToMenu(); });
 
-        var settingsBtn = UIKit.ClickArea(panel, "btn-pengaturan", 304, 44, 28, 170);
+        var settingsBtn = UIKit.ClickArea(panel, "btn-pengaturan", 304, 44, 28, 280);
         UIKit.Rect(settingsBtn.transform, "bg", 304, 44, 0, 0, UIKit.Raised, 10f);
         UIKit.Label(settingsBtn.transform, "Pengaturan", 19, UIKit.Accent, 0, 9, 304, TextAnchor.UpperCenter);
         SettingsUI.Build(canvasRt);
@@ -909,6 +894,11 @@ public class HudUI : MonoBehaviour
 
     void Update()
     {
+        if (slots.Visible)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) slots.Close();
+            return;
+        }
         var session = GameSession.Instance;
         var cmCheck = CurrencyManager.Instance;
         bool over = cmCheck != null && (cmCheck.Won || cmCheck.CampaignWon || cmCheck.Lost);

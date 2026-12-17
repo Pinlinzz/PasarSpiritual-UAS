@@ -15,6 +15,8 @@ public class SavedBuilding
     public float yaw;
     public int level = 1;
     public int hp = 100;
+    public int stock;
+    public float productionTimer;
 }
 
 [Serializable]
@@ -24,6 +26,8 @@ public class PasarSaveData
     public int gridWidth = 10;
     public int gridHeight = 10;
     public int energy = 40;
+    public int energyTarget;
+    public bool marketClosed;
     public int wood = 20;
     public int stone = 15;
     public int reputation = 100;
@@ -48,7 +52,13 @@ public static class SaveManager
     public const int MaxSlots = 3;
     public static int ActiveSlot = 1;
     public static bool PendingLoad;
-    public static string DefaultPath => Path.Combine(Application.persistentDataPath, "pasar_save.json");
+#if UNITY_EDITOR
+    public static string TestDirectory;
+    static string DirectoryPath => TestDirectory ?? Application.persistentDataPath;
+#else
+    static string DirectoryPath => Application.persistentDataPath;
+#endif
+    public static string DefaultPath => Path.Combine(DirectoryPath, "pasar_save.json");
     public static string ActivePath => GetSlotPath(ActiveSlot);
 
     public static string GetSlotPath(int slot)
@@ -56,7 +66,7 @@ public static class SaveManager
         int clamped = Mathf.Clamp(slot, 1, MaxSlots);
         return clamped == 1
             ? DefaultPath
-            : Path.Combine(Application.persistentDataPath, $"pasar_save_slot{clamped}.json");
+            : Path.Combine(DirectoryPath, $"pasar_save_slot{clamped}.json");
     }
 
     public static bool HasValidSave(string path = null)
@@ -79,10 +89,12 @@ public static class SaveManager
     public static bool SaveToSlot(PasarSaveData data, int slot)
     {
         if (data == null) return false;
-        ActiveSlot = Mathf.Clamp(slot, 1, MaxSlots);
+        if (slot < 1 || slot > MaxSlots) return false;
         if (string.IsNullOrEmpty(data.savedAt))
             data.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-        return Save(data, GetSlotPath(ActiveSlot));
+        if (!Save(data, GetSlotPath(slot))) return false;
+        ActiveSlot = slot;
+        return true;
     }
 
     public static bool TryLoadSlot(int slot, out PasarSaveData data)
@@ -108,7 +120,10 @@ public static class SaveManager
             string target = path ?? DefaultPath;
             string dir = Path.GetDirectoryName(target);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(target, JsonUtility.ToJson(data, true));
+            string temp = target + ".tmp";
+            File.WriteAllText(temp, JsonUtility.ToJson(data, true));
+            if (File.Exists(target)) File.Replace(temp, target, null);
+            else File.Move(temp, target);
             return true;
         }
         catch (Exception e)
@@ -127,7 +142,7 @@ public static class SaveManager
             string json = File.ReadAllText(path);
             if (string.IsNullOrWhiteSpace(json)) return false;
             data = JsonUtility.FromJson<PasarSaveData>(json);
-            if (data == null || data.version <= 0)
+            if (data == null || data.version <= 0 || data.version > CurrentSchemaVersion || data.gridWidth <= 0 || data.gridHeight <= 0)
             {
                 data = null;
                 return false;

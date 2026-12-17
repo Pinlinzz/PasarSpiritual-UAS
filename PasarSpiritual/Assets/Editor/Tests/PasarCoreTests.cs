@@ -1806,6 +1806,8 @@ public class PasarCoreTests
     [Test]
     public void SaveManager_MultiSlot_SavesAndLoadsIndependently()
     {
+        string oldDirectory = SaveManager.TestDirectory;
+        SaveManager.TestDirectory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), System.Guid.NewGuid().ToString());
         string p2 = SaveManager.GetSlotPath(2);
         string p3 = SaveManager.GetSlotPath(3);
         int prevSlot = SaveManager.ActiveSlot;
@@ -1824,14 +1826,25 @@ public class PasarCoreTests
             Assert.IsTrue(SaveManager.TryLoadSlot(3, out var loaded3));
             Assert.AreEqual(123, loaded2.energy);
             Assert.AreEqual(456, loaded3.energy);
+            d3.energyTarget = 620;
+            d3.buildings.Add(new SavedBuilding { buildingId = "Stand Sesaji", stock = 2, productionTimer = 1.5f });
+            Assert.IsTrue(SaveManager.SaveToSlot(d3, 3));
+            Assert.IsTrue(SaveManager.TryLoadSlot(3, out var updated));
+            Assert.AreEqual(620, updated.energyTarget);
+            Assert.AreEqual(2, updated.buildings[0].stock);
+            Assert.AreEqual(1.5f, updated.buildings[0].productionTimer);
+            Assert.IsFalse(SaveManager.SaveToSlot(d3, 0));
             StringAssert.Contains("Slot 2", SaveManager.FormatSlotSummary(2));
             StringAssert.Contains("123 E", SaveManager.FormatSlotSummary(2));
         }
         finally
         {
+            SaveManager.TestDirectory = oldDirectory;
             SaveManager.ActiveSlot = prevSlot;
             if (System.IO.File.Exists(p2)) System.IO.File.Delete(p2);
             if (System.IO.File.Exists(p3)) System.IO.File.Delete(p3);
+            var dir = System.IO.Path.GetDirectoryName(p2);
+            if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir);
         }
     }
 }
