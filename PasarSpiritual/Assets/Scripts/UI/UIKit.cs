@@ -129,6 +129,21 @@ public static class UIKit
             SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
     }
 
+    // Row-major order in the transparent 3 x 3 MarketIcons atlas.
+    public enum Symbol { Coin, Power, Reputation, Wood, Stone, Lantern, Build, Clean, Journal }
+    static Texture2D marketIcons;
+
+    public static void Icon(Transform parent, Symbol symbol, float size, float x, float y)
+    {
+        if (!marketIcons) marketIcons = Resources.Load<Texture2D>("MarketIcons");
+        if (!marketIcons) return;
+        var image = Node(parent, symbol.ToString(), size, size, x, y).gameObject.AddComponent<RawImage>();
+        image.texture = marketIcons;
+        int cell = (int)symbol;
+        image.uvRect = new UnityEngine.Rect(cell % 3 / 3f, (2 - cell / 3) / 3f, 1f / 3, 1f / 3);
+        image.raycastTarget = false;
+    }
+
     public static RectTransform Node(Transform parent, string name, float w, float h, float x, float y)
     {
         return Anchored(parent, name, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y), new Vector2(w, h));

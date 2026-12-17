@@ -17,7 +17,7 @@ public class HudUI : MonoBehaviour
     Image energyFill, battery, spark;
     Button generator;
     Text reputationText;
-    Text energyTarget, sessionText, woodStoneText, powerLabel, powerRate, generatorLabel, expandLbl, tradeBtnLbl;
+    Text energyTarget, sessionText, woodText, stoneText, powerLabel, powerRate, generatorLabel, expandLbl, tradeBtnLbl;
     Text todLbl, todLockLbl, todBuffLbl;
     Image todLockBg, todFill;
     CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel, eventBannerGroup, expandPopover;
@@ -196,7 +196,10 @@ public class HudUI : MonoBehaviour
         UIKit.Plate(canvasRt, "id-plate", 320, 104, 28, 24, 0.72f);
         UIKit.Label(canvasRt, "Pasar Spiritual", 25, UIKit.Accent, 48, 29, 280, TextAnchor.UpperLeft, true);
         sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 16, UIKit.Muted, 48, 66, 280);
-        woodStoneText = UIKit.Label(canvasRt, "Kayu 20/60 · Batu 15/60", 15, UIKit.Text, 48, 94, 280, TextAnchor.UpperLeft, true);
+        UIKit.Icon(canvasRt, UIKit.Symbol.Wood, 28, 44, 89);
+        woodText = UIKit.Label(canvasRt, "", 15, UIKit.Text, 76, 94, 112, TextAnchor.UpperLeft, true);
+        UIKit.Icon(canvasRt, UIKit.Symbol.Stone, 28, 186, 89);
+        stoneText = UIKit.Label(canvasRt, "", 15, UIKit.Text, 218, 94, 112, TextAnchor.UpperLeft, true);
     }
 
     void BuildEnergy()
@@ -209,11 +212,13 @@ public class HudUI : MonoBehaviour
         var plate = UIKit.Plate(box, "plate", 320, 168, -10, -6, 0.6f);
         plate.transform.SetAsFirstSibling();
         UIKit.Label(box, "Koin", 17, UIKit.Muted, 0, 2, 300, TextAnchor.UpperCenter);
-        energyValue = UIKit.Label(box, "40", 44, UIKit.Accent, 40, 18, 120, TextAnchor.UpperRight, true);
+        UIKit.Icon(box, UIKit.Symbol.Coin, 54, 21, 17);
+        energyValue = UIKit.Label(box, "40", 44, UIKit.Accent, 76, 18, 84, TextAnchor.UpperRight, true);
         energyTarget = UIKit.Label(box, "/ 100", 17, UIKit.Faint, 166, 48, 90);
         UIKit.Rect(box, "track", 220, 6, 40, 80, UIKit.Raised);
         energyFill = UIKit.Rect(box, "value", 88, 6, 40, 80, UIKit.Accent);
-        reputationText = UIKit.Label(box, "Reputasi 100", 16, UIKit.Faint, 0, 91, 300, TextAnchor.UpperCenter);
+        UIKit.Icon(box, UIKit.Symbol.Reputation, 26, 78, 88);
+        reputationText = UIKit.Label(box, "Reputasi 100", 16, UIKit.Faint, 109, 91, 180, TextAnchor.UpperLeft);
 
         // Toggle Pasar Terbuka / Tutup + 1X/2X Speed ala Oboro no Ichi
         var mktBtn = UIKit.ClickArea(box, "btn-market-toggle", 160, 34, 28, 119);
@@ -241,7 +246,8 @@ public class HudUI : MonoBehaviour
         var grid = UIKit.Anchored(canvasRt, "Power", top, top,
             new Vector2(0, -24), new Vector2(316, 156));
         UIKit.Plate(grid, "plate", 316, 156, 0, 0);
-        powerLabel = UIKit.Label(grid, "", 23, UIKit.Text, 16, 9, 284, TextAnchor.UpperCenter, true);
+        UIKit.Icon(grid, UIKit.Symbol.Power, 37, 15, 3);
+        powerLabel = UIKit.Label(grid, "", 23, UIKit.Text, 48, 9, 252, TextAnchor.UpperCenter, true);
         UIKit.Rect(grid, "Track", 284, 8, 16, 46, UIKit.Raised);
         battery = UIKit.Rect(grid, "Reserve", 284, 8, 16, 46, UIKit.Accent);
         spark = UIKit.Rect(battery.transform, "Flow", 20, 8, 0, 0, Color.white, 4);
@@ -387,7 +393,8 @@ public class HudUI : MonoBehaviour
         brt.pivot = new Vector2(1f, 1f);
         brt.anchoredPosition = new Vector2(-128f, -80f);
         UIKit.Plate(bookBtn.transform, "plate", 84, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
-        UIKit.Label(bookBtn.transform, "Buku [J]", 12, UIKit.Accent, 0, 9, 84, TextAnchor.UpperCenter, true);
+        UIKit.Icon(bookBtn.transform, UIKit.Symbol.Journal, 23, 5, 5);
+        UIKit.Label(bookBtn.transform, "Buku [J]", 12, UIKit.Accent, 24, 9, 58, TextAnchor.UpperCenter, true);
         bookBtn.onClick.AddListener(() =>
         {
             if (PasarBookUI.Instance != null) PasarBookUI.Instance.Toggle(PasarBookTab.Quest);
@@ -407,7 +414,8 @@ public class HudUI : MonoBehaviour
         var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(24f, 76f), new Vector2(260f, 58f));
         UIKit.Plate(todBox, "plate", 260, 58, 0, 0, 0.68f).transform.SetAsFirstSibling();
         var todBtn = UIKit.ClickArea(todBox, "btn-tod", 172, 34, 4, 2);
-        todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 8, 8, 160, TextAnchor.UpperLeft, true);
+        UIKit.Icon(todBtn.transform, UIKit.Symbol.Lantern, 30, 5, 0);
+        todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 38, 8, 130, TextAnchor.UpperLeft, true);
         todBtn.onClick.AddListener(() =>
         {
             if (TimeOfDayController.Instance == null)
@@ -487,12 +495,14 @@ public class HudUI : MonoBehaviour
 
         var build = UIKit.ClickArea(bar, "btn-bangun", 170, 44, 0, 0);
         UIKit.Rect(build.transform, "bg", 170, 44, 0, 0, UIKit.Accent, 10f);
-        UIKit.Label(build.transform, "Bangun", 19, UIKit.Ground, 0, 9, 170, TextAnchor.UpperCenter, true);
+        UIKit.Icon(build.transform, UIKit.Symbol.Build, 34, 17, 5);
+        UIKit.Label(build.transform, "Bangun", 19, UIKit.Ground, 32, 9, 138, TextAnchor.UpperCenter, true);
         build.onClick.AddListener(() => SetCatalog(true));
 
         var clean = UIKit.ClickArea(bar, "btn-bersihkan", 190, 44, 190, 0);
         UIKit.Rect(clean.transform, "bg", 190, 44, 0, 0, UIKit.Raised, 10f);
-        UIKit.Label(clean.transform, "Bersihkan", 19, UIKit.Text, 0, 9, 190, TextAnchor.UpperCenter);
+        UIKit.Icon(clean.transform, UIKit.Symbol.Clean, 34, 14, 5);
+        UIKit.Label(clean.transform, "Bersihkan", 19, UIKit.Text, 34, 9, 156, TextAnchor.UpperCenter);
         clean.onClick.AddListener(ToggleClean);
 
         var expand = UIKit.ClickArea(bar, "btn-perluas", 170, 44, 400, 0);
@@ -728,7 +738,8 @@ public class HudUI : MonoBehaviour
                 name.resizeTextForBestFit = true;
                 name.resizeTextMinSize = 10;
                 name.resizeTextMaxSize = 15;
-                var price = UIKit.Label(card.transform, d.cost + " Koin", 14, UIKit.Accent, 8, 102, 170, TextAnchor.UpperCenter, true);
+                UIKit.Icon(card.transform, UIKit.Symbol.Coin, 20, 52, 100);
+                var price = UIKit.Label(card.transform, d.cost + " Koin", 14, UIKit.Accent, 76, 102, 105, TextAnchor.UpperLeft, true);
                 UIKit.Label(card.transform, CardInfoTag(d), 11, UIKit.Muted, 8, 122, 170, TextAnchor.UpperCenter);
                 var selLine = UIKit.Rect(card.transform, "sel", 140, 2, 23, 140, UIKit.Accent);
                 selLine.enabled = false;
@@ -979,8 +990,8 @@ public class HudUI : MonoBehaviour
         energyValue.text = cm.Coins.ToString();
         energyTarget.text = "/ " + cm.winEnergy;
         sessionText.text = $"Lv {cm.MarketLevel} ({cm.MarketXp}/{cm.XpToNextLevel} XP) · Sesi {cm.milestone}";
-        if (woodStoneText != null)
-            woodStoneText.text = $"Kayu {cm.Wood}/{cm.WoodCapacity} · Batu {cm.Stone}/{cm.StoneCapacity}";
+        woodText.text = $"Kayu {cm.Wood}/{cm.WoodCapacity}";
+        stoneText.text = $"Batu {cm.Stone}/{cm.StoneCapacity}";
         bool deficit = cm.NetPower < 0;
         float width = 284 * Mathf.Clamp01(cm.Energy / CurrencyManager.Capacity);
         bool critical = deficit && cm.Energy <= 25;
