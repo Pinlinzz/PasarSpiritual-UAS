@@ -1,4 +1,4 @@
-# PASAR SPIRITUAL — MASTER README & TECHNICAL GROUND TRUTH (FOR CHATGPT)
+# PASAR SPIRITUAL — MASTER README & TECHNICAL GROUND TRUTH
 
 **Last Verified:** 8 December 2026  
 **Canonical Unity Project:** `PasarSpiritual` (`c:\Users\Vincent\IT Project\GameDev\PasarSpiritual`)  
