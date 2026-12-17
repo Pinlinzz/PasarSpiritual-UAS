@@ -464,10 +464,11 @@ public class PasarCoreTests
     }
 
     [Test]
-    public void AudioManager_ResourcesContainsAllSixSfxAndTwoBgm()
+    public void AudioManager_ResourcesContainsAllSfxAndTwoBgm()
     {
         Assert.GreaterOrEqual(Resources.LoadAll<AudioClip>("Audio/BGM").Length, 2);
-        string[] sfxNames = { "sfx_place", "sfx_sell", "sfx_purchase", "sfx_spirit_arrive", "sfx_upgrade", "sfx_ui_click" };
+        string[] sfxNames = { "sfx_place", "sfx_sell", "sfx_purchase", "sfx_spirit_arrive", "sfx_upgrade", "sfx_ui_click",
+            "sfx_leaves", "sfx_page", "sfx_save", "sfx_quest", "sfx_warning", "sfx_win", "sfx_loss" };
         foreach (var n in sfxNames)
             Assert.IsNotNull(Resources.Load<AudioClip>("Audio/SFX/" + n), "Missing Resources Audio/SFX/" + n);
     }

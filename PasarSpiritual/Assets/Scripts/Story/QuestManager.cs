@@ -308,6 +308,7 @@ public class QuestManager : MonoBehaviour
     void CheckQuestCompletion(QuestRuntimeState st)
     {
         if (st.status != QuestStatus.Active || !st.AllObjectivesMet()) return;
+        AudioManager.Cue(SfxId.Quest);
         st.status = QuestStatus.ReadyToClaim;
         if (st.data != null && st.data.autoClaimOnComplete)
             ClaimReward(st.data.questId, CurrencyManager.Instance);

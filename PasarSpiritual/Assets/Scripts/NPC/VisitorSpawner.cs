@@ -32,6 +32,7 @@ public class VisitorSpawner : MonoBehaviour
             var go = Instantiate(prefab, spawnPos, Quaternion.identity);
             var v = go.GetComponent<Visitor>();
             if (v) v.desiredItem = RandomItem();
+            AudioManager.Cue(SfxId.SpiritArrive);
             alive++;
             // decrement on destroy via callback
             go.AddComponent<DeathNotifier>().OnDeath = () => alive--;

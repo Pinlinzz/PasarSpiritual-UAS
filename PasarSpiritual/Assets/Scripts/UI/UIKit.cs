@@ -210,6 +210,7 @@ public static class UIKit
         var img = rt.gameObject.AddComponent<Image>();
         img.color = new Color(0f, 0f, 0f, 0f);
         var btn = rt.gameObject.AddComponent<Button>();
+        btn.onClick.AddListener(() => AudioManager.Cue(SfxId.UiClick));
         btn.targetGraphic = img;
         btn.transition = Selectable.Transition.None;
         if (name != "scrim" && parent.name != "Menu")

@@ -57,6 +57,7 @@ public static class CodexUI
     public static void Toggle(RectTransform canvasRt)
     {
         if (modalRoot == null) Build(canvasRt);
+        if (!modalRoot.activeSelf) AudioManager.Cue(SfxId.Page);
         modalRoot.SetActive(!modalRoot.activeSelf);
     }
 

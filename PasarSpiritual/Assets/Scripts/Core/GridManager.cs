@@ -52,6 +52,7 @@ public class GridManager : MonoBehaviour
         offX = Mathf.Max(0, offX - growX / 2);
         offY = Mathf.Max(0, offY - growY / 2);
         OnGridExpanded?.Invoke();
+        if (!silent) AudioManager.Cue(SfxId.Place);
         if (!silent) GameplayEvents.EmitAreaExpanded(gridWidth, gridHeight);
         return true;
     }

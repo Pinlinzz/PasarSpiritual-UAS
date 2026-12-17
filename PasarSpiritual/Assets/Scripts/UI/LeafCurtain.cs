@@ -31,6 +31,7 @@ public sealed class LeafCurtain : MaskableGraphic
     {
         try
         {
+            AudioManager.Cue(SfxId.Leaves);
             yield return Animate(0, 1, 1.05f);
             yield return null;
             if (begin == null)
@@ -43,6 +44,7 @@ public sealed class LeafCurtain : MaskableGraphic
             // Keep Start and the first HUD layout behind the closed canopy.
             yield return null;
             yield return null;
+            AudioManager.Cue(SfxId.Leaves);
             yield return Animate(1, 0, 1.35f);
         }
         finally

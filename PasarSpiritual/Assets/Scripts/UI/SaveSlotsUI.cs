@@ -84,6 +84,7 @@ public sealed class SaveSlotsUI
                         return;
                     }
                     bool ok = write(slot);
+                    AudioManager.Cue(ok ? SfxId.Save : SfxId.Warning);
                     Open(true, ok ? $"Permainan tersimpan di slot {slot}." : "Gagal menyimpan. Coba lagi.");
                     return;
                 }

@@ -233,7 +233,9 @@ public class CurrencyManager : MonoBehaviour
     public void TickPower(float seconds)
     {
         if (Lost || Won || CampaignWon) return;
+        bool aboveWarning = Energy > Capacity * .2f;
         Energy = Mathf.Clamp(Energy + NetPower * Mathf.Max(0, seconds), 0, Capacity);
+        if (aboveWarning && Energy > 0 && Energy <= Capacity * .2f) AudioManager.Cue(SfxId.Warning);
         if (Energy <= 0) Lost = true;
     }
 

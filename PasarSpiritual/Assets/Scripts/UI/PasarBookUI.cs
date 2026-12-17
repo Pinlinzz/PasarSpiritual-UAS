@@ -74,6 +74,7 @@ public class PasarBookUI : MonoBehaviour
 
     public void SetOpen(bool on)
     {
+        if (on && !IsOpen) AudioManager.Cue(SfxId.Page);
         IsOpen = on;
         if (modalRoot != null) modalRoot.SetActive(on);
         if (on)

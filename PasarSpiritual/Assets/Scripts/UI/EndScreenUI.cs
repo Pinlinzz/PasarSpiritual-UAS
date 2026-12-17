@@ -80,6 +80,7 @@ public class EndScreenUI : MonoBehaviour
 
     void Show(bool win, bool campaignWin)
     {
+        AudioManager.Cue(win ? SfxId.Win : SfxId.Loss);
         if (!win) Time.timeScale = 0f;
         isWin = win;
         isCampaignWin = campaignWin;

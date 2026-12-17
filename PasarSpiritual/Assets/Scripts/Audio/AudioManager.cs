@@ -9,7 +9,14 @@ public enum SfxId
     Purchase,
     SpiritArrive,
     Upgrade,
-    UiClick
+    UiClick,
+    Leaves,
+    Quest,
+    Loss,
+    Win,
+    Save,
+    Page,
+    Warning,
 }
 
 public class AudioManager : MonoBehaviour
@@ -226,8 +233,17 @@ public class AudioManager : MonoBehaviour
         else bgmSource.Pause();
     }
 
+    readonly Dictionary<SfxId, float> nextCue = new Dictionary<SfxId, float>();
+
+    public static void Cue(SfxId id)
+    {
+        if (Instance != null) Instance.PlaySfx(id);
+    }
+
     public void PlaySfx(SfxId id)
     {
+        float now = Time.unscaledTime;
+        if (nextCue.TryGetValue(id, out float next) && now < next) return;
         var clip = GetClip(id);
         if (clip == null) return;
 
@@ -236,10 +252,18 @@ public class AudioManager : MonoBehaviour
         {
             if (!s.isPlaying) { target = s; break; }
         }
-        if (target == null) target = sfxPool[0];
+        bool ambient = id == SfxId.SpiritArrive || id == SfxId.Purchase;
+        if (target == null)
+        {
+            if (ambient || id == SfxId.UiClick) return;
+            target = sfxPool[0];
+            target.Stop();
+        }
+        nextCue[id] = now + (id == SfxId.SpiritArrive ? 12f : ambient ? .45f : .08f);
 
-        target.pitch = Random.Range(0.95f, 1.05f);
-        target.PlayOneShot(clip, GetVolume(KMaster, 0.85f) * GetVolume(KSfx, 0.85f));
+        // ApplySavedVolumes already sets master and SFX gain on each source.
+        target.pitch = id == SfxId.Leaves ? 1f : 1f + .035f * Mathf.Sin(now * 17f);
+        target.PlayOneShot(clip, ambient ? .32f : id == SfxId.UiClick ? .48f : .85f);
     }
 
     AudioClip GetClip(SfxId id)
@@ -252,6 +276,13 @@ public class AudioManager : MonoBehaviour
             case SfxId.SpiritArrive: return sfxSpiritArrive;
             case SfxId.Upgrade: return sfxUpgrade;
             case SfxId.UiClick: return sfxUiClick;
+            case SfxId.Leaves: return Resources.Load<AudioClip>("Audio/SFX/sfx_leaves");
+            case SfxId.Quest: return Resources.Load<AudioClip>("Audio/SFX/sfx_quest");
+            case SfxId.Loss: return Resources.Load<AudioClip>("Audio/SFX/sfx_loss");
+            case SfxId.Win: return Resources.Load<AudioClip>("Audio/SFX/sfx_win");
+            case SfxId.Save: return Resources.Load<AudioClip>("Audio/SFX/sfx_save");
+            case SfxId.Page: return Resources.Load<AudioClip>("Audio/SFX/sfx_page");
+            case SfxId.Warning: return Resources.Load<AudioClip>("Audio/SFX/sfx_warning");
             default: return null;
         }
     }
