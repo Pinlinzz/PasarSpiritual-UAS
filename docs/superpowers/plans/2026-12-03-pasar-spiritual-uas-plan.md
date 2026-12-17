@@ -6,9 +6,7 @@
 
 **Architecture:** Build incrementally on the existing `PasarSpiritual` MonoBehaviour singleton architecture (`GridManager`, `CurrencyManager`, `BuildingPlacer`, `VisitorSpawner`, `HudUI`) while keeping Built-in RP (zero-risk migration avoidance for the UAS timeline; URP deferred to post-UAS). All 3D models flow through a single **Blender (`blender_bridge` / headless Blender 5.2 CLI) normalization gate** (`1u = 1m`, pivot bottom-center, `scale = 1.0`, `importCameras = 0`) using the 42 existing `.blend` files, Mixamo auto-rigging, and CC0 audio (100% free, zero paid API keys).
 
-**Tech Stack:** Unity `6000.6.0f1` (Built-in RP, C#), `com.coplaydev.unity-mcp` (`unityMCP` + `asset_gen` `blender_bridge`), `com.unity.test-framework` (EditMode/PlayMode NUnit tests), Blender 5.2 + `blender-mcp`, Mixamo, CC0 Gamelan/SFX audio, Figma (`e5YgsEkmDu2IeofJHmoZUM`).
-
-**Spec:** [pasar_spiritual_master_plan.md](file:///C:/Users/Vincent/.gemini/antigravity/brain/6200e2b3-a534-4d21-b05b-322ad22a2a71/pasar_spiritual_master_plan.md)
+**Tech Stack:** Unity `6000.6.0f1` (Built-in RP, C#), `com.coplaydev.unity-mcp` (`unityMCP` + `asset_gen` `blender_bridge`), `com.unity.test-framework` (EditMode/PlayMode NUnit tests), Blender 5.2 + `blender-mcp`, Mixamo, CC0 Gamelan/SFX audio, Figma (`e5YgsEkmDu2IeofJHmoZUM`)
 
 ## Progress Summary
 
