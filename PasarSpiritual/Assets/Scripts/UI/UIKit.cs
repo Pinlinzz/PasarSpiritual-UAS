@@ -6,8 +6,8 @@ public static class UIKit
 {
     public static readonly Color Ground = Hex("071B21");
     public static readonly Color Surface = Hex("0D3036");
-    public static readonly Color Raised = Hex("205057");
-    public static readonly Color Border = Hex("88643B");
+    public static readonly Color Raised = Hex("215155");
+    public static readonly Color Border = Hex("B88B51");
     public static readonly Color Rule = Hex("346268");
     public static readonly Color Text = Hex("FFF1CF");
     public static readonly Color Muted = Hex("DBE6D6");
@@ -22,11 +22,39 @@ public static class UIKit
     static Font display;
     public static Font Display => display ? display : (display = Resources.Load<Font>("Menu/Berkshire"));
 
+    static Texture2D cloth, lotus;
+
+    public static void Ornament(Transform parent, float center, float y, float width)
+    {
+        if (!lotus) lotus = Resources.Load<Texture2D>("Menu/Lotus");
+        var motif = Node(parent, "Lotus", width, width * 112 / 768, center - width / 2, y)
+            .gameObject.AddComponent<RawImage>();
+        motif.texture = lotus;
+        motif.raycastTarget = false;
+    }
+
+    // Sample a centered section so the weave stays square on wide panels.
+    static void Weave(Image backing, float width, float height, float opacity)
+    {
+        if (!cloth) cloth = Resources.Load<Texture2D>("Menu/Kawung");
+        float side = Mathf.Max(560, Mathf.Max(width, height));
+        var fabric = Node(backing.transform, "Kawung", width - 6, height - 6, 3, 3)
+            .gameObject.AddComponent<RawImage>();
+        fabric.texture = cloth;
+        fabric.uvRect = new Rect((1 - width / side) / 2, (1 - height / side) / 2, width / side, height / side);
+        fabric.color = new Color(1, 1, 1, opacity);
+        fabric.raycastTarget = false;
+    }
+
     public static void Frame(Transform panel, float width, float height)
     {
+        Rect(panel, "Shadow", width + 12, height + 12, -6, 1, Ground, 10, .55f);
         Rect(panel, "Brass", width + 4, height + 4, -2, -2, Border, 10);
-        Rect(panel, "Jade", width, height, 0, 0, Surface, 10).raycastTarget = true;
-        Rect(panel, "Trim", width - 64, 2, 32, 0, Accent);
+        var backing = Rect(panel, "Jade", width, height, 0, 0, Surface, 10);
+        backing.raycastTarget = true;
+        Weave(backing, width, height, 1);
+        Rect(panel, "Hem", width - 24, 1, 12, height - 10, Border, 0, .65f);
+        Ornament(panel, width / 2, -22, 178);
     }
 
     public static void Panorama(RectTransform root)
@@ -130,6 +158,9 @@ public static class UIKit
 
     public static Image Rect(Transform parent, string name, float w, float h, float x, float y, Color color, float radius = 0f, float alpha = 1f)
     {
+        // Prevent pixel-perfect canvases rounding narrow dividers down to zero.
+        if (w == 1) w = 2;
+        if (h == 1) h = 2;
         var rt = Node(parent, name, w, h, x, y);
         var img = rt.gameObject.AddComponent<Image>();
         img.color = new Color(color.r, color.g, color.b, alpha);
@@ -199,6 +230,11 @@ public static class UIKit
     public static Image Plate(Transform parent, string name, float w, float h, float x, float y, float alpha = 0.72f)
     {
         var img = Rect(parent, name, w, h, x, y, Surface, 10f, Mathf.Max(alpha,.94f));
+        if (w >= 250 && h >= 90)
+        {
+            Weave(img, w, h, .85f);
+            Rect(img.transform, "Binding", 3, h - 18, 0, 9, Border);
+        }
         return img;
     }
 }

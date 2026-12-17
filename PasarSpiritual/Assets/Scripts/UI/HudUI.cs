@@ -176,9 +176,9 @@ public class HudUI : MonoBehaviour
     {
         // Kiri-atas sesuai Figma "01 HUD in-game": Energi + Lv + Kayu/Batu + Reputasi
         UIKit.Plate(canvasRt, "id-plate", 320, 104, 28, 24, 0.72f);
-        UIKit.Label(canvasRt, "Pasar Spiritual", 16, new Color(0.85f, 0.72f, 0.45f, 1f), 44, 34, 280, TextAnchor.UpperLeft, true);
-        sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 13, UIKit.Muted, 44, 58, 280);
-        woodStoneText = UIKit.Label(canvasRt, "Kayu 20/60 · Batu 15/60", 12, UIKit.Accent, 44, 82, 280, TextAnchor.UpperLeft, true);
+        UIKit.Label(canvasRt, "Pasar Spiritual", 25, UIKit.Accent, 48, 29, 280, TextAnchor.UpperLeft, true);
+        sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 16, UIKit.Muted, 48, 66, 280);
+        woodStoneText = UIKit.Label(canvasRt, "Kayu 20/60 · Batu 15/60", 15, UIKit.Text, 48, 94, 280, TextAnchor.UpperLeft, true);
     }
 
     void BuildEnergy()
@@ -842,13 +842,10 @@ public class HudUI : MonoBehaviour
 
         var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 296f));
         panel.localScale = Vector3.one * 1.35f;
-        var bg = panel.gameObject.AddComponent<Image>();
-        bg.sprite = UIKit.Rounded;
-        bg.type = Image.Type.Sliced;
-        bg.color = UIKit.Surface;
+        UIKit.Frame(panel, 360, 296);
 
-        UIKit.Label(panel, "Jeda", 30, UIKit.Accent, 28, 26, 300, TextAnchor.UpperLeft, true);
-        UIKit.Label(panel, "Pasar berhenti sejenak.", 14, UIKit.Muted, 28, 62, 300);
+        UIKit.Label(panel, "Jeda", 33, UIKit.Accent, 0, 16, 360, TextAnchor.UpperCenter, true);
+        UIKit.Label(panel, "Pasar berhenti sejenak.", 15, UIKit.Muted, 0, 62, 360, TextAnchor.UpperCenter);
         UIKit.Rect(panel, "rule", 304, 1, 28, 92, UIKit.Border);
 
         var resume = UIKit.ClickArea(panel, "btn-lanjut", 304, 44, 28, 112);

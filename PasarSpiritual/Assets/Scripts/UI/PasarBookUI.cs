@@ -122,7 +122,7 @@ public class PasarBookUI : MonoBehaviour
 
         var book = UIKit.Anchored(modalRoot.transform, "book-frame",
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 760f));
-        UIKit.Rect(book, "cover-bg", 1240, 760, 0, 0, new Color(0.094f, 0.133f, 0.106f, 0.98f), 20f).raycastTarget = true;
+        UIKit.Frame(book, 1240, 760);
 
         // Top bookmark tabs
         var tabQ = UIKit.ClickArea(book, "tab-quest", 168, 40, 28, 22);
@@ -146,9 +146,9 @@ public class PasarBookUI : MonoBehaviour
         closeBtn.onClick.AddListener(() => SetOpen(false));
 
         // Left & Right pages
-        UIKit.Rect(book, "left-page-bg", 582, 658, 28, 78, new Color(0.078f, 0.118f, 0.090f, 1f), 12f);
+        UIKit.Rect(book, "left-page-bg", 582, 658, 28, 78, UIKit.Ground, 12f);
         UIKit.Rect(book, "spine", 4, 658, 618, 78, new Color(0.85f, 0.72f, 0.45f, 0.35f), 2f);
-        UIKit.Rect(book, "right-page-bg", 582, 658, 630, 78, new Color(0.102f, 0.145f, 0.114f, 1f), 12f);
+        UIKit.Rect(book, "right-page-bg", 582, 658, 630, 78, UIKit.Surface, 12f);
 
         leftListRt = UIKit.Anchored(book, "left-list",
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(56f, -104f), new Vector2(526f, 608f));
@@ -166,7 +166,7 @@ public class PasarBookUI : MonoBehaviour
         rightBoxLine1 = WrapLabel(UIKit.Label(rightBox1.transform, "", 14, UIKit.Text, 18, 42, 482), 482f, 50f);
 
         rightBox2 = UIKit.Anchored(rightRt, "box-2", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -324f), new Vector2(518f, 106f)).gameObject;
-        UIKit.Rect(rightBox2.transform, "bg", 518, 106, 0, 0, new Color(0.055f, 0.082f, 0.063f, 1f), 10f);
+        UIKit.Rect(rightBox2.transform, "bg", 518, 106, 0, 0, UIKit.Ground, 10f);
         UIKit.Label(rightBox2.transform, "HADIAH PENYELESAIAN", 11, UIKit.Accent, 18, 14, 482, TextAnchor.UpperLeft, true);
         rightBoxLine2 = WrapLabel(UIKit.Label(rightBox2.transform, "", 13, UIKit.Text, 18, 40, 482), 482f, 58f);
 

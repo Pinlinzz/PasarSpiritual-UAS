@@ -46,9 +46,9 @@ public class VillageTradeUI : MonoBehaviour
         scrim.onClick.AddListener(() => SetOpen(false));
 
         var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 380f));
-        UIKit.Rect(panel, "bg", 560, 380, 0, 0, new Color(0.067f, 0.098f, 0.075f, 0.96f), 14f).raycastTarget = true;
+        UIKit.Frame(panel, 560, 380);
 
-        UIKit.Label(panel, "Dagang Desa Luar", 20, UIKit.Accent, 24, 18, 360, TextAnchor.UpperLeft, true);
+        UIKit.Label(panel, "Dagang Desa Luar", 24, UIKit.Accent, 24, 18, 360, TextAnchor.UpperLeft, true);
         var closeBtn = UIKit.ClickArea(panel, "btn-tutup", 86, 28, 450, 18);
         UIKit.Rect(closeBtn.transform, "bg", 86, 28, 0, 0, UIKit.Raised, 6f);
         UIKit.Label(closeBtn.transform, "Tutup [Esc]", 11, UIKit.Text, 0, 6, 86, TextAnchor.UpperCenter, true);

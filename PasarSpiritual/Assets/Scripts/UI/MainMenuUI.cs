@@ -65,12 +65,7 @@ public class MainMenuUI : MonoBehaviour
 
         Title("Pasar", 142, 0, ivory);
         Title("Spiritual", 148, 126, gold);
-        for (int side = -1; side <= 1; side += 2)
-        {
-            UIKit.Rect(menu, "Rule", 174, 2, side < 0 ? 144 : 382, 359, gold);
-            Diamond(menu, 350 + 21 * side, 360, 6, gold);
-        }
-        Diamond(menu, 350, 360, 15, gold);
+        UIKit.Ornament(menu, 350, 318, 388);
 
         int row = 0;
         void Action(string label, UnityEngine.Events.UnityAction callback)

@@ -46,18 +46,18 @@ public class StartPanelUI : MonoBehaviour
             "Kabut kelupaan turun menyelimuti Lembah Suci hingga kios-kios sunyi dan padam.\n\n" +
             "Kini hanya tersisa satu Lentera Terakhir bersama Kitsune dan para Kodama. " +
             "Sebagai penjaga pasar baru, nyalakan kembali kehangatan Lembah Suci!",
-            18, UIKit.Muted, 40, 177, 570, TextAnchor.UpperCenter);
+            20, UIKit.Muted, 40, 181, 570, TextAnchor.UpperCenter);
         loreText.horizontalOverflow = HorizontalWrapMode.Wrap;
         loreText.verticalOverflow = VerticalWrapMode.Overflow;
         loreText.rectTransform.sizeDelta = new Vector2(570f, 290f);
 
         var nextBtn = UIKit.ClickArea(loreStepGo.transform, "btn-next-lore", 280, 52, 185, 482);
         UIKit.Rect(nextBtn.transform, "bg", 280, 52, 0, 0, UIKit.Accent, 26f);
-        UIKit.Label(nextBtn.transform, "Lanjut", 16, UIKit.Ground, 0, 15, 280, TextAnchor.UpperCenter, true);
+        UIKit.Label(nextBtn.transform, "Lanjut", 24, UIKit.Ground, 0, 9, 280, TextAnchor.UpperCenter, true);
         nextBtn.onClick.AddListener(ShowIntroStep);
 
         var backFromLore = UIKit.ClickArea(loreStepGo.transform, "btn-back-lore", 220, 36, 215, 558);
-        UIKit.Label(backFromLore.transform, "Kembali ke menu", 14, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
+        UIKit.Label(backFromLore.transform, "Kembali ke menu", 18, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
         backFromLore.onClick.AddListener(GameFlow.ToMenu);
 
         // Step 2: Instruksi Gameplay (Energi Awal: 40 -> Target Pertama: 100)
