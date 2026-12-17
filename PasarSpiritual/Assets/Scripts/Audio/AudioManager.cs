@@ -143,8 +143,39 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    bool inPrologue;
+    float resumeTime, resumePitch;
+
+    public void SetPrologueMusic(bool active)
+    {
+        if (!bgmSource || active == inPrologue) return;
+        if (active)
+        {
+            var clip = Resources.Load<AudioClip>("Audio/Rainwater_and_Bamboo");
+            if (!clip) return;
+            resumeTime = bgmSource.time;
+            resumePitch = bgmSource.pitch;
+            inPrologue = true;
+            bgmSource.Stop();
+            bgmSource.clip = clip;
+            bgmSource.pitch = 1f;
+            if (isPlaying) bgmSource.Play();
+        }
+        else
+        {
+            inPrologue = false;
+            bgmSource.Stop();
+            bgmSource.clip = null;
+            bgmSource.pitch = resumePitch;
+            PlayCurrentTrack();
+            if (bgmSource.clip && resumeTime < bgmSource.clip.length)
+                bgmSource.time = resumeTime;
+        }
+    }
+
     public void PlayCurrentTrack()
     {
+        if (inPrologue) return;
         if (bgmTracks == null || bgmTracks.Length == 0 || bgmSource == null) return;
         trackIndex = WrapTrackIndex(trackIndex, bgmTracks.Length);
         var clip = bgmTracks[trackIndex];
@@ -157,6 +188,7 @@ public class AudioManager : MonoBehaviour
     public void SyncWithDayPhase(DayPhase phase)
     {
         if (bgmSource == null) return;
+        if (inPrologue) return;
         // Let the theme continue at its recorded tempo across day transitions.
         if (bgmSource.clip && bgmSource.clip.name == Theme) return;
         if (bgmTracks != null && bgmTracks.Length > 1)
@@ -170,6 +202,7 @@ public class AudioManager : MonoBehaviour
 
     public void NextTrack()
     {
+        if (inPrologue) return;
         if (bgmTracks == null || bgmTracks.Length == 0) return;
         trackIndex = WrapTrackIndex(trackIndex + 1, bgmTracks.Length);
         isPlaying = true;
@@ -178,6 +211,7 @@ public class AudioManager : MonoBehaviour
 
     public void PrevTrack()
     {
+        if (inPrologue) return;
         if (bgmTracks == null || bgmTracks.Length == 0) return;
         trackIndex = WrapTrackIndex(trackIndex - 1, bgmTracks.Length);
         isPlaying = true;

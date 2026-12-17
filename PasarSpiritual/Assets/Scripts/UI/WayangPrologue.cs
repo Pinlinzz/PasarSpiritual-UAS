@@ -9,6 +9,16 @@ public sealed class WayangPrologue : MonoBehaviour
     RawImage glow;
     float elapsed;
 
+    void OnEnable()
+    {
+        if (AudioManager.Instance) AudioManager.Instance.SetPrologueMusic(true);
+    }
+
+    void OnDisable()
+    {
+        if (AudioManager.Instance) AudioManager.Instance.SetPrologueMusic(false);
+    }
+
     public static void Create(RectTransform root)
     {
         var stage = UIKit.Anchored(root, "Wayang", new Vector2(.75f,.5f),
