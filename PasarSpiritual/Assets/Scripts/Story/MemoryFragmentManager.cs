@@ -74,7 +74,7 @@ public class MemoryFragmentManager : MonoBehaviour
         {
             id = "mem_05_eternal_market",
             title = "Jembatan Dua Dunia",
-            hint = "Capai target Energi Spiritual pertama.",
+            hint = "Capai target Koin pertama.",
             loreText = "Ketika lentera kembali terang, Pasar Spiritual tidak lagi sekadar pasar malam—ia menjadi rumah bersama bagi kenangan yang tak pernah padam."
         });
         Subscribe();

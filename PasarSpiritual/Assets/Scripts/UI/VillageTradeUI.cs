@@ -59,15 +59,15 @@ public class VillageTradeUI : MonoBehaviour
 
         // Desa Alasjati (Kayu)
         UIKit.Label(panel, "Desa Alasjati · Pemasok Kayu", 14, UIKit.Text, 24, 88, 512, TextAnchor.UpperLeft, true);
-        AddTradeButton(panel, "Beli 15 Kayu · 10 Energi", 24, 118, 164, () => HandleTradeResult(TryBuyWood(10, 15), "+15 Kayu dari Desa Alasjati"));
-        AddTradeButton(panel, "Beli 35 Kayu · 20 Energi", 198, 118, 164, () => HandleTradeResult(TryBuyWood(20, 35), "+35 Kayu dari Desa Alasjati"));
-        AddTradeButton(panel, "Jual 20 Kayu · +8 Energi", 372, 118, 164, () => HandleTradeResult(TrySellWood(20, 8), "+8 Energi dari jual Kayu"));
+        AddTradeButton(panel, "Beli 15 Kayu · 10 Koin", 24, 118, 164, () => HandleTradeResult(TryBuyWood(10, 15), "+15 Kayu dari Desa Alasjati"));
+        AddTradeButton(panel, "Beli 35 Kayu · 20 Koin", 198, 118, 164, () => HandleTradeResult(TryBuyWood(20, 35), "+35 Kayu dari Desa Alasjati"));
+        AddTradeButton(panel, "Jual 20 Kayu · +8 Koin", 372, 118, 164, () => HandleTradeResult(TrySellWood(20, 8), "+8 Koin dari jual Kayu"));
 
         // Desa Watuagung (Batu)
         UIKit.Label(panel, "Desa Watuagung · Pemasok Batu", 14, UIKit.Text, 24, 184, 512, TextAnchor.UpperLeft, true);
-        AddTradeButton(panel, "Beli 12 Batu · 10 Energi", 24, 214, 164, () => HandleTradeResult(TryBuyStone(10, 12), "+12 Batu dari Desa Watuagung"));
-        AddTradeButton(panel, "Beli 28 Batu · 20 Energi", 198, 214, 164, () => HandleTradeResult(TryBuyStone(20, 28), "+28 Batu dari Desa Watuagung"));
-        AddTradeButton(panel, "Jual 20 Batu · +8 Energi", 372, 214, 164, () => HandleTradeResult(TrySellStone(20, 8), "+8 Energi dari jual Batu"));
+        AddTradeButton(panel, "Beli 12 Batu · 10 Koin", 24, 214, 164, () => HandleTradeResult(TryBuyStone(10, 12), "+12 Batu dari Desa Watuagung"));
+        AddTradeButton(panel, "Beli 28 Batu · 20 Koin", 198, 214, 164, () => HandleTradeResult(TryBuyStone(20, 28), "+28 Batu dari Desa Watuagung"));
+        AddTradeButton(panel, "Jual 20 Batu · +8 Koin", 372, 214, 164, () => HandleTradeResult(TrySellStone(20, 8), "+8 Koin dari jual Batu"));
 
         feedbackLabel = UIKit.Label(panel, "Stok dagang mengikuti kapasitas gudang pasar.", 12, UIKit.Faint, 24, 336, 512);
 
@@ -86,7 +86,7 @@ public class VillageTradeUI : MonoBehaviour
     {
         RefreshStatus();
         if (feedbackLabel == null) return;
-        feedbackLabel.text = ok ? successMsg : "Gagal: Energi/bahan kurang atau gudang penuh.";
+        feedbackLabel.text = ok ? successMsg : "Gagal: Koin/bahan kurang atau gudang penuh.";
         feedbackLabel.color = ok ? UIKit.Accent : UIKit.Negative;
     }
 
@@ -113,7 +113,7 @@ public class VillageTradeUI : MonoBehaviour
     {
         var cm = CurrencyManager.Instance;
         if (statusLabel == null || cm == null) return;
-        string baseText = $"Energi: {cm.Energy}   ·   Kayu: {cm.Wood}/{cm.WoodCapacity}   ·   Batu: {cm.Stone}/{cm.StoneCapacity}";
+        string baseText = $"Koin: {cm.Coins}   ·   Kayu: {cm.Wood}/{cm.WoodCapacity}   ·   Batu: {cm.Stone}/{cm.StoneCapacity}";
         if (TutorialOverrideProfile.Active != null && TutorialOverrideProfile.Active.AllowTradePreview && cm.MarketLevel < UnlockMarketLevel)
             baseText += "   [Pratinjau Tutorial · Kampanye: Lv 4]";
         statusLabel.text = baseText;

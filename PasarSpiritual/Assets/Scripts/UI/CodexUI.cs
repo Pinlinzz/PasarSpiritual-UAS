@@ -21,8 +21,8 @@ public static class CodexUI
 
     public static readonly CodexEntry[] LivingWorldEntries =
     {
-        new CodexEntry { id = "kitsune", title = "Kitsune", category = "Spirit NPC", description = "Roh rubah penjaga lentera yang gemar berjalan di sekitar pasar. Klik untuk mendengar bisikannya (+2 Energi)." },
-        new CodexEntry { id = "kodama", title = "Kodama", category = "Spirit NPC", description = "Roh penjaga pepohonan & rumpun bambu. Hadir membawa keteduhan alami (+2 Energi saat disapa)." },
+        new CodexEntry { id = "kitsune", title = "Kitsune", category = "Spirit NPC", description = "Roh rubah penjaga lentera yang gemar berjalan di sekitar pasar. Klik untuk mendengar bisikannya (+2 Koin)." },
+        new CodexEntry { id = "kodama", title = "Kodama", category = "Spirit NPC", description = "Roh penjaga pepohonan & rumpun bambu. Hadir membawa keteduhan alami (+2 Koin saat disapa)." },
         new CodexEntry { id = "koi_orange_white", title = "Koi Merah-Putih", category = "Fauna Air", description = "Ikan koi pembawa harmoni yang berenang tenang di Kolam Air atau Kanal." },
         new CodexEntry { id = "koi_golden", title = "Koi Emas", category = "Fauna Air", description = "Ikan koi keemasan langka yang muncul menghiasi Kolam Air di pasarmu." },
         new CodexEntry { id = "frog", title = "Katak Roh", category = "Fauna Tepi Air", description = "Katak kecil yang melompat riang di sekitar kolam dan semak lembap." },
@@ -33,13 +33,13 @@ public static class CodexUI
     static readonly string[] Bodies =
     {
         "• Stand Sesaji & Warung Dupa: Menghasilkan item spiritual untuk dijual.\n" +
-        "• Pendopo, Gazebo, & Menara Kentongan: Menambah Appeal & bonus energi di sekitarnya.\n" +
+        "• Pendopo, Gazebo, & Menara Kentongan: Menambah Appeal & bonus koin di sekitarnya.\n" +
         "• Path Batu & Jembatan: Mempercepat langkah roh sebesar +35%.\n" +
         "• Tab Alam (Bambu, Pohon, Semak): Menghadirkan suasana Lembah Suci di pasar.",
 
-        "• Roh Leluhur & Pedagang: Pengunjung utama pasar (klik untuk +2 Energi).\n" +
-        "• Kitsune: Roh rubah penjaga lentera (+2 Energi saat disapa).\n" +
-        "• Kodama: Roh penjaga pepohonan & bambu (+2 Energi saat disapa).\n" +
+        "• Roh Leluhur & Pedagang: Pengunjung utama pasar (klik untuk +2 Koin).\n" +
+        "• Kitsune: Roh rubah penjaga lentera (+2 Koin saat disapa).\n" +
+        "• Kodama: Roh penjaga pepohonan & bambu (+2 Koin saat disapa).\n" +
         "• Koi Merah-Putih & Koi Emas: Berenang di Kolam Air & Water Canal.\n" +
         "• Katak Roh & Tanuki: Fauna ambient penghuni tepi air dan daratan pasar.",
 

@@ -174,8 +174,8 @@ public class BuildingEffects : MonoBehaviour
         if (label.Contains("Floating Lantern")) return "Cahaya Malam · +5 Appeal";
         if (label.Contains("Path Batu")) return "Jalan +35% Kecepatan";
         if (label.Contains("Wooden Bridge") || label.Contains("Jembatan Kayu")) return "Jembatan · +35% Kecepatan";
-        if (label.Contains("Rumpun Bambu") || label.Contains("Pohon Lembah")) return "Alam · Regen Energi & Kayu";
-        if (IsNatureBuilding(label)) return "Alam · Regen Energi Pasif";
+        if (label.Contains("Rumpun Bambu") || label.Contains("Pohon Lembah")) return "Alam · Regen Koin & Kayu";
+        if (IsNatureBuilding(label)) return "Alam · Regen Koin Pasif";
         return "";
     }
 }

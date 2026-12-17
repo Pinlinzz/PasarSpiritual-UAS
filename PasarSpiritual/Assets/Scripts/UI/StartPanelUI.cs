@@ -34,7 +34,7 @@ public class StartPanelUI : MonoBehaviour
         UIKit.Frame(modal, 650, 676);
         UIKit.Label(modal, "PASAR NUSANTARA", 17, UIKit.Accent, 48, 53, 554, TextAnchor.UpperCenter, true);
         UIKit.Label(modal, "The Last Lantern", 62, UIKit.Text, 0, 88, 650, TextAnchor.UpperCenter, true);
-        // Step 1: Latar Belakang Cerita (ditampilkan lebih dulu sebelum instruksi Energi Awal)
+        // Step 1: Latar Belakang Cerita (ditampilkan lebih dulu sebelum instruksi Koin Awal)
         loreStepGo = new GameObject("step-lore", typeof(RectTransform));
         loreStepGo.transform.SetParent(modal, false);
         UIKit.Stretch((RectTransform)loreStepGo.transform);
@@ -60,15 +60,15 @@ public class StartPanelUI : MonoBehaviour
         UIKit.Label(backFromLore.transform, "Kembali ke menu", 18, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
         backFromLore.onClick.AddListener(GameFlow.ToMenu);
 
-        // Step 2: Instruksi Gameplay (Energi Awal: 40 -> Target Pertama: 100)
+        // Step 2: Instruksi Gameplay (Koin Awal: 40 -> Target Pertama: 100)
         introStepGo = new GameObject("step-intro", typeof(RectTransform));
         introStepGo.transform.SetParent(modal, false);
         UIKit.Stretch((RectTransform)introStepGo.transform);
 
-        UIKit.Label(introStepGo.transform, "Dirikan stan sesaji, batik, dan dupa.", 23, UIKit.Muted, 0, 196, 650, TextAnchor.UpperCenter);
-        UIKit.Label(introStepGo.transform, "Hias pasar untuk menarik roh Nusantara.", 23, UIKit.Muted, 0, 230, 650, TextAnchor.UpperCenter);
+        UIKit.Label(introStepGo.transform, "Setiap stan memakai 2 daya. Bangunan lain 1.", 23, UIKit.Muted, 0, 196, 650, TextAnchor.UpperCenter);
+        UIKit.Label(introStepGo.transform, "Tambah daya sebelum energi habis.", 23, UIKit.Muted, 0, 230, 650, TextAnchor.UpperCenter);
         UIKit.Rect(introStepGo.transform, "Rule", 518, 1, 66, 294, UIKit.Rule);
-        UIKit.Label(introStepGo.transform, "Energi awal", 20, UIKit.Faint, 72, 321, 215, TextAnchor.UpperCenter);
+        UIKit.Label(introStepGo.transform, "Koin awal", 20, UIKit.Faint, 72, 321, 215, TextAnchor.UpperCenter);
         UIKit.Label(introStepGo.transform, "Target pertama", 20, UIKit.Faint, 363, 321, 215, TextAnchor.UpperCenter);
         UIKit.Label(introStepGo.transform, "40", 52, UIKit.Text, 72, 348, 215, TextAnchor.UpperCenter, true);
         UIKit.Label(introStepGo.transform, "100", 52, UIKit.Accent, 363, 348, 215, TextAnchor.UpperCenter, true);

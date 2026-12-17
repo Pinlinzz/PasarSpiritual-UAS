@@ -302,10 +302,10 @@ public class PasarCoreTests
         var bubble = go.AddComponent<SpiritSpeechBubbleUI>();
         var cmGo = new GameObject("CMBubbleTest");
         var cm = cmGo.AddComponent<CurrencyManager>();
-        int start = cm.Energy;
+        int start = cm.Coins;
 
         Assert.IsTrue(bubble.TryGrantClickReward(cm, 10f));
-        Assert.AreEqual(start + 2, cm.Energy);
+        Assert.AreEqual(start + 2, cm.Coins);
         Assert.IsFalse(bubble.TryGrantClickReward(cm, 12f), "Should block reward during cooldown.");
         Assert.IsTrue(bubble.TryGrantClickReward(cm, 21f), "Should allow reward after cooldown.");
 
@@ -747,10 +747,10 @@ public class PasarCoreTests
             GameplayEvents.EmitVisitorServed("Sesaji Bunga", ItemType.Sesaji, 5, 2);
 
             Assert.AreEqual(QuestStatus.ReadyToClaim, qm.GetState("q_test_1").status);
-            int beforeEnergy = cm.Energy;
+            int beforeEnergy = cm.Coins;
             Assert.IsTrue(qm.ClaimReward("q_test_1", cm));
             Assert.IsFalse(qm.ClaimReward("q_test_1", cm)); // double-claim blocked
-            Assert.AreEqual(beforeEnergy + 20, cm.Energy);
+            Assert.AreEqual(beforeEnergy + 20, cm.Coins);
             Assert.AreEqual(QuestStatus.Completed, qm.GetState("q_test_1").status);
             Assert.AreEqual(QuestStatus.Available, qm.GetState("q_test_2").status);
         }
@@ -1275,34 +1275,35 @@ public class PasarCoreTests
     }
 
     [Test]
-    public void CurrencyManager_LoseGraceWindow_DelaysLoseFor15SecondsAndCancelsOnEarn()
+    public void Electricity_UpkeepScalesAndZeroIsImmediateLoss()
     {
-        var cmGo = new GameObject("CM");
-        var cm = cmGo.AddComponent<CurrencyManager>();
+        var go = new GameObject("Grid economy");
+        var cm = go.AddComponent<CurrencyManager>();
         cm.InitForTest();
-
         try
         {
-            Assert.IsTrue(cm.Spend(40)); // Energy -> 0
-            Assert.IsTrue(cm.LoseGraceActive);
+            for (int i = 0; i < 3; i++)
+            {
+                var stall = new GameObject("Stall");
+                stall.transform.SetParent(go.transform);
+                stall.AddComponent<ProductionBuilding>().placed = true;
+            }
+            cm.RestorePower(10, 0);
+            Assert.AreEqual(6, cm.Demand);
+            cm.TickPower(5);
+            Assert.AreEqual(5, cm.Energy);
+            Assert.IsTrue(cm.BuyGenerator());
+            cm.TickPower(10);
+            Assert.AreEqual(5, cm.Energy);
+            Assert.IsTrue(cm.Spend(cm.Coins));
             Assert.IsFalse(cm.Lost);
-
-            cm.TickLoseGrace(10f);
-            Assert.IsFalse(cm.Lost);
-            Assert.AreEqual(5f, cm.LoseGraceRemaining, 0.01f);
-
-            cm.Earn(5); // recover before 15s
-            Assert.IsFalse(cm.LoseGraceActive);
-            Assert.IsFalse(cm.Lost);
-
-            Assert.IsTrue(cm.Spend(5));
-            cm.TickLoseGrace(15f);
+            Assert.IsFalse(cm.BuyGenerator());
+            cm.RestorePower(1, 0);
+            cm.TickPower(1);
             Assert.IsTrue(cm.Lost);
+            Assert.AreEqual(0, cm.Energy);
         }
-        finally
-        {
-            Object.DestroyImmediate(cmGo);
-        }
+        finally { Object.DestroyImmediate(go); }
     }
 
     [Test]
@@ -1352,11 +1353,11 @@ public class PasarCoreTests
             Assert.IsFalse(VillageTradeUI.TryBuyWood(10, 15)); // Lv 1 < 4
             cm.LoadState(50, 100, 1, 0, marketLevel: 4, marketXp: 0, wood: 20, stone: 15);
             Assert.IsTrue(VillageTradeUI.TryBuyWood(10, 15));
-            Assert.AreEqual(40, cm.Energy);
+            Assert.AreEqual(40, cm.Coins);
             Assert.AreEqual(35, cm.Wood);
             Assert.IsTrue(VillageTradeUI.TrySellWood(20, 8));
             Assert.AreEqual(15, cm.Wood);
-            Assert.AreEqual(48, cm.Energy);
+            Assert.AreEqual(48, cm.Coins);
         }
         finally
         {
@@ -1610,13 +1611,13 @@ public class PasarCoreTests
             Assert.IsFalse(profile.CanSellBuilding(stand), "Stand Sesaji must be protected during Step 3.");
             Assert.IsTrue(profile.CanSellBuilding(cart), "TutorialExtra_Cart must be sellable during Step 3.");
 
-            int energyBefore = cm.Energy;
+            int energyBefore = cm.Coins;
             int woodBefore = cm.Wood;
             placer.TrySellBuilding(stand);
-            Assert.AreEqual(energyBefore, cm.Energy, "Selling protected Stand Sesaji must not grant refund.");
+            Assert.AreEqual(energyBefore, cm.Coins, "Selling protected Stand Sesaji must not grant refund.");
 
             placer.TrySellBuilding(cart);
-            Assert.AreEqual(energyBefore + 4, cm.Energy, "40% of 10 Energy = +4 Energy.");
+            Assert.AreEqual(energyBefore + 4, cm.Coins, "40% of 10 Energy = +4 Energy.");
             Assert.AreEqual(woodBefore + 1, cm.Wood, "floor(40% of 3 Wood) = +1 Wood.");
         }
         finally
@@ -1835,7 +1836,7 @@ public class PasarCoreTests
             Assert.AreEqual(1.5f, updated.buildings[0].productionTimer);
             Assert.IsFalse(SaveManager.SaveToSlot(d3, 0));
             StringAssert.Contains("Slot 2", SaveManager.FormatSlotSummary(2));
-            StringAssert.Contains("123 E", SaveManager.FormatSlotSummary(2));
+            StringAssert.Contains("123 Koin", SaveManager.FormatSlotSummary(2));
         }
         finally
         {

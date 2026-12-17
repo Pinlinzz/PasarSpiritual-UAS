@@ -200,11 +200,11 @@ public class TheLastLanternCampaign : MonoBehaviour
                 new QuestObjectiveData { objectiveId = "o_lv2", description = "Raih Level Pasar 2", type = QuestObjectiveType.ReachMarketLevel, targetKey = "", targetCount = 2 }),
 
             MakeQuest("q_ch5_1", "Lentera Abadi", "kitsune",
-                "Babak penutup telah tiba. Layani 5 pengunjung dan capai target Energi Spiritual pertama untuk menyalakan Lentera Abadi!",
+                "Babak penutup telah tiba. Layani 5 pengunjung dan capai target Koin pertama untuk menyalakan Lentera Abadi!",
                 "Lentera Abadi kini bersinar terang! Pasar Spiritual telah bangkit kembali sepenuhnya.",
                 50, null, new[] { "q_ch4_1" },
                 new QuestObjectiveData { objectiveId = "o_serve5", description = "Layani 5 Pengunjung", type = QuestObjectiveType.ServeVisitor, targetKey = "", targetCount = 5 },
-                new QuestObjectiveData { objectiveId = "o_mile", description = "Capai Target Energi Pertama", type = QuestObjectiveType.ReachEnergyMilestone, targetKey = "", targetCount = 1 })
+                new QuestObjectiveData { objectiveId = "o_mile", description = "Capai Target Koin Pertama", type = QuestObjectiveType.ReachEnergyMilestone, targetKey = "", targetCount = 1 })
         };
 
         chapters = new[]

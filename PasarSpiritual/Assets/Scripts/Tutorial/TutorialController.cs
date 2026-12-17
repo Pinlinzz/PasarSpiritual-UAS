@@ -439,7 +439,7 @@ public class TutorialController : MonoBehaviour
             case TutorialStep.Step6_TradeFog:
                 if (Step6SubPhase == 0)
                     banner.ShowStep(6, "Langkah 6A/7 · Syarat Membuka Fog Wall",
-                        "Periksa 6 syarat tombol 'Perluas' (Energi, Kayu, Batu, Level, Appeal, Quest).", true, "Buka Pratinjau Dagang");
+                        "Periksa 6 syarat tombol 'Perluas' (Koin, Kayu, Batu, Level, Appeal, Quest).", true, "Buka Pratinjau Dagang");
                 else if (Step6SubPhase == 1)
                     banner.ShowStep(6, "Langkah 6B/7 · Pratinjau Dagang Desa (Lv 4)",
                         "Buka 'Dagang' dan beli 1 paket Kayu/Batu dari Desa Alasjati atau Watuagung.");

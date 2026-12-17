@@ -196,7 +196,7 @@ public class TutorialBannerUI : MonoBehaviour
             "• Badai Lembah → Lindungi stan dengan Pendopo & Gazebo\n" +
             "• Penyamun Hutan → Kurangi rampasan dengan Menara Kentongan & Gerbang\n" +
             "• Pajak Roh → Potong biaya dengan Rumah Joglo & Cart\n" +
-            "• Festival Lentera & Berkah Panen → Bonus energi & panen 2x!\n\n" +
+            "• Festival Lentera & Berkah Panen → Bonus koin & panen 2x!\n\n" +
             "Catatan: Progres tutorial terpisah & tidak menimpa simpanan utama.",
             12, UIKit.Text, 24, 58, 512, TextAnchor.UpperLeft);
         summary.horizontalOverflow = HorizontalWrapMode.Wrap;

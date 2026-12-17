@@ -27,7 +27,7 @@ public class TutorialManager : MonoBehaviour
         "Klik tombol 'Bangun' di bawah, pilih tab Stalls, lalu pasang Stand Sesaji di lahan 8×8.",
         "Klik 'Bersihkan' lalu klik batu/bambu liar untuk memanen Kayu & Batu.",
         "Pastikan Pasar Terbuka, tunggu roh datang dan membeli dari Stand Sesaji.",
-        "Klik kiri pada roh yang berjalan di pasar untuk menyapanya (+2 Energi).",
+        "Klik kiri pada roh yang berjalan di pasar untuk menyapanya (+2 Koin).",
         "Coba klik tombol '1X' untuk mempercepat waktu, atau klik panel Waktu di kiri bawah.",
         "Tekan tombol 'J' (atau klik 'Buku [J]') untuk melihat misi & kisah Pasar Spiritual."
     };

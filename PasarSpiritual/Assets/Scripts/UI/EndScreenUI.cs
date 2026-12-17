@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Layar menang (milestone) & kalah (reputasi habis / energi habis)
+// Layar menang (milestone) & kalah (reputasi habis / koin habis)
 public class EndScreenUI : MonoBehaviour
 {
     CanvasGroup group;
@@ -37,7 +37,7 @@ public class EndScreenUI : MonoBehaviour
         sentence = UIKit.Label(col, "", 20, UIKit.Muted, 0, 150, 620);
         mark = UIKit.Rect(col, "mark", 120, 3, 0, 214, UIKit.Accent);
 
-        string[] labels = { "Energi", "Reputasi", "Bangunan", "Roh dilayani" };
+        string[] labels = { "Koin", "Reputasi", "Bangunan", "Roh dilayani" };
         for (int i = 0; i < 4; i++)
         {
             var row = UIKit.Node(col, "row-" + i, 760, 56, 0, 254 + i * 56);
@@ -80,6 +80,7 @@ public class EndScreenUI : MonoBehaviour
 
     void Show(bool win, bool campaignWin)
     {
+        if (!win) Time.timeScale = 0f;
         isWin = win;
         isCampaignWin = campaignWin;
         shown = true;
@@ -101,21 +102,21 @@ public class EndScreenUI : MonoBehaviour
         {
             eyebrow.text = cm.milestone <= 1 ? "Pencapaian pertama" :  "Pencapaian " + cm.milestone;
             title.text = "Pasar berdiri.";
-            sentence.text = "Energi spiritual mencapai " + cm.winEnergy + ". Pasar ini kini punya nama.";
+            sentence.text = "Koin mencapai " + cm.winEnergy + ". Pasar ini kini punya nama.";
             nextTarget.text = "Target berikutnya " + cm.NextTarget();
         }
         else
         {
-            eyebrow.text = "Sesi berakhir";
-            title.text = "Pasar sepi.";
+            eyebrow.text = "GAME OVER";
+            title.text = cm.Energy <= 0 ? "Pasar padam." : "Pasar sepi.";
             sentence.text = cm.Reputation <= 0
                 ? "Reputasi habis. Roh berhenti datang ke pasar."
-                : "Lentera terakhir padam setelah 15 detik tanpa Energi.";
+                : "Energi habis. Tambah daya sebelum cadangan mencapai nol.";
         }
 
-        rowValues[0].text = cm.Energy.ToString();
+        rowValues[0].text = cm.Coins.ToString();
         rowValues[1].text = cm.Reputation.ToString();
-        rowValues[2].text = FindObjectsOfType<Building>().Length.ToString();
+        rowValues[2].text = System.Array.FindAll(FindObjectsOfType<Building>(), b => b.placed).Length.ToString();
         rowValues[3].text = cm.Served.ToString();
     }
 

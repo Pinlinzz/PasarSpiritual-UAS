@@ -14,9 +14,10 @@ public class HudUI : MonoBehaviour
     RectTransform canvasRt;
     CanvasGroup group;
     Text energyValue, mktLbl;
-    Image energyFill;
+    Image energyFill, battery;
+    Button generator;
     Text reputationText;
-    Text energyTarget, sessionText, woodStoneText, loseGraceText, expandLbl, tradeBtnLbl;
+    Text energyTarget, sessionText, woodStoneText, powerLabel, powerRate, generatorLabel, expandLbl, tradeBtnLbl;
     Text todLbl, todLockLbl, todBuffLbl;
     Image todLockBg, todFill;
     CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel, eventBannerGroup, expandPopover;
@@ -130,7 +131,8 @@ public class HudUI : MonoBehaviour
         if (cm != null)
         {
             cm.LoadState(data.energy, data.reputation, data.milestone, data.served, data.marketLevel, data.marketXp, data.wood, data.stone);
-            cm.winEnergy = data.energyTarget > cm.Energy ? data.energyTarget : Mathf.Max(cm.TargetEnergy(), cm.Energy + 1);
+            cm.RestorePower(data.hasPowerGrid ? data.reserve : CurrencyManager.Capacity, data.generators);
+            cm.winEnergy = data.energyTarget > cm.Coins ? data.energyTarget : Mathf.Max(cm.TargetEnergy(), cm.Coins + 1);
         }
         if (MarketState.Instance != null && data.marketClosed)
         {
@@ -190,7 +192,7 @@ public class HudUI : MonoBehaviour
 
     void BuildIdentity()
     {
-        // Kiri-atas sesuai Figma "01 HUD in-game": Energi + Lv + Kayu/Batu + Reputasi
+        // Kiri-atas sesuai Figma "01 HUD in-game": Koin + Lv + Kayu/Batu + Reputasi
         UIKit.Plate(canvasRt, "id-plate", 320, 104, 28, 24, 0.72f);
         UIKit.Label(canvasRt, "Pasar Spiritual", 25, UIKit.Accent, 48, 29, 280, TextAnchor.UpperLeft, true);
         sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 16, UIKit.Muted, 48, 66, 280);
@@ -203,7 +205,7 @@ public class HudUI : MonoBehaviour
             new Vector2(0f, -30f), new Vector2(300f, 120f));
         var plate = UIKit.Plate(box, "plate", 320, 168, -10, -6, 0.6f);
         plate.transform.SetAsFirstSibling();
-        UIKit.Label(box, "Energi spiritual", 17, UIKit.Muted, 0, 2, 300, TextAnchor.UpperCenter);
+        UIKit.Label(box, "Koin", 17, UIKit.Muted, 0, 2, 300, TextAnchor.UpperCenter);
         energyValue = UIKit.Label(box, "40", 44, UIKit.Accent, 40, 18, 120, TextAnchor.UpperRight, true);
         energyTarget = UIKit.Label(box, "/ 100", 17, UIKit.Faint, 166, 48, 90);
         UIKit.Rect(box, "track", 220, 6, 40, 80, UIKit.Raised);
@@ -233,7 +235,19 @@ public class HudUI : MonoBehaviour
             spdLbl.text = MarketState.Instance.SpeedMultiplier > 1.5f ? "2X" : "1X";
             spdLbl.color = MarketState.Instance.SpeedMultiplier > 1.5f ? UIKit.Accent : UIKit.Text;
         });
-        loseGraceText = UIKit.Label(box, "", 13, UIKit.Negative, -40, 152, 380, TextAnchor.UpperCenter, true);
+        var grid = UIKit.Anchored(canvasRt, "Power", Vector2.right, Vector2.right,
+            new Vector2(-24, 24), new Vector2(316, 156));
+        UIKit.Plate(grid, "plate", 316, 156, 0, 0);
+        powerLabel = UIKit.Label(grid, "", 20, UIKit.Text, 16, 12, 284, TextAnchor.UpperLeft, true);
+        UIKit.Rect(grid, "Track", 284, 8, 16, 46, UIKit.Raised);
+        battery = UIKit.Rect(grid, "Reserve", 284, 8, 16, 46, UIKit.Accent);
+        powerRate = UIKit.Label(grid, "", 16, UIKit.Text, 16, 65, 284);
+        generator = UIKit.ClickArea(grid, "generator", 284, 42, 16, 99);
+        UIKit.Rect(generator.transform, "bg", 284, 42, 0, 0, UIKit.Raised, 8);
+        generatorLabel = UIKit.Label(generator.transform, $"+4 Daya  ·  {CurrencyManager.GeneratorCost} Koin", 18, UIKit.Accent, 0, 9, 284, TextAnchor.UpperCenter, true);
+        generator.onClick.AddListener(() => CurrencyManager.Instance.BuyGenerator());
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameFlow.TutorialScene)
+            grid.gameObject.SetActive(false);
     }
 
     void BuildSaveButton()
@@ -268,7 +282,10 @@ public class HudUI : MonoBehaviour
             version = SaveManager.CurrentSchemaVersion,
             gridWidth = gm != null ? gm.gridWidth : 10,
             gridHeight = gm != null ? gm.gridHeight : 10,
-            energy = cm != null ? cm.Energy : 40,
+            energy = cm != null ? cm.Coins : 40,
+            hasPowerGrid = true,
+            reserve = cm.Energy,
+            generators = cm.Generators,
             energyTarget = cm != null ? cm.winEnergy : 100,
             marketClosed = MarketState.Instance != null && !MarketState.Instance.IsOpen,
             wood = cm != null ? cm.Wood : 20,
@@ -522,7 +539,7 @@ public class HudUI : MonoBehaviour
         int appeal = MarketState.Instance != null ? MarketState.Instance.TotalAppeal : 0;
         bool questOk = isTut || QuestManager.Instance == null || !QuestManager.Instance.IsCatalogItemLockedByQuest("Perluas", out _);
 
-        SetCondLine(0, cm.Energy >= needE, $"Energi: {cm.Energy} / {needE}");
+        SetCondLine(0, cm.Coins >= needE, $"Koin: {cm.Coins} / {needE}");
         SetCondLine(1, cm.Wood >= needW, $"Kayu: {cm.Wood} / {needW}");
         SetCondLine(2, cm.Stone >= needS, $"Batu: {cm.Stone} / {needS}");
         SetCondLine(3, cm.MarketLevel >= minLv, $"Level Pasar: Lv {cm.MarketLevel} / Lv {minLv}");
@@ -707,7 +724,7 @@ public class HudUI : MonoBehaviour
                 name.resizeTextForBestFit = true;
                 name.resizeTextMinSize = 10;
                 name.resizeTextMaxSize = 15;
-                var price = UIKit.Label(card.transform, d.cost + " Energi", 14, UIKit.Accent, 8, 102, 170, TextAnchor.UpperCenter, true);
+                var price = UIKit.Label(card.transform, d.cost + " Koin", 14, UIKit.Accent, 8, 102, 170, TextAnchor.UpperCenter, true);
                 UIKit.Label(card.transform, CardInfoTag(d), 11, UIKit.Muted, 8, 122, 170, TextAnchor.UpperCenter);
                 var selLine = UIKit.Rect(card.transform, "sel", 140, 2, 23, 140, UIKit.Accent);
                 selLine.enabled = false;
@@ -955,20 +972,27 @@ public class HudUI : MonoBehaviour
 
         var cm = CurrencyManager.Instance;
         if (cm == null) return;
-        energyValue.text = cm.Energy.ToString();
+        energyValue.text = cm.Coins.ToString();
         energyTarget.text = "/ " + cm.winEnergy;
         sessionText.text = $"Lv {cm.MarketLevel} ({cm.MarketXp}/{cm.XpToNextLevel} XP) · Sesi {cm.milestone}";
         if (woodStoneText != null)
             woodStoneText.text = $"Kayu {cm.Wood}/{cm.WoodCapacity} · Batu {cm.Stone}/{cm.StoneCapacity}";
-        if (loseGraceText != null)
-            loseGraceText.text = cm.LoseGraceActive ? $"Lentera Meredup! {Mathf.CeilToInt(cm.LoseGraceRemaining)}d" : "";
+        bool deficit = cm.NetPower < 0;
+        battery.rectTransform.sizeDelta = new Vector2(284 * cm.Energy / CurrencyManager.Capacity, 8);
+        battery.color = powerLabel.color = deficit ? UIKit.Negative : UIKit.Accent;
+        powerLabel.text = $"Energi {Mathf.CeilToInt(cm.Energy)}%   {cm.NetPower:+0.##;-0.##;0}/s";
+        powerRate.text = deficit && cm.Energy <= 25
+            ? $"Padam dalam {Mathf.CeilToInt(cm.Energy / -cm.NetPower)} detik! Tambah daya."
+            : $"Pasokan {cm.Supply}   ·   Beban {cm.Demand}";
+        generator.interactable = cm.Coins >= CurrencyManager.GeneratorCost;
+        generatorLabel.color = generator.interactable ? UIKit.Accent : UIKit.Dim;
         if (expandLbl != null)
         {
             var tut = TutorialOverrideProfile.Active;
             if (tut != null && tut.IsTutorialScene && !GridManager.Instance.FullyExpanded)
-                expandLbl.text = $"Perluas {tut.GetTutorialExpandEnergyCost()}E·{tut.GetTutorialExpandWoodCost()}K·{tut.GetTutorialExpandStoneCost()}B";
+                expandLbl.text = $"Perluas {tut.GetTutorialExpandEnergyCost()} koin ·{tut.GetTutorialExpandWoodCost()}K·{tut.GetTutorialExpandStoneCost()}B";
             else if (cm.TryGetNextExpansionRequirement(out var nextReq))
-                expandLbl.text = $"Perluas {nextReq.energy}E·{nextReq.wood}K·{nextReq.stone}B";
+                expandLbl.text = $"Perluas {nextReq.energy} koin ·{nextReq.wood}K·{nextReq.stone}B";
             else
                 expandLbl.text = "Lahan Maks 20×20";
         }
@@ -985,7 +1009,7 @@ public class HudUI : MonoBehaviour
             tradeBtnLbl.text = unlocked ? (preview && cm.MarketLevel < VillageTradeUI.UnlockMarketLevel ? "Dagang (Pratinjau)" : "Dagang [V]") : $"Dagang (Lv{VillageTradeUI.UnlockMarketLevel})";
             tradeBtnLbl.color = unlocked ? UIKit.Accent : UIKit.Muted;
         }
-        float ratio = Mathf.Clamp01((float)cm.Energy / cm.winEnergy);
+        float ratio = Mathf.Clamp01((float)cm.Coins / cm.winEnergy);
         energyFill.rectTransform.sizeDelta = new Vector2(220f * ratio, 6f);
         reputationText.text = "Reputasi " + cm.Reputation;
 

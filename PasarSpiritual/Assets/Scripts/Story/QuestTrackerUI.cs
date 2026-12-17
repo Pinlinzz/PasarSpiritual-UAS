@@ -132,7 +132,7 @@ public class QuestTrackerUI : MonoBehaviour
         {
             claimBtn.gameObject.SetActive(canClaim);
             if (canClaim && claimText != null)
-                claimText.text = $"Klaim +{q.data.rewardEnergy} Energi";
+                claimText.text = $"Klaim +{q.data.rewardEnergy} Koin";
         }
     }
 

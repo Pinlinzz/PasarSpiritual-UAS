@@ -286,7 +286,7 @@ public class PasarBookUI : MonoBehaviour
         string unlockLine = (d.rewardUnlockLabels != null && d.rewardUnlockLabels.Length > 0)
             ? "\n• Membuka di Katalog: " + string.Join(", ", d.rewardUnlockLabels)
             : "";
-        rightBoxLine2.text = $"• +{d.rewardEnergy} Energi Spiritual (modal bangun pasar){unlockLine}";
+        rightBoxLine2.text = $"• +{d.rewardEnergy} Koin (modal bangun pasar){unlockLine}";
 
         if (selectedState.status == QuestStatus.ReadyToClaim)
         {

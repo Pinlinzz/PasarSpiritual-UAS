@@ -25,7 +25,11 @@ public class PasarSaveData
     public int version = SaveManager.CurrentSchemaVersion;
     public int gridWidth = 10;
     public int gridHeight = 10;
+    // Keep the original wallet field for existing saves.
     public int energy = 40;
+    public bool hasPowerGrid;
+    public float reserve;
+    public int generators;
     public int energyTarget;
     public bool marketClosed;
     public int wood = 20;
@@ -108,7 +112,7 @@ public static class SaveManager
             return $"Slot {slot}  ·  Kosong";
         int bCount = data.buildings != null ? data.buildings.Count : 0;
         string ts = string.IsNullOrEmpty(data.savedAt) ? "" : $"  ·  {data.savedAt}";
-        return $"Slot {slot}  ·  Lv {data.marketLevel}  ·  {data.energy} E  ·  {bCount} bgn{ts}";
+        return $"Slot {slot}  ·  Lv {data.marketLevel}  ·  {data.energy} Koin  ·  {bCount} bgn{ts}";
     }
 
     public static bool Save(PasarSaveData data, string path = null)

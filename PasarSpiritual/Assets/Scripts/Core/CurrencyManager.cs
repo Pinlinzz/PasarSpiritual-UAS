@@ -6,7 +6,7 @@ public class CurrencyManager : MonoBehaviour
 
     public int startEnergy = 40;
     public int winEnergy = 100;
-    public int Energy { get; private set; }
+    public int Coins { get; private set; }
 
     public int startWood = 20;
     public int startStone = 15;
@@ -26,9 +26,14 @@ public class CurrencyManager : MonoBehaviour
     public bool CampaignWon { get; private set; }
     public bool Lost { get; private set; }
 
-    public const float LoseGraceDuration = 15f;
-    public bool LoseGraceActive { get; private set; }
-    public float LoseGraceRemaining { get; private set; }
+    public const int GeneratorCost = 15;
+    public const float Capacity = 100f;
+    public float Energy { get; private set; } = Capacity;
+    public int Generators { get; private set; }
+    public int Demand { get; private set; }
+    public int Supply => 2 + Generators * 4;
+    public float NetPower => (Supply - Demand) * .25f;
+    float rescan;
 
     public struct ExpansionRequirement
     {
@@ -85,15 +90,15 @@ public class CurrencyManager : MonoBehaviour
     public void InitForTest()
     {
         Instance = this;
-        Energy = startEnergy;
+        Energy = Capacity;
+        Generators = Demand = 0;
+        Coins = startEnergy;
         Wood = Mathf.Clamp(startWood, 0, WoodCapacity);
         Stone = Mathf.Clamp(startStone, 0, StoneCapacity);
         Reputation = startReputation;
         Won = false;
         CampaignWon = false;
         Lost = false;
-        LoseGraceActive = false;
-        LoseGraceRemaining = 0f;
     }
 
     public void RecalculateWarehouseBonus()
@@ -110,10 +115,10 @@ public class CurrencyManager : MonoBehaviour
         Stone = Mathf.Min(Stone, StoneCapacity);
     }
 
-    public bool CanAfford(int cost) => Energy >= cost;
+    public bool CanAfford(int cost) => Coins >= cost;
 
     public bool CanAfford(int energyCost, int woodCost, int stoneCost)
-        => Energy >= energyCost && Wood >= woodCost && Stone >= stoneCost;
+        => Coins >= energyCost && Wood >= woodCost && Stone >= stoneCost;
 
     public int AddWood(int amount)
     {
@@ -121,7 +126,7 @@ public class CurrencyManager : MonoBehaviour
         int before = Wood;
         Wood = Mathf.Clamp(Wood + amount, 0, WoodCapacity);
         int added = Wood - before;
-        if (added > 0) GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
+        if (added > 0) GameplayEvents.EmitResourcesChanged(Coins, Wood, Stone);
         return added;
     }
 
@@ -131,18 +136,17 @@ public class CurrencyManager : MonoBehaviour
         int before = Stone;
         Stone = Mathf.Clamp(Stone + amount, 0, StoneCapacity);
         int added = Stone - before;
-        if (added > 0) GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
+        if (added > 0) GameplayEvents.EmitResourcesChanged(Coins, Wood, Stone);
         return added;
     }
 
     public bool SpendResources(int energyCost, int woodCost, int stoneCost)
     {
         if (!CanAfford(energyCost, woodCost, stoneCost)) return false;
-        Energy -= Mathf.Max(0, energyCost);
+        Coins -= Mathf.Max(0, energyCost);
         Wood -= Mathf.Max(0, woodCost);
         Stone -= Mathf.Max(0, stoneCost);
-        GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
-        CheckLose();
+        GameplayEvents.EmitResourcesChanged(Coins, Wood, Stone);
         return true;
     }
 
@@ -160,8 +164,8 @@ public class CurrencyManager : MonoBehaviour
     {
         milestone++;
         Won = false;
-        // target naik tiap sesi, tapi tidak boleh di bawah energi yang sudah dibawa
-        winEnergy = Mathf.Max(TargetEnergy(), Energy + 100);
+        // target naik tiap sesi, tapi tidak boleh di bawah koin yang sudah dibawa
+        winEnergy = Mathf.Max(TargetEnergy(), Coins + 100);
         Debug.Log("[Milestone] target berikutnya " + winEnergy);
     }
 
@@ -171,7 +175,7 @@ public class CurrencyManager : MonoBehaviour
     }
 
     // target sesi berikutnya, buat teks "Target berikutnya ..." di layar menang
-    public int NextTarget() => Mathf.Max(TargetFor(milestone + 1), Energy + 100);
+    public int NextTarget() => Mathf.Max(TargetFor(milestone + 1), Coins + 100);
 
     static int TargetFor(int m)
     {
@@ -181,59 +185,54 @@ public class CurrencyManager : MonoBehaviour
 
     public bool Spend(int cost)
     {
-        if (Energy < cost) return false;
-        Energy -= cost;
-        GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
-        CheckLose();
+        if (Coins < cost) return false;
+        Coins -= cost;
+        GameplayEvents.EmitResourcesChanged(Coins, Wood, Stone);
         return true;
-    }
-
-    // Lentera Meredup 15s grace window saat Energi habis
-    void CheckLose()
-    {
-        if (Won || CampaignWon || Lost || Energy > 0) return;
-        if (!LoseGraceActive)
-        {
-            LoseGraceActive = true;
-            LoseGraceRemaining = LoseGraceDuration;
-        }
     }
 
     void Update()
     {
-        if (GameSession.Instance != null && !GameSession.Instance.Started) return;
-        if (HudUI.Paused) return;
-        TickLoseGrace(Time.deltaTime);
+        if (!GameSession.Instance || !GameSession.Instance.Started || HudUI.Paused || Lost || Won || CampaignWon) return;
+        if (!TutorialManager.IsTutorialActive && TutorialOverrideProfile.Active?.IsTutorialScene != true)
+        {
+            rescan -= Time.deltaTime;
+            if (rescan <= 0) { rescan = .5f; RefreshDemand(); }
+            TickPower(Time.deltaTime);
+        }
         EvaluateCampaignVictory();
     }
 
-    public void TickLoseGrace(float deltaTime)
+    public void RefreshDemand()
     {
-        if (Won || CampaignWon || Lost) return;
-        if (Energy > 0)
+        Demand = 0;
+        foreach (var building in FindObjectsByType<Building>(FindObjectsSortMode.None))
         {
-            if (LoseGraceActive)
-            {
-                LoseGraceActive = false;
-                LoseGraceRemaining = 0f;
-            }
-            return;
+            if (!building.placed || building.isWalkablePath) continue;
+            Demand += building is ProductionBuilding ? 2 : 1;
         }
+    }
 
-        if (!LoseGraceActive)
-        {
-            LoseGraceActive = true;
-            LoseGraceRemaining = LoseGraceDuration;
-            return;
-        }
+    public void RestorePower(float reserve, int generators)
+    {
+        Generators = Mathf.Max(0, generators);
+        Energy = Mathf.Clamp(reserve, 0, Capacity);
+        RefreshDemand();
+        TickPower(0);
+    }
 
-        LoseGraceRemaining = Mathf.Max(0f, LoseGraceRemaining - Mathf.Max(0f, deltaTime));
-        if (LoseGraceRemaining <= 0f)
-        {
-            LoseGraceActive = false;
-            Lost = true;
-            Debug.Log("LOSE! Lentera terakhir padam setelah 15 detik tanpa Energi.");
-        }
+    public bool BuyGenerator()
+    {
+        if (Lost || Won || CampaignWon || !Spend(GeneratorCost)) return false;
+        Generators++;
+        return true;
+    }
+
+    public void TickPower(float seconds)
+    {
+        if (Lost || Won || CampaignWon) return;
+        Energy = Mathf.Clamp(Energy + NetPower * Mathf.Max(0, seconds), 0, Capacity);
+        if (Energy <= 0) Lost = true;
     }
 
     public void EvaluateCampaignVictory()
@@ -248,29 +247,23 @@ public class CurrencyManager : MonoBehaviour
 
     public void TriggerCampaignVictory()
     {
-        if (CampaignWon) return;
+        if (CampaignWon || Lost) return;
         CampaignWon = true;
-        LoseGraceActive = false;
-        LoseGraceRemaining = 0f;
         Debug.Log("CAMPAIGN WIN! Kabut kelupaan sirna dan Lentera Abadi menyala!");
         GameplayEvents.EmitCampaignWon();
     }
 
     public void Earn(int amount)
     {
-        Energy += amount;
-        if (Energy > 0 && LoseGraceActive)
-        {
-            LoseGraceActive = false;
-            LoseGraceRemaining = 0f;
-        }
+        if (Lost) return;
+        Coins += amount;
         AddXp(Mathf.Max(5, amount));
-        GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
-        if (!Won && Energy >= winEnergy)
+        GameplayEvents.EmitResourcesChanged(Coins, Wood, Stone);
+        if (!Won && Coins >= winEnergy)
         {
             Won = true;
-            Debug.Log($"WIN! Energi Spiritual mencapai {Energy}");
-            GameplayEvents.EmitEnergyMilestoneReached(milestone, Energy, winEnergy);
+            Debug.Log($"WIN! Koin mencapai {Coins}");
+            GameplayEvents.EmitEnergyMilestoneReached(milestone, Coins, winEnergy);
         }
     }
 
@@ -291,7 +284,7 @@ public class CurrencyManager : MonoBehaviour
 
     public void LoadState(int energy, int reputation, int loadedMilestone, int served, int marketLevel = 1, int marketXp = 0, int wood = 20, int stone = 15)
     {
-        Energy = Mathf.Max(0, energy);
+        Coins = Mathf.Max(0, energy);
         Reputation = Mathf.Clamp(reputation, 0, 100);
         milestone = Mathf.Max(1, loadedMilestone);
         Served = Mathf.Max(0, served);
@@ -303,8 +296,6 @@ public class CurrencyManager : MonoBehaviour
         Won = false;
         CampaignWon = false;
         Lost = false;
-        LoseGraceActive = false;
-        LoseGraceRemaining = 0f;
-        winEnergy = Mathf.Max(TargetEnergy(), Energy + 100);
+        winEnergy = Mathf.Max(TargetEnergy(), Coins + 100);
     }
 }

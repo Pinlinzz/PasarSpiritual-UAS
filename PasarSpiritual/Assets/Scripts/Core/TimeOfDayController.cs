@@ -219,8 +219,8 @@ public class TimeOfDayController : MonoBehaviour
         {
             DayPhase.Pagi => "+15% Prod · -1 Tamu",
             DayPhase.Siang => "+1 Tamu",
-            DayPhase.Senja => "+10% Prod · +2 Tamu · +10% Energi",
-            DayPhase.Malam => "-10% Prod · +3 Tamu · +15% Energi",
+            DayPhase.Senja => "+10% Prod · +2 Tamu · +10% Koin",
+            DayPhase.Malam => "-10% Prod · +3 Tamu · +15% Koin",
             _ => ""
         };
     }

@@ -104,11 +104,11 @@ public class MarketEventManager : MonoBehaviour
                 int tax = 8 + lv * 2;
                 if (cm != null)
                 {
-                    int paid = Mathf.Min(cm.Energy, tax);
+                    int paid = Mathf.Min(cm.Coins, tax);
                     if (paid > 0) cm.Spend(paid);
-                    msg = $"Penjaga lembah menagih {paid} Energi spiritual.";
+                    msg = $"Penjaga lembah menagih {paid} Koin.";
                 }
-                else msg = $"Tagihan {tax} Energi.";
+                else msg = $"Tagihan {tax} Koin.";
                 break;
             }
             case MarketEventType.BanditHutan:
@@ -128,9 +128,9 @@ public class MarketEventManager : MonoBehaviour
                 else
                 {
                     int steal = 5 + lv * 2;
-                    if (cm != null) cm.Spend(Mathf.Min(cm.Energy, steal));
+                    if (cm != null) cm.Spend(Mathf.Min(cm.Coins, steal));
                     b.TakeDamage(20);
-                    msg = $"Bandit menjarah {steal} Energi & merusak {b.buildingId} (HP {b.hp}/100).";
+                    msg = $"Bandit menjarah {steal} Koin & merusak {b.buildingId} (HP {b.hp}/100).";
                 }
                 break;
             }
@@ -182,7 +182,7 @@ public class MarketEventManager : MonoBehaviour
                     cm.Earn(8);
                     cm.AddWood(4);
                 }
-                msg = "Hujan menyegarkan lembah (+8 Energi, +4 Kayu, bebas api 20d).";
+                msg = "Hujan menyegarkan lembah (+8 Koin, +4 Kayu, bebas api 20d).";
                 break;
             }
             case MarketEventType.FestivalBulan:
@@ -206,7 +206,7 @@ public class MarketEventManager : MonoBehaviour
                     cm.AddReputation(10);
                     cm.Earn(12);
                 }
-                msg = $"Leluhur memberkati pasar (+12 Energi, +10 Reputasi, {repaired} bangunan pulih).";
+                msg = $"Leluhur memberkati pasar (+12 Koin, +10 Reputasi, {repaired} bangunan pulih).";
                 break;
             }
         }
