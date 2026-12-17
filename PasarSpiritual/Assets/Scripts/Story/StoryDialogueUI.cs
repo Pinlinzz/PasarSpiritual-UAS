@@ -12,6 +12,8 @@ public class StoryDialogueUI : MonoBehaviour
 
     RectTransform modalRt;
     RawImage kitsunePortrait;
+    RectTransform frame, copy;
+    Image rule;
     Text speakerText;
     Text bodyText;
     Text btnText;
@@ -64,8 +66,12 @@ public class StoryDialogueUI : MonoBehaviour
         if (showKitsune && !kitsunePortrait.texture)
             kitsunePortrait.texture = Resources.Load<Texture2D>("KitsunePortrait");
         showKitsune &= kitsunePortrait.texture != null;
-        kitsunePortrait.gameObject.SetActive(showKitsune);
-        modalRt.anchoredPosition = new Vector2(showKitsune ? 100f : 0f, 118f);
+        frame.gameObject.SetActive(showKitsune);
+        if (showKitsune) speakerText.text = "Kitsune";
+        copy.anchoredPosition = new Vector2(showKitsune ? 236 : 30, -14);
+        float width = showKitsune ? 598 : 804;
+        bodyText.rectTransform.sizeDelta = new Vector2(width, 96);
+        rule.rectTransform.sizeDelta = new Vector2(width, 2);
         modalRt.gameObject.SetActive(true);
     }
 
@@ -103,22 +109,29 @@ public class StoryDialogueUI : MonoBehaviour
         built = true;
 
         modalRt = UIKit.Anchored((RectTransform)canvas.transform, "story-dialogue",
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 118f), new Vector2(580f, 156f));
-        UIKit.Plate(modalRt, "plate", 580, 156, 0, 0, 0.92f).transform.SetAsFirstSibling();
-
-        kitsunePortrait = UIKit.Node(modalRt, "Kitsune", 224, 224, -212, -68)
-            .gameObject.AddComponent<RawImage>();
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 118f), new Vector2(864, 224));
+        UIKit.Rect(modalRt, "Shadow", 864, 224, 0, 6, Color.black, 16, .32f);
+        UIKit.Rect(modalRt, "Brass", 864, 224, 0, 0, UIKit.Hex("C8934C"), 16);
+        UIKit.Rect(modalRt, "Ink", 860, 220, 2, 2, UIKit.Hex("09292C"), 14);
+        frame = UIKit.Node(modalRt, "Portrait", 204, 204, 10, 10);
+        UIKit.Rect(frame, "Trim", 204, 204, 0, 0, UIKit.Hex("A87643"));
+        kitsunePortrait = UIKit.Node(frame, "Kitsune", 200, 200, 2, 2).gameObject.AddComponent<RawImage>();
         kitsunePortrait.raycastTarget = false;
+        UIKit.Label(frame, "PENJAGA LENTERA", 15, UIKit.Muted, 360, 18, 360, TextAnchor.UpperLeft, true);
 
-        speakerText = UIKit.Label(modalRt, "Kitsune", 14, UIKit.Accent, 20, 14, 460, TextAnchor.UpperLeft, true);
-        bodyText = UIKit.Label(modalRt, "", 13, UIKit.Text, 20, 42, 540);
+        copy = UIKit.Node(modalRt, "Dialogue", 598, 156, 236, 14);
+        speakerText = UIKit.Label(copy, "", 32, UIKit.Accent, 0, 0, 598, TextAnchor.UpperLeft, true);
+        rule = UIKit.Rect(copy, "Rule", 598, 2, 0, 47, UIKit.Accent, 0, .32f);
+        bodyText = UIKit.Label(copy, "", 20, UIKit.Text, 0, 58, 598);
         bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
-        bodyText.verticalOverflow = VerticalWrapMode.Overflow;
-        bodyText.rectTransform.sizeDelta = new Vector2(540f, 64f);
+        bodyText.verticalOverflow = VerticalWrapMode.Truncate;
+        bodyText.resizeTextForBestFit = true;
+        bodyText.resizeTextMinSize = 13;
+        bodyText.resizeTextMaxSize = 20;
 
-        var okBtn = UIKit.ClickArea(modalRt, "btn-story-ok", 124, 30, 436, 114);
-        UIKit.Rect(okBtn.transform, "bg", 124, 30, 0, 0, UIKit.Accent, 12f);
-        btnText = UIKit.Label(okBtn.transform, "Mengerti", 12, UIKit.Ground, 0, 7, 124, TextAnchor.UpperCenter, true);
+        var okBtn = UIKit.ClickArea(modalRt, "btn-story-ok", 158, 40, 676, 168);
+        UIKit.Rect(okBtn.transform, "bg", 158, 40, 0, 0, UIKit.Accent, 10);
+        btnText = UIKit.Label(okBtn.transform, "Mengerti", 17, UIKit.Ground, 0, 8, 158, TextAnchor.UpperCenter, true);
         okBtn.onClick.AddListener(AdvanceOrClose);
 
         modalRt.gameObject.SetActive(false);
