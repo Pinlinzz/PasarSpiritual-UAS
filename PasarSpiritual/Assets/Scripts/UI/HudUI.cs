@@ -14,7 +14,7 @@ public class HudUI : MonoBehaviour
     RectTransform canvasRt;
     CanvasGroup group;
     Text energyValue, mktLbl;
-    Image energyFill, battery;
+    Image energyFill, battery, spark;
     Button generator;
     Text reputationText;
     Text energyTarget, sessionText, woodStoneText, powerLabel, powerRate, generatorLabel, expandLbl, tradeBtnLbl;
@@ -201,8 +201,11 @@ public class HudUI : MonoBehaviour
 
     void BuildEnergy()
     {
-        var box = UIKit.Anchored(canvasRt, "energi", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -30f), new Vector2(300f, 120f));
+        bool tutorial = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameFlow.TutorialScene;
+        var top = new Vector2(.5f, 1);
+        var anchor = tutorial ? top : Vector2.up;
+        var box = UIKit.Anchored(canvasRt, "Coins", anchor, anchor,
+            tutorial ? new Vector2(0, -30) : new Vector2(38, -146), new Vector2(300, 168));
         var plate = UIKit.Plate(box, "plate", 320, 168, -10, -6, 0.6f);
         plate.transform.SetAsFirstSibling();
         UIKit.Label(box, "Koin", 17, UIKit.Muted, 0, 2, 300, TextAnchor.UpperCenter);
@@ -235,13 +238,14 @@ public class HudUI : MonoBehaviour
             spdLbl.text = MarketState.Instance.SpeedMultiplier > 1.5f ? "2X" : "1X";
             spdLbl.color = MarketState.Instance.SpeedMultiplier > 1.5f ? UIKit.Accent : UIKit.Text;
         });
-        var grid = UIKit.Anchored(canvasRt, "Power", Vector2.right, Vector2.right,
-            new Vector2(-24, 24), new Vector2(316, 156));
+        var grid = UIKit.Anchored(canvasRt, "Power", top, top,
+            new Vector2(0, -24), new Vector2(316, 156));
         UIKit.Plate(grid, "plate", 316, 156, 0, 0);
-        powerLabel = UIKit.Label(grid, "", 20, UIKit.Text, 16, 12, 284, TextAnchor.UpperLeft, true);
+        powerLabel = UIKit.Label(grid, "", 23, UIKit.Text, 16, 9, 284, TextAnchor.UpperCenter, true);
         UIKit.Rect(grid, "Track", 284, 8, 16, 46, UIKit.Raised);
         battery = UIKit.Rect(grid, "Reserve", 284, 8, 16, 46, UIKit.Accent);
-        powerRate = UIKit.Label(grid, "", 16, UIKit.Text, 16, 65, 284);
+        spark = UIKit.Rect(battery.transform, "Flow", 20, 8, 0, 0, Color.white, 4);
+        powerRate = UIKit.Label(grid, "", 16, UIKit.Text, 16, 62, 284, TextAnchor.UpperCenter);
         generator = UIKit.ClickArea(grid, "generator", 284, 42, 16, 99);
         UIKit.Rect(generator.transform, "bg", 284, 42, 0, 0, UIKit.Raised, 8);
         generatorLabel = UIKit.Label(generator.transform, $"+4 Daya  ·  {CurrencyManager.GeneratorCost} Koin", 18, UIKit.Accent, 0, 9, 284, TextAnchor.UpperCenter, true);
@@ -978,8 +982,17 @@ public class HudUI : MonoBehaviour
         if (woodStoneText != null)
             woodStoneText.text = $"Kayu {cm.Wood}/{cm.WoodCapacity} · Batu {cm.Stone}/{cm.StoneCapacity}";
         bool deficit = cm.NetPower < 0;
-        battery.rectTransform.sizeDelta = new Vector2(284 * cm.Energy / CurrencyManager.Capacity, 8);
-        battery.color = powerLabel.color = deficit ? UIKit.Negative : UIKit.Accent;
+        float width = 284 * Mathf.Clamp01(cm.Energy / CurrencyManager.Capacity);
+        bool critical = deficit && cm.Energy <= 25;
+        float pulse = .5f + .5f * Mathf.Sin(Time.time * (critical ? 7f : 2.5f));
+        battery.rectTransform.sizeDelta = new Vector2(width, 8);
+        powerLabel.color = deficit ? UIKit.Negative : UIKit.Accent;
+        battery.color = Color.Lerp(powerLabel.color, Color.white, pulse * (critical ? .55f : .15f));
+        float phase = Mathf.Repeat(Time.time * (critical ? .85f : .42f), 1f);
+        float travel = Mathf.Max(0, width - 20);
+        spark.enabled = travel > 0 && cm.NetPower != 0;
+        spark.rectTransform.anchoredPosition = new Vector2(travel * (deficit ? 1 - phase : phase), 0);
+        spark.color = new Color(1, 1, 1, .75f * Mathf.Sin(phase * Mathf.PI));
         powerLabel.text = $"Energi {Mathf.CeilToInt(cm.Energy)}%   {cm.NetPower:+0.##;-0.##;0}/s";
         powerRate.text = deficit && cm.Energy <= 25
             ? $"Padam dalam {Mathf.CeilToInt(cm.Energy / -cm.NetPower)} detik! Tambah daya."

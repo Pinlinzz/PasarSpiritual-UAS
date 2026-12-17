@@ -145,7 +145,7 @@ public class QuestTrackerUI : MonoBehaviour
         built = true;
 
         cardRt = UIKit.Anchored((RectTransform)canvas.transform, "quest-tracker",
-            new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -140f), new Vector2(292f, 134f));
+            new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -320f), new Vector2(292f, 134f));
         UIKit.Plate(cardRt, "plate", 292, 134, 0, 0, 0.72f).transform.SetAsFirstSibling();
 
         chapterText = UIKit.Label(cardRt, "The Last Lantern", 11, UIKit.Accent, 14, 10, 180, TextAnchor.UpperLeft, true);
