@@ -60,7 +60,7 @@ public sealed class SaveSlotsUI
             string title = valid ? $"Level {data.marketLevel}   ·   {data.energy} koin   ·   {data.buildings.Count} bangunan"
                 : exists ? "Data tidak dapat dibaca" : "Slot kosong";
             UIKit.Label(row.transform, title, 18, ink, 94, 16, 390, TextAnchor.UpperLeft, true);
-            UIKit.Label(row.transform, valid ? $"{data.savedAt}   ·   Energi {(data.hasPowerGrid ? Mathf.CeilToInt(data.reserve) : 100)}%" : saving ? "Pilih untuk menyimpan" : "Tidak tersedia",
+            UIKit.Label(row.transform, valid ? $"{data.savedAt}   ·   Energi Spiritual {(data.hasPowerGrid ? Mathf.CeilToInt(data.reserve) : 100)}%" : saving ? "Pilih untuk menyimpan" : "Tidak tersedia",
                 16, selected ? ink : UIKit.Hex("704E32"), 94, 48, 390);
             string action = selected ? saving ? "Timpa" : "Muat" : saving ? "Simpan" : valid ? "Muat" : "";
             if (action.Length > 0)

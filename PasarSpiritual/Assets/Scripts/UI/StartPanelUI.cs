@@ -66,7 +66,7 @@ public class StartPanelUI : MonoBehaviour
         UIKit.Stretch((RectTransform)introStepGo.transform);
 
         UIKit.Label(introStepGo.transform, "Setiap stan memakai 2 daya. Bangunan lain 1.", 23, UIKit.Muted, 0, 196, 650, TextAnchor.UpperCenter);
-        UIKit.Label(introStepGo.transform, "Tambah daya sebelum energi habis.", 23, UIKit.Muted, 0, 230, 650, TextAnchor.UpperCenter);
+        UIKit.Label(introStepGo.transform, "Tambah daya sebelum Energi Spiritual habis.", 23, UIKit.Muted, 0, 230, 650, TextAnchor.UpperCenter);
         UIKit.Rect(introStepGo.transform, "Rule", 518, 1, 66, 294, UIKit.Rule);
         UIKit.Label(introStepGo.transform, "Koin awal", 20, UIKit.Faint, 72, 321, 215, TextAnchor.UpperCenter);
         UIKit.Label(introStepGo.transform, "Target pertama", 20, UIKit.Faint, 363, 321, 215, TextAnchor.UpperCenter);

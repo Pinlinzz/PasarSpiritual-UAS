@@ -246,8 +246,10 @@ public class HudUI : MonoBehaviour
         var grid = UIKit.Anchored(canvasRt, "Power", top, top,
             new Vector2(0, -24), new Vector2(316, 156));
         UIKit.Plate(grid, "plate", 316, 156, 0, 0);
-        UIKit.Icon(grid, UIKit.Symbol.Power, 37, 15, 3);
-        powerLabel = UIKit.Label(grid, "", 23, UIKit.Text, 48, 9, 252, TextAnchor.UpperCenter, true);
+        var spirit = UIKit.Node(grid, "SpiritFlame", 44, 44, 12, 0).gameObject.AddComponent<RawImage>();
+        spirit.texture = Resources.Load<Texture2D>("SpiritFlame");
+        spirit.raycastTarget = false;
+        powerLabel = UIKit.Label(grid, "", 21, UIKit.Text, 56, 9, 244, TextAnchor.UpperCenter, true);
         UIKit.Rect(grid, "Track", 284, 8, 16, 46, UIKit.Raised);
         battery = UIKit.Rect(grid, "Reserve", 284, 8, 16, 46, UIKit.Accent);
         spark = UIKit.Rect(battery.transform, "Flow", 20, 8, 0, 0, Color.white, 4);
@@ -997,17 +999,17 @@ public class HudUI : MonoBehaviour
         bool critical = deficit && cm.Energy <= 25;
         float pulse = .5f + .5f * Mathf.Sin(Time.time * (critical ? 7f : 2.5f));
         battery.rectTransform.sizeDelta = new Vector2(width, 8);
-        powerLabel.color = deficit ? UIKit.Negative : UIKit.Accent;
+        powerLabel.color = deficit ? UIKit.Negative : new Color(.38f, 1f, .86f);
         battery.color = Color.Lerp(powerLabel.color, Color.white, pulse * (critical ? .55f : .15f));
         float phase = Mathf.Repeat(Time.time * (critical ? .85f : .42f), 1f);
         float travel = Mathf.Max(0, width - 20);
         spark.enabled = travel > 0 && cm.NetPower != 0;
         spark.rectTransform.anchoredPosition = new Vector2(travel * (deficit ? 1 - phase : phase), 0);
         spark.color = new Color(1, 1, 1, .75f * Mathf.Sin(phase * Mathf.PI));
-        powerLabel.text = $"Energi {Mathf.CeilToInt(cm.Energy)}%   {cm.NetPower:+0.##;-0.##;0}/s";
+        powerLabel.text = $"Energi Spiritual {Mathf.CeilToInt(cm.Energy)}%";
         powerRate.text = deficit && cm.Energy <= 25
             ? $"Padam dalam {Mathf.CeilToInt(cm.Energy / -cm.NetPower)} detik! Tambah daya."
-            : $"Pasokan {cm.Supply}   ·   Beban {cm.Demand}";
+            : $"Pasokan {cm.Supply}   ·   Beban {cm.Demand}   ·   {cm.NetPower:+0.##;-0.##;0}/s";
         generator.interactable = cm.Coins >= CurrencyManager.GeneratorCost;
         generatorLabel.color = generator.interactable ? UIKit.Accent : UIKit.Dim;
         if (expandLbl != null)
