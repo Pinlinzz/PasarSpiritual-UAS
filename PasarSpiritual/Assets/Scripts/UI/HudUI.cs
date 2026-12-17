@@ -8,8 +8,13 @@ public class HudUI : MonoBehaviour
 {
     public BuildingPlacer placer;
 
-    // harga perluas lahan (+2 petak per sisi)
-    const int ExpandCost = 40;
+    RectTransform expansionPanel;
+    GameObject expansionModal;
+    Text expansionSize, expansionStatus, cleanPrice, cleanBannerCost;
+    Button confirmExpansion;
+    float previousSpeed;
+    (int coins, int wood, int stone) displayedStock;
+    (int width, int height, int coins, int wood, int stone) quote;
 
     RectTransform canvasRt;
     CanvasGroup group;
@@ -21,11 +26,9 @@ public class HudUI : MonoBehaviour
     Text energyTarget, sessionText, woodText, stoneText, powerLabel, powerRate, generatorLabel, expandLbl, tradeBtnLbl;
     Text todLbl, todLockLbl, todBuffLbl;
     Image todLockBg, todFill;
-    CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel, eventBannerGroup, expandPopover;
+    CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel, eventBannerGroup;
     Text eventBannerTitle, eventBannerMsg;
     Text[] expandCondLbls;
-    bool expandHovered;
-    float expandPopoverUntil;
     bool paused;
     readonly List<Text> rowPrice = new List<Text>();
     readonly List<Text> rowName = new List<Text>();
@@ -464,46 +467,74 @@ public class HudUI : MonoBehaviour
         var clean = UIKit.ClickArea(bar, "btn-bersihkan", 190, 44, 190, 0);
         UIKit.Rect(clean.transform, "bg", 190, 44, 0, 0, UIKit.Raised, 10f);
         UIKit.Icon(clean.transform, UIKit.Symbol.Clean, 34, 14, 5);
-        UIKit.Label(clean.transform, "Bersihkan", 19, UIKit.Text, 34, 9, 156, TextAnchor.UpperCenter);
+        UIKit.Label(clean.transform, "Bersihkan", 17, UIKit.Text, 34, 2, 156, TextAnchor.UpperCenter);
+        cleanPrice = UIKit.Label(clean.transform, "", 13, UIKit.Accent, 34, 23, 156, TextAnchor.UpperCenter);
         clean.onClick.AddListener(ToggleClean);
 
         var expand = UIKit.ClickArea(bar, "btn-perluas", 170, 44, 400, 0);
         UIKit.Rect(expand.transform, "bg", 170, 44, 0, 0, UIKit.Raised, 5f);
-        expandLbl = UIKit.Label(expand.transform, "Perluas " + ExpandCost, 13, UIKit.Text, 0, 14, 170, TextAnchor.UpperCenter);
-        expand.onClick.AddListener(ExpandLand);
-
-        BuildExpandPopover(bar, expand.gameObject);
+        expandLbl = UIKit.Label(expand.transform, "Perluas", 18, UIKit.Text, 0, 10, 170, TextAnchor.UpperCenter);
+        expand.onClick.AddListener(OpenExpansion);
+        BuildExpansionModal();
     }
 
-    void BuildExpandPopover(RectTransform bar, GameObject expandBtnGo)
+    void BuildExpansionModal()
     {
-        var popRt = UIKit.Anchored(bar, "perluas-popover", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(335f, -184f), new Vector2(300f, 176f));
-        UIKit.Plate(popRt, "plate", 300, 176, 0, 0, 0.94f);
-        UIKit.Label(popRt, "Syarat Perluas Lahan (6)", 13, UIKit.Accent, 12, 10, 276, TextAnchor.UpperLeft, true);
+        var shade = UIKit.Fullscreen(canvasRt, "Konfirmasi Perluas", UIKit.Ground, .78f);
+        shade.raycastTarget = true;
+        expansionModal = shade.gameObject;
+        var panel = expansionPanel = UIKit.Anchored(shade.transform, "panel", Vector2.one * .5f,
+            Vector2.one * .5f, Vector2.zero, new Vector2(530, 462));
+        UIKit.Frame(panel, 530, 462);
+        UIKit.Label(panel, "Perluas lahan?", 34, UIKit.Text, 0, 22, 530, TextAnchor.UpperCenter, true);
+        expansionSize = UIKit.Label(panel, "", 20, UIKit.Accent, 0, 72, 530, TextAnchor.UpperCenter);
+        UIKit.Rect(panel, "rule", 442, 1, 44, 111, UIKit.Rule);
         expandCondLbls = new Text[6];
         for (int i = 0; i < 6; i++)
-            expandCondLbls[i] = UIKit.Label(popRt, "", 12, UIKit.Text, 12, 34 + i * 22, 276, TextAnchor.UpperLeft);
-
-        expandPopover = popRt.gameObject.AddComponent<CanvasGroup>();
-        expandPopover.alpha = 0f;
-        expandPopover.blocksRaycasts = false;
-        expandPopover.interactable = false;
-
-        var trigger = expandBtnGo.AddComponent<EventTrigger>();
-        var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-        enter.callback.AddListener(_ => { expandHovered = true; RefreshExpandPopover(); });
-        trigger.triggers.Add(enter);
-        var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-        exit.callback.AddListener(_ => { expandHovered = false; });
-        trigger.triggers.Add(exit);
+            expandCondLbls[i] = UIKit.Label(panel, "", 18, UIKit.Text, 48, 125 + i * 31, 434);
+        expansionStatus = UIKit.Label(panel, "", 16, UIKit.Muted, 15, 327, 500, TextAnchor.UpperCenter);
+        var cancel = UIKit.ClickArea(panel, "cancel-expand", 194, 52, 44, 375);
+        UIKit.Rect(cancel.transform, "bg", 194, 52, 0, 0, UIKit.Raised, 5);
+        UIKit.Label(cancel.transform, "Batal", 20, UIKit.Text, 0, 12, 194, TextAnchor.UpperCenter);
+        cancel.onClick.AddListener(CloseExpansion);
+        confirmExpansion = UIKit.ClickArea(panel, "confirm-expand", 230, 52, 256, 375);
+        confirmExpansion.targetGraphic = UIKit.Rect(confirmExpansion.transform, "bg", 230, 52, 0, 0, UIKit.Accent, 5);
+        UIKit.Label(confirmExpansion.transform, "Ya, Perluas", 20, UIKit.Ground, 0, 12, 230, TextAnchor.UpperCenter, true);
+        confirmExpansion.onClick.AddListener(() => ReviewExpansion(true));
+        expansionModal.SetActive(false);
     }
 
-    void RefreshExpandPopover()
+    void OpenExpansion()
     {
-        if (expandCondLbls == null || expandCondLbls.Length < 6) return;
+        if (paused || expansionModal.activeSelf || !GridManager.Instance || GridManager.Instance.FullyExpanded) return;
+        ToggleCleanOff();
+        previousSpeed = Time.timeScale;
+        Paused = true;
+        Time.timeScale = 0f;
+        expansionModal.transform.SetAsLastSibling();
+        expansionModal.SetActive(true);
+        ReviewExpansion(false);
+        TweenJuice.PlayUiPop(expansionPanel, .24f);
+    }
+
+    void CloseExpansion()
+    {
+        if (!expansionModal.activeSelf) return;
+        expansionModal.SetActive(false);
+        Paused = paused;
+        Time.timeScale = previousSpeed;
+    }
+
+    void ReviewExpansion(bool confirm)
+    {
+        if (!expansionModal.activeSelf) return;
         var gm = GridManager.Instance;
         var cm = CurrencyManager.Instance;
-        if (gm == null || cm == null || !cm.TryGetNextExpansionRequirement(out var req)) return;
+        if (!gm || gm.FullyExpanded || !cm || !cm.TryGetNextExpansionRequirement(out var req))
+        {
+            CloseExpansion();
+            return;
+        }
 
         var tut = TutorialOverrideProfile.Active;
         bool isTut = tut != null && tut.IsTutorialScene;
@@ -515,61 +546,31 @@ public class HudUI : MonoBehaviour
         int appeal = MarketState.Instance != null ? MarketState.Instance.TotalAppeal : 0;
         bool questOk = isTut || QuestManager.Instance == null || !QuestManager.Instance.IsCatalogItemLockedByQuest("Perluas", out _);
 
-        SetCondLine(0, cm.Coins >= needE, $"Koin: {cm.Coins} / {needE}");
-        SetCondLine(1, cm.Wood >= needW, $"Kayu: {cm.Wood} / {needW}");
-        SetCondLine(2, cm.Stone >= needS, $"Batu: {cm.Stone} / {needS}");
-        SetCondLine(3, cm.MarketLevel >= minLv, $"Level Pasar: Lv {cm.MarketLevel} / Lv {minLv}");
-        SetCondLine(4, appeal >= minAppeal, $"Appeal: {appeal} / {minAppeal}");
-        SetCondLine(5, questOk, questOk ? "Quest Lembah: Terpenuhi" : "Quest Lembah: Belum selesai");
+        displayedStock = (cm.Coins, cm.Wood, cm.Stone);
+        int w = gm.gridWidth, h = gm.gridHeight;
+        expansionSize.text = $"{w} × {h} menjadi {Mathf.Min(w + 2, gm.maxWidth)} × {Mathf.Min(h + 2, gm.maxHeight)} petak";
+        SetCondLine(0, cm.Coins >= needE, $"Biaya     {needE} Koin     (tersedia {cm.Coins})");
+        SetCondLine(1, cm.Wood >= needW, $"Biaya     {needW} Kayu     (tersedia {cm.Wood})");
+        SetCondLine(2, cm.Stone >= needS, $"Biaya     {needS} Batu     (tersedia {cm.Stone})");
+        SetCondLine(3, cm.MarketLevel >= minLv, $"Level pasar     {cm.MarketLevel} / {minLv}");
+        SetCondLine(4, appeal >= minAppeal, $"Daya tarik     {appeal} / {minAppeal}");
+        SetCondLine(5, questOk, questOk ? "Misi lembah terpenuhi" : "Selesaikan misi lembah");
+        bool ready = questOk && cm.MarketLevel >= minLv && appeal >= minAppeal && cm.CanAfford(needE, needW, needS);
+        confirmExpansion.interactable = ready;
+        confirmExpansion.targetGraphic.color = ready ? UIKit.Accent : UIKit.Dim;
+        expansionStatus.text = ready ? "Biaya dipotong setelah kamu mengonfirmasi." : "Penuhi syarat berwarna merah untuk memperluas lahan.";
+        var current = (w, h, needE, needW, needS);
+        bool unchanged = quote == current;
+        quote = current;
+        if (!confirm || !ready || !unchanged) return;
+        CloseExpansion();
+        if (cm.SpendResources(needE, needW, needS) && gm.Expand()) cm.RecalculateWarehouseBonus();
     }
 
     void SetCondLine(int idx, bool ok, string text)
     {
-        if (expandCondLbls[idx] == null) return;
-        expandCondLbls[idx].text = (ok ? "[✓] " : "[✗] ") + text;
-        expandCondLbls[idx].color = ok ? new Color(0.427f, 0.749f, 0.482f, 1f) : new Color(0.878f, 0.322f, 0.322f, 1f);
-    }
-
-    // +2 petak tiap sisi lahan (5 tier ekspansi); bangunan lama tidak bergeser
-    void ExpandLand()
-    {
-        var gm = GridManager.Instance;
-        var cm = CurrencyManager.Instance;
-        if (gm == null || gm.FullyExpanded || cm == null) return;
-        if (!cm.TryGetNextExpansionRequirement(out var req)) return;
-
-        var tut = TutorialOverrideProfile.Active;
-        int needE = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandEnergyCost() : req.energy;
-        int needW = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandWoodCost() : req.wood;
-        int needS = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandStoneCost() : req.stone;
-        int minAppeal = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandMinAppeal() : req.minAppeal;
-        int minLv = (tut != null && tut.IsTutorialScene) ? 1 : req.minLevel;
-
-        int appeal = MarketState.Instance != null ? MarketState.Instance.TotalAppeal : 0;
-        if (cm.MarketLevel < minLv)
-        {
-            expandPopoverUntil = Time.unscaledTime + 5f;
-            RefreshExpandPopover();
-            FloatingText.Show(gm.GridToWorld(gm.gridWidth / 2, gm.gridHeight / 2) + Vector3.up * 1.5f, $"Butuh Lv {minLv}");
-            return;
-        }
-        if (appeal < minAppeal)
-        {
-            expandPopoverUntil = Time.unscaledTime + 5f;
-            RefreshExpandPopover();
-            FloatingText.Show(gm.GridToWorld(gm.gridWidth / 2, gm.gridHeight / 2) + Vector3.up * 1.5f, $"Butuh Appeal {minAppeal}");
-            return;
-        }
-        if (!cm.SpendResources(needE, needW, needS))
-        {
-            expandPopoverUntil = Time.unscaledTime + 5f;
-            RefreshExpandPopover();
-            FloatingText.Show(gm.GridToWorld(gm.gridWidth / 2, gm.gridHeight / 2) + Vector3.up * 1.5f, $"Butuh {needE}E {needW}K {needS}B");
-            return;
-        }
-        expandPopoverUntil = 0f;
-        gm.Expand();
-        cm.RecalculateWarehouseBonus();
+        expandCondLbls[idx].text = text;
+        expandCondLbls[idx].color = ok ? UIKit.Text : new Color(1f, .56f, .48f);
     }
 
     void ToggleClean()
@@ -908,9 +909,8 @@ public class HudUI : MonoBehaviour
         bg.type = Image.Type.Sliced;
         bg.color = UIKit.Surface;
         cleanBanner = banner.gameObject.AddComponent<CanvasGroup>();
-        UIKit.Label(banner, "Mode bersihkan", 18, UIKit.Text, 24, 18, 220);
-        UIKit.Label(banner, "·", 18, UIKit.Dim, 220, 18, 20);
-        UIKit.Label(banner, "5 spirit per aset", 16, UIKit.Accent, 248, 20, 240);
+        UIKit.Label(banner, "Mode Bersihkan", 18, UIKit.Text, 22, 19, 180);
+        cleanBannerCost = UIKit.Label(banner, "", 17, UIKit.Accent, 192, 20, 352);
         cleanBanner.alpha = 0f;
         cleanBanner.blocksRaycasts = false;
     }
@@ -929,6 +929,13 @@ public class HudUI : MonoBehaviour
 
     void Update()
     {
+        if (expansionModal.activeSelf)
+        {
+            var stock = CurrencyManager.Instance;
+            if (Input.GetKeyDown(KeyCode.Escape) || !stock) CloseExpansion();
+            else if (displayedStock != (stock.Coins, stock.Wood, stock.Stone)) ReviewExpansion(false);
+            return;
+        }
         if (slots.Visible)
         {
             if (Input.GetKeyDown(KeyCode.Escape)) slots.Close();
@@ -982,7 +989,7 @@ public class HudUI : MonoBehaviour
         var evm = MarketEventManager.Instance;
         if (eventBannerGroup != null)
         {
-            bool showEv = evm != null && evm.BannerTimer > 0f;
+            bool showEv = !cleaning && evm != null && evm.BannerTimer > 0f;
             eventBannerGroup.alpha = showEv ? Mathf.Clamp01(evm.BannerTimer) : 0f;
             if (showEv)
             {
@@ -1017,22 +1024,12 @@ public class HudUI : MonoBehaviour
             : $"Pasokan {cm.Supply}   ·   Beban {cm.Demand}   ·   {cm.NetPower:+0.##;-0.##;0}/s";
         generator.interactable = springIndex >= 0 && !talking && !paused && cm.Coins >= placer.catalog[springIndex].cost;
         generatorLabel.color = generator.interactable ? UIKit.Accent : UIKit.Dim;
-        if (expandLbl != null)
+        if (placer != null)
         {
-            var tut = TutorialOverrideProfile.Active;
-            if (tut != null && tut.IsTutorialScene && !GridManager.Instance.FullyExpanded)
-                expandLbl.text = $"Perluas {tut.GetTutorialExpandEnergyCost()} koin ·{tut.GetTutorialExpandWoodCost()}K·{tut.GetTutorialExpandStoneCost()}B";
-            else if (cm.TryGetNextExpansionRequirement(out var nextReq))
-                expandLbl.text = $"Perluas {nextReq.energy} koin ·{nextReq.wood}K·{nextReq.stone}B";
-            else
-                expandLbl.text = "Lahan Maks 20×20";
+            cleanPrice.text = $"{placer.cleanCost} Koin per objek";
+            cleanBannerCost.text = $"{placer.cleanCost} Koin per objek   ·   Esc untuk keluar";
         }
-        if (expandPopover != null)
-        {
-            bool showPop = (expandHovered || Time.unscaledTime < expandPopoverUntil) && GridManager.Instance != null && !GridManager.Instance.FullyExpanded;
-            expandPopover.alpha = showPop ? 1f : 0f;
-            if (showPop) RefreshExpandPopover();
-        }
+        expandLbl.text = GridManager.Instance && GridManager.Instance.FullyExpanded ? "Lahan Maksimal" : "Perluas";
         if (tradeBtnLbl != null)
         {
             bool preview = TutorialOverrideProfile.Active != null && TutorialOverrideProfile.Active.AllowTradePreview;

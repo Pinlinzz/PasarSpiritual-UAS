@@ -466,7 +466,7 @@ public class BuildingPlacer : MonoBehaviour
 
     void HandleCleaning()
     {
-        if (Input.GetKeyDown(KeyCode.Escape)) { Cleaning = false; return; }
+        if (IsPointerOverUI() || Input.GetKeyDown(KeyCode.Escape)) return;
         if (!Input.GetMouseButtonDown(0)) return;
 
         var ray = cam.ScreenPointToRay(Input.mousePosition);
@@ -475,13 +475,18 @@ public class BuildingPlacer : MonoBehaviour
         var prop = TerrainProp.Nearest(hit.point, 2.5f);
         if (prop == null) return;
 
-        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.Spend(cleanCost)) return;
+        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.Spend(cleanCost))
+        {
+            FloatingText.Show(hit.point + Vector3.up, $"Koin kurang. Butuh {cleanCost} Koin.");
+            AudioManager.Cue(SfxId.Warning);
+            return;
+        }
 
         prop.GetHarvestYield(out int woodGain, out int stoneGain);
         prop.Clear();
         int wAdded = CurrencyManager.Instance.AddWood(woodGain);
         int sAdded = CurrencyManager.Instance.AddStone(stoneGain);
-        string msg = "-" + cleanCost;
+        string msg = $"-{cleanCost} Koin";
         if (wAdded > 0) msg += " · +" + wAdded + " Kayu";
         if (sAdded > 0) msg += " · +" + sAdded + " Batu";
         FloatingText.Show(prop.transform.position + Vector3.up * 0.8f, msg);
