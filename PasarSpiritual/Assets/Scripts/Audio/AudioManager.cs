@@ -149,6 +149,17 @@ public class AudioManager : MonoBehaviour
         if (isPlaying && !bgmSource.isPlaying) bgmSource.Play();
     }
 
+    public void SyncWithDayPhase(DayPhase phase)
+    {
+        if (bgmSource == null) return;
+        if (bgmTracks != null && bgmTracks.Length > 1)
+        {
+            trackIndex = WrapTrackIndex((int)phase, bgmTracks.Length);
+            PlayCurrentTrack();
+        }
+        bgmSource.pitch = phase == DayPhase.Malam ? 0.96f : (phase == DayPhase.Pagi ? 1.02f : 1.0f);
+    }
+
     public void NextTrack()
     {
         if (bgmTracks == null || bgmTracks.Length == 0) return;

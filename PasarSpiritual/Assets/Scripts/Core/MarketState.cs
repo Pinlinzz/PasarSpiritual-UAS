@@ -20,8 +20,11 @@ public class MarketState : MonoBehaviour
 
     public void SetMarketOpen(bool open)
     {
+        if (IsOpen == open) return;
         IsOpen = open;
         OnStateChanged?.Invoke();
+        if (open) GameplayEvents.EmitMarketOpened();
+        else GameplayEvents.EmitMarketClosed();
     }
 
     public void ToggleMarket() => SetMarketOpen(!IsOpen);
@@ -66,12 +69,16 @@ public class MarketState : MonoBehaviour
         return CalculateRewardMultiplier(stallCell, list);
     }
 
-    public void RecalculateTotalAppeal()
+    public void RecalculateTotalAppeal(bool silent = false)
     {
+        int prev = TotalAppeal;
         int sum = 0;
         foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
             if (b != null && b.placed) sum += b.appealBonus;
+        sum += BuildingEffects.GetNightLanternAppealBonus();
         TotalAppeal = sum;
         OnStateChanged?.Invoke();
+        if (!silent && TotalAppeal != prev)
+            GameplayEvents.EmitAppealChanged(prev, TotalAppeal);
     }
 }

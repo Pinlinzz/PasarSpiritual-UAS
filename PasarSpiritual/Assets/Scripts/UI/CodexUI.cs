@@ -5,27 +5,53 @@ using UnityEngine.UI;
 public static class CodexUI
 {
     static GameObject modalRoot;
-    static readonly Text[] entries = new Text[4];
-    static readonly Image[] tabs = new Image[3];
-    static readonly Text[] labels = new Text[3];
+    static readonly Text[] entries = new Text[5];
+    static readonly Image[] tabs = new Image[4];
+    static readonly Text[] labels = new Text[4];
     static int activeTab;
 
-    static readonly string[] Tabs = { "Bangunan", "Roh Nusantara", "Tips" };
+    public class CodexEntry
+    {
+        public string id;
+        public string title;
+        public string category;
+        public string description;
+        public bool discovered = true;
+    }
+
+    public static readonly CodexEntry[] LivingWorldEntries =
+    {
+        new CodexEntry { id = "kitsune", title = "Kitsune", category = "Spirit NPC", description = "Roh rubah penjaga lentera yang gemar berjalan di sekitar pasar. Klik untuk mendengar bisikannya (+2 Energi)." },
+        new CodexEntry { id = "kodama", title = "Kodama", category = "Spirit NPC", description = "Roh penjaga pepohonan & rumpun bambu. Hadir membawa keteduhan alami (+2 Energi saat disapa)." },
+        new CodexEntry { id = "koi_orange_white", title = "Koi Merah-Putih", category = "Fauna Air", description = "Ikan koi pembawa harmoni yang berenang tenang di Kolam Air atau Kanal." },
+        new CodexEntry { id = "koi_golden", title = "Koi Emas", category = "Fauna Air", description = "Ikan koi keemasan langka yang muncul menghiasi Kolam Air di pasarmu." },
+        new CodexEntry { id = "frog", title = "Katak Roh", category = "Fauna Tepi Air", description = "Katak kecil yang melompat riang di sekitar kolam dan semak lembap." },
+        new CodexEntry { id = "tanuki", title = "Tanuki", category = "Fauna Darat", description = "Makhluk rakun bertopi daun yang berkeliling mengamati keramaian pasar." }
+    };
+
+    public static readonly string[] Tabs = { "Bangunan", "Roh Nusantara", "Tips", "Latar Cerita" };
     static readonly string[] Bodies =
     {
         "• Stand Sesaji & Warung Dupa: Menghasilkan item spiritual untuk dijual.\n" +
         "• Pendopo, Gazebo, & Menara Kentongan: Menambah Appeal & bonus energi di sekitarnya.\n" +
-        "• Path Batu: Mempercepat langkah roh sebesar +35%.\n" +
-        "• Rumah Joglo & Kolam Air: Tempat singgah nyaman bagi roh yang berkunjung.",
+        "• Path Batu & Jembatan: Mempercepat langkah roh sebesar +35%.\n" +
+        "• Tab Alam (Bambu, Pohon, Semak): Menghadirkan suasana Lembah Suci di pasar.",
 
-        "• Roh Leluhur: Menyukai Sesaji Bunga & Dupa. Memberi energi spiritual stabil.\n" +
-        "• Roh Pedagang: Menyukai Kain Batik & Dupa. Membayar lebih tinggi di stan level 2–3.\n" +
-        "• Klik roh yang sedang berjalan untuk melihat dialog & mendapat +2 Energi bonus!",
+        "• Roh Leluhur & Pedagang: Pengunjung utama pasar (klik untuk +2 Energi).\n" +
+        "• Kitsune: Roh rubah penjaga lentera (+2 Energi saat disapa).\n" +
+        "• Kodama: Roh penjaga pepohonan & bambu (+2 Energi saat disapa).\n" +
+        "• Koi Merah-Putih & Koi Emas: Berenang di Kolam Air & Water Canal.\n" +
+        "• Katak Roh & Tanuki: Fauna ambient penghuni tepi air dan daratan pasar.",
 
         "• Gunakan tombol 'Pasar Tutup' jika ingin menata ulang stan tanpa penalti reputasi.\n" +
         "• Klik stan yang sudah terpasang untuk membuka Kartu Upgrade (Lv 1 → Lv 3).\n" +
-        "• Lampu Jalan & Lampion bisa dipasang langsung di atas Path Batu.\n" +
-        "• Klik 'Perluas (40)' untuk mendorong kabut pembatas dan membuka lahan baru."
+        "• Bangun Kolam Air untuk memunculkan ikan Koi & Katak Roh di pasarmu.\n" +
+        "• Klik 'Perluas (40)' untuk mendorong kabut pembatas dan membuka lahan baru.",
+
+        "PASAR SPIRITUAL — THE LAST LANTERN\n\n" +
+        "• Lembah Suci:\n  Dahulu Pasar Spiritual berdiri di persimpangan alam fana dan alam baka,\n  menjadi persinggahan hangat bagi roh leluhur, pedagang, dan makhluk penjaga.\n\n" +
+        "• Kabut Kelupaan:\n  Ketika manusia mulai melupakan tradisi sesaji dan doa,\n  pasar perlahan meredup dan diselimuti kabut tebal.\n\n" +
+        "• Lentera Terakhir:\n  Hanya satu lentera yang tersisa bersama Kitsune dan para Kodama.\n  Tugasmu: bangun kembali pasar, tarik pengunjung roh, dan nyalakan Lentera Abadi."
     };
 
     public static void Toggle(RectTransform canvasRt)
@@ -65,12 +91,12 @@ public static class CodexUI
 
         for (int i = 0; i < entries.Length; i++)
         {
-            var row = UIKit.Node(panel, "Entry", 808, 84, 36, 164 + i * 88);
+            var row = UIKit.Node(panel, "Entry", 808, 84, 36, 154 + i * 75);
             UIKit.Label(row, (i + 1).ToString("00"), 26, UIKit.Accent, 0, 0, 54, TextAnchor.UpperLeft, true);
             var line = entries[i] = UIKit.Label(row, "", 19, UIKit.Text, 64, 6, 730);
             line.horizontalOverflow = HorizontalWrapMode.Wrap;
             line.rectTransform.sizeDelta = new Vector2(730, 66);
-            UIKit.Rect(row, "Rule", 808, 1, 0, 73, UIKit.Rule);
+            UIKit.Rect(row, "Rule", 808, 1, 0, 68, UIKit.Rule);
         }
         Refresh();
         modalRoot.SetActive(false);
@@ -78,7 +104,9 @@ public static class CodexUI
 
     static void Refresh()
     {
-        var lines = Bodies[activeTab].Split('\n');
+        var lines = activeTab == 3
+            ? Bodies[3].Replace("\n  ", " ").Split(new[] { "\n\n" }, System.StringSplitOptions.RemoveEmptyEntries)
+            : Bodies[activeTab].Split('\n');
         for (int i = 0; i < entries.Length; i++)
         {
             entries[i].transform.parent.gameObject.SetActive(i < lines.Length);

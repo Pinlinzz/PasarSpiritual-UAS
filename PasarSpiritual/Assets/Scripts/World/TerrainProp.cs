@@ -41,6 +41,19 @@ public class TerrainProp : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    public void GetHarvestYield(out int wood, out int stone)
+    {
+        wood = 0;
+        stone = 0;
+        switch (kind)
+        {
+            case Kind.Bamboo: wood = 3; break;
+            case Kind.Pine: wood = 5; break;
+            case Kind.Rock: stone = 4; break;
+            case Kind.Bush: wood = 2; break;
+        }
+    }
+
     public static int ClearWithin(Vector3 center, float r)
     {
         int n = 0;

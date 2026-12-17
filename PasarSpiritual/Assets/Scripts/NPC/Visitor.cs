@@ -18,11 +18,25 @@ public class Visitor : MonoBehaviour
     int stopsLeft, buys;
     ProductionBuilding target;
     Animator anim;
+    int lastInteractFrame = -1;
 
-    void Awake() { anim = GetComponentInChildren<Animator>(); }
+    void Awake()
+    {
+        anim = GetComponentInChildren<Animator>();
+        if (GetComponentInChildren<Collider>() == null)
+        {
+            var col = gameObject.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.35f, 0f);
+            col.size = new Vector3(0.6f, 0.75f, 0.6f);
+            col.isTrigger = true;
+        }
+    }
 
     void Start()
     {
+        var p = transform.position;
+        p.y = GroundSampler.SampleY(p.x, p.z, p.y);
+        transform.position = p;
         stopsLeft = Random.Range(2, 4);
         buys = Random.value < 0.3f ? 0 : 2; // 30% cuma jalan-jalan
         timer = Random.Range(0.2f, 1f);
@@ -118,7 +132,7 @@ public class Visitor : MonoBehaviour
     void GoLeave()
     {
         var gate = Gate.Nearest(transform.position);
-        if (gate == null) { Destroy(gameObject); return; }
+        if (gate == null) { if (Application.isPlaying) Destroy(gameObject); return; }
         WalkTo(gate.transform.position, Phase.Leaving);
     }
 
@@ -146,9 +160,35 @@ public class Visitor : MonoBehaviour
             return;
         }
 
-        transform.position += to.normalized * speed * Time.deltaTime;
+        float rainMult = MarketEventManager.Instance != null && MarketEventManager.Instance.IsRainActive ? 0.85f : 1f;
+        float moveSpeed = speed * BuildingEffects.GetVisitorSpeedMultiplier() * rainMult;
+        if (GridManager.Instance != null)
+        {
+            var curCell = GridManager.Instance.ClosestCell(transform.position);
+            if (GridManager.Instance.IsPath(curCell.x, curCell.y)) moveSpeed *= 1.35f;
+        }
+        transform.position += to.normalized * moveSpeed * Time.deltaTime;
+        var pos = transform.position;
+        pos.y = GroundSampler.SampleY(pos.x, pos.z, pos.y);
+        transform.position = pos;
         var look = Quaternion.LookRotation(to.normalized);
         transform.rotation = Quaternion.Slerp(transform.rotation, look, 8f * Time.deltaTime);
+    }
+
+    void OnMouseDown() => Interact();
+
+    public void Interact()
+    {
+        if (lastInteractFrame == Time.frameCount) return;
+        lastInteractFrame = Time.frameCount;
+        if (HudUI.Paused || HudUI.CatalogOpen || PasarBookUI.IsOpen) return;
+        if (BuildingPlacer.Instance != null && (BuildingPlacer.Instance.Busy || BuildingPlacer.Instance.Cleaning)) return;
+        if (SpiritSpeechBubbleUI.Instance == null) return;
+        bool isLeluhur = desiredItem == "Sesaji Bunga";
+        SpiritSpeechBubbleUI.Instance.Show(transform, SpiritSpeechBubbleUI.RandomLine(isLeluhur));
+        if (SpiritSpeechBubbleUI.Instance.TryGrantClickReward(CurrencyManager.Instance, Time.unscaledTime))
+            FloatingText.Show(transform.position + Vector3.up * 2.0f, "+2");
+        GameplayEvents.EmitSpiritInteracted(isLeluhur ? "RohLeluhur" : "RohPedagang");
     }
 
     void Arrive()
@@ -164,12 +204,24 @@ public class Visitor : MonoBehaviour
     {
         if (target != null && target.TryTakeItem())
         {
-            int reward = Random.Range(target.rewardMin, target.rewardMax + 1);   // nilainya ikut aset yang dibeli
+            int baseReward = Random.Range(target.rewardMin, target.rewardMax + 1);
+            float upgradeMult = target.RewardMultiplier;
+            float appealMult = 1f;
+            if (MarketState.Instance != null && GridManager.Instance != null)
+            {
+                var cell = GridManager.Instance.CellOf(target);
+                if (cell.x >= 0) appealMult = MarketState.Instance.RewardMultiplierForCell(cell);
+            }
+            float todReward = TimeOfDayController.Instance != null ? TimeOfDayController.Instance.GetRewardModifier() : 1f;
+            float festReward = MarketEventManager.Instance != null && MarketEventManager.Instance.IsFestivalActive ? 1.25f : 1f;
+            int reward = Mathf.Max(1, Mathf.RoundToInt(baseReward * upgradeMult * appealMult * todReward * festReward));
             if (CurrencyManager.Instance != null)
             {
                 CurrencyManager.Instance.Earn(reward);
                 CurrencyManager.Instance.Served++;
             }
+            GameplayEvents.EmitVisitorServed(target.itemName, target.itemType, reward, CurrencyManager.Instance != null ? CurrencyManager.Instance.Served : 1);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(SfxId.Purchase);
             FloatingText.Show(target.transform.position + Vector3.up * 1.6f, "+" + reward);
             buys--;
         }
@@ -184,9 +236,11 @@ public class Visitor : MonoBehaviour
         timer = 0.3f;
     }
 
-    void MissedSale()
+    public void MissedSale()
     {
-        if (CurrencyManager.Instance != null) CurrencyManager.Instance.AddReputation(-5);
+        bool applyPenalty = MarketState.Instance == null || MarketState.Instance.ShouldApplyMissedSalePenalty();
+        if (applyPenalty && CurrencyManager.Instance != null)
+            CurrencyManager.Instance.AddReputation(-5);
         GoLeave();
     }
 }

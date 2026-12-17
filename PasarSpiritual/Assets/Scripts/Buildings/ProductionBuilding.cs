@@ -34,13 +34,16 @@ public class ProductionBuilding : Building
 
     void Update()
     {
+        if (GameSession.Instance != null && !GameSession.Instance.Started) return;
         if (stock >= maxStack) return;
-        timer += Time.deltaTime;
+        float todMult = TimeOfDayController.Instance != null ? TimeOfDayController.Instance.GetProductionModifier() : 1f;
+        timer += Time.deltaTime * BuildingEffects.GetProductionSpeedMultiplier(transform.position) * todMult;
         if (timer >= EffectiveProductionTime)
         {
             timer = 0f;
             stock++;
             SyncStockVisuals();
+            GameplayEvents.EmitItemProduced(itemType, itemName, stock);
         }
     }
 
@@ -58,6 +61,7 @@ public class ProductionBuilding : Building
         if (!cm.Spend(UpgradeCost)) return false;
         level++;
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(SfxId.Upgrade);
+        GameplayEvents.EmitStallUpgraded(buildingId, itemName, level);
         return true;
     }
 

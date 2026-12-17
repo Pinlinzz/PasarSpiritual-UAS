@@ -1,0 +1,30 @@
+{
+  "ambient": [
+    "Pasar ini terasa jauh lebih hidup malam ini.",
+    "Cahaya lentera menuntun langkah para pengelana.",
+    "Harum dupa dan bunga sedap malam menenangkan hati.",
+    "Sudah lama lembah ini tidak seramai sekarang."
+  ],
+  "npcChatter": [
+    {
+      "speakerA": "Sudah mampir ke Stand Sesaji?",
+      "speakerB": "Sudah! Aromanya hangat sekali."
+    },
+    {
+      "speakerA": "Kabut di pinggir lembah mulai menipis ya.",
+      "speakerB": "Iya, berkat lentera pasar yang kembali menyala!"
+    },
+    {
+      "speakerA": "Kain batik di sini halus sekali tenunannya.",
+      "speakerB": "Betul, aku ingin membawanya pulang ke desaku."
+    },
+    {
+      "speakerA": "Hati-hati kalau malam tiba, tetap dekat lentera.",
+      "speakerB": "Tenang, ada Menara Kentongan yang menjaga pasar."
+    }
+  ],
+  "questEvent": [
+    "Lentera Terakhir bersinar lebih terang!",
+    "Para roh menyambut perkembangan pasar ini."
+  ]
+}

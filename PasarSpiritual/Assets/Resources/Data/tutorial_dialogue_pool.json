@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "defaultBubbleDuration": 4.0,
+  "entries": [
+    {
+      "id": "tut_kitsune_roh_greeting",
+      "conversationType": "npc_to_npc",
+      "speakerPrimary": "kitsune",
+      "speakerSecondary": "roh_leluhur",
+      "triggerContext": "proximity_encounter",
+      "conditions": {
+        "dayPhases": ["Pagi", "Siang", "Senja", "Malam"],
+        "minMarketLevel": 1,
+        "maxMarketLevel": 10
+      },
+      "cooldownSeconds": 12.0,
+      "priority": 90,
+      "weight": 1.0,
+      "bubbleDurationSeconds": 4.0,
+      "lines": [
+        {
+          "speaker": "primary",
+          "text": "Selamat datang di Lembah Suci, Roh Leluhur.",
+          "delayOffsetSeconds": 0.0
+        },
+        {
+          "speaker": "secondary",
+          "text": "Harum bunga sesaji di pasar ini menenangkan hati.",
+          "delayOffsetSeconds": 0.6
+        }
+      ]
+    },
+    {
+      "id": "tut_roh_post_purchase",
+      "conversationType": "shopper_reaction",
+      "speakerPrimary": "roh_leluhur",
+      "speakerSecondary": null,
+      "triggerContext": "post_purchase",
+      "conditions": {
+        "dayPhases": ["Pagi", "Siang", "Senja", "Malam"]
+      },
+      "cooldownSeconds": 8.0,
+      "priority": 80,
+      "weight": 1.0,
+      "bubbleDurationSeconds": 3.5,
+      "lines": [
+        {
+          "speaker": "primary",
+          "text": "Sesaji ini sangat segar. Terima kasih, penjaga pasar!",
+          "delayOffsetSeconds": 0.0
+        }
+      ]
+    }
+  ]
+}

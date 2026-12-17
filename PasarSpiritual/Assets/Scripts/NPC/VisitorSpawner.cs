@@ -17,12 +17,18 @@ public class VisitorSpawner : MonoBehaviour
         if (MarketState.Instance != null && !MarketState.Instance.IsOpen) return;
 
         timer += Time.deltaTime;
-        if (timer >= spawnInterval && alive < maxConcurrent && visitorPrefabs.Length > 0)
+        int lv = CurrencyManager.Instance != null ? CurrencyManager.Instance.MarketLevel : 1;
+        int todBonus = TimeOfDayController.Instance != null ? TimeOfDayController.Instance.GetVisitorFlowModifier() : 0;
+        int festBonus = MarketEventManager.Instance != null && MarketEventManager.Instance.IsFestivalActive ? 3 : 0;
+        int progBonus = MarketEventManager.GetProgressiveMaxConcurrentBonus(lv);
+        int effectiveMax = Mathf.Max(2, maxConcurrent + BuildingEffects.GetExtraVisitorCapacity() + todBonus + festBonus + progBonus);
+        float effectiveInterval = Mathf.Max(2.2f, spawnInterval - MarketEventManager.GetProgressiveSpawnIntervalReduction(lv));
+        if (timer >= effectiveInterval && alive < effectiveMax && visitorPrefabs.Length > 0)
         {
             timer = 0f;
             var prefab = visitorPrefabs[Random.Range(0, visitorPrefabs.Length)];
-            var spawnPos = Gate.SpawnPoint();
-            if (spawnPos == Vector3.zero) spawnPos = spawnPoint;
+            if (!Gate.TryGetSpawnPoint(out var spawnPos)) spawnPos = spawnPoint;
+            spawnPos.y = GroundSampler.SampleY(spawnPos.x, spawnPos.z, spawnPos.y);
             var go = Instantiate(prefab, spawnPos, Quaternion.identity);
             var v = go.GetComponent<Visitor>();
             if (v) v.desiredItem = RandomItem();

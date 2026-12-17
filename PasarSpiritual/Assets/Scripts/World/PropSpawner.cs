@@ -22,10 +22,19 @@ public class PropSpawner : MonoBehaviour
         else running = true;
     }
 
+    public int EffectiveMaxWild
+    {
+        get
+        {
+            int tier = CurrencyManager.Instance != null ? CurrencyManager.Instance.ExpansionTier : 0;
+            return maxWild + 3 * tier;
+        }
+    }
+
     void Update()
     {
         if (!running || GameSession.Instance == null || !GameSession.Instance.Started) return;
-        if (TerrainProp.All.Count >= maxWild) return;
+        if (TerrainProp.All.Count >= EffectiveMaxWild) return;
 
         timer -= Time.deltaTime;
         if (timer > 0f) return;

@@ -8,6 +8,12 @@ public class CurrencyManager : MonoBehaviour
     public int winEnergy = 100;
     public int Energy { get; private set; }
 
+    public int startWood = 20;
+    public int startStone = 15;
+    public int Wood { get; private set; }
+    public int Stone { get; private set; }
+    public int WarehouseBonus { get; private set; }
+
     public int startReputation = 100;
     public int Reputation { get; private set; }
     public int milestone { get; private set; } = 1;
@@ -17,17 +23,128 @@ public class CurrencyManager : MonoBehaviour
     public int XpToNextLevel => 50 * MarketLevel;
 
     public bool Won { get; private set; }
+    public bool CampaignWon { get; private set; }
     public bool Lost { get; private set; }
+
+    public const float LoseGraceDuration = 15f;
+    public bool LoseGraceActive { get; private set; }
+    public float LoseGraceRemaining { get; private set; }
+
+    public struct ExpansionRequirement
+    {
+        public int tier;
+        public int energy;
+        public int wood;
+        public int stone;
+        public int minLevel;
+        public int minAppeal;
+    }
+
+    static readonly ExpansionRequirement[] ExpansionTiers =
+    {
+        new ExpansionRequirement { tier = 1, energy = 60,  wood = 10, stone = 8,  minLevel = 1, minAppeal = 0  },
+        new ExpansionRequirement { tier = 2, energy = 95,  wood = 15, stone = 12, minLevel = 2, minAppeal = 15 },
+        new ExpansionRequirement { tier = 3, energy = 135, wood = 20, stone = 18, minLevel = 3, minAppeal = 35 },
+        new ExpansionRequirement { tier = 4, energy = 175, wood = 25, stone = 22, minLevel = 4, minAppeal = 60 },
+        new ExpansionRequirement { tier = 5, energy = 210, wood = 28, stone = 28, minLevel = 5, minAppeal = 90 }
+    };
+
+    public int ExpansionTier
+    {
+        get
+        {
+            var gm = GridManager.Instance;
+            return gm != null ? Mathf.Clamp((gm.gridWidth - 10) / 2, 0, ExpansionTiers.Length) : 0;
+        }
+    }
+
+    public int WoodCapacity => 60 + 20 * ExpansionTier + WarehouseBonus;
+    public int StoneCapacity => 60 + 20 * ExpansionTier + WarehouseBonus;
+
+    public static ExpansionRequirement GetExpansionRequirementForTier(int tierIndexZeroBased)
+        => ExpansionTiers[Mathf.Clamp(tierIndexZeroBased, 0, ExpansionTiers.Length - 1)];
+
+    public bool TryGetNextExpansionRequirement(out ExpansionRequirement req)
+    {
+        int t = ExpansionTier;
+        if (t >= ExpansionTiers.Length)
+        {
+            req = default;
+            return false;
+        }
+        req = ExpansionTiers[t];
+        return true;
+    }
 
     void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
+        InitForTest();
+    }
+
+    public void InitForTest()
+    {
         Instance = this;
         Energy = startEnergy;
+        Wood = Mathf.Clamp(startWood, 0, WoodCapacity);
+        Stone = Mathf.Clamp(startStone, 0, StoneCapacity);
         Reputation = startReputation;
+        Won = false;
+        CampaignWon = false;
+        Lost = false;
+        LoseGraceActive = false;
+        LoseGraceRemaining = 0f;
+    }
+
+    public void RecalculateWarehouseBonus()
+    {
+        int bonus = 0;
+        foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
+        {
+            if (b == null || !b.placed || string.IsNullOrEmpty(b.buildingId)) continue;
+            if (b.buildingId.Contains("Hut")) bonus += 15;
+            else if (b.buildingId.Contains("Rumah Joglo")) bonus += 25;
+        }
+        WarehouseBonus = bonus;
+        Wood = Mathf.Min(Wood, WoodCapacity);
+        Stone = Mathf.Min(Stone, StoneCapacity);
     }
 
     public bool CanAfford(int cost) => Energy >= cost;
+
+    public bool CanAfford(int energyCost, int woodCost, int stoneCost)
+        => Energy >= energyCost && Wood >= woodCost && Stone >= stoneCost;
+
+    public int AddWood(int amount)
+    {
+        if (amount <= 0) return 0;
+        int before = Wood;
+        Wood = Mathf.Clamp(Wood + amount, 0, WoodCapacity);
+        int added = Wood - before;
+        if (added > 0) GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
+        return added;
+    }
+
+    public int AddStone(int amount)
+    {
+        if (amount <= 0) return 0;
+        int before = Stone;
+        Stone = Mathf.Clamp(Stone + amount, 0, StoneCapacity);
+        int added = Stone - before;
+        if (added > 0) GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
+        return added;
+    }
+
+    public bool SpendResources(int energyCost, int woodCost, int stoneCost)
+    {
+        if (!CanAfford(energyCost, woodCost, stoneCost)) return false;
+        Energy -= Mathf.Max(0, energyCost);
+        Wood -= Mathf.Max(0, woodCost);
+        Stone -= Mathf.Max(0, stoneCost);
+        GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
+        CheckLose();
+        return true;
+    }
 
     public void AddReputation(int delta)
     {
@@ -66,33 +183,101 @@ public class CurrencyManager : MonoBehaviour
     {
         if (Energy < cost) return false;
         Energy -= cost;
+        GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
         CheckLose();
         return true;
     }
 
-    // kalah kalau energi habis dan tidak ada bangunan produksi yang bisa memulihkan
+    // Lentera Meredup 15s grace window saat Energi habis
     void CheckLose()
     {
-        if (Won || Lost || Energy > 0) return;
-        if (FindObjectOfType<ProductionBuilding>() != null) return;
-        Lost = true;
-        Debug.Log("LOSE! Energi spiritual habis");
+        if (Won || CampaignWon || Lost || Energy > 0) return;
+        if (!LoseGraceActive)
+        {
+            LoseGraceActive = true;
+            LoseGraceRemaining = LoseGraceDuration;
+        }
+    }
+
+    void Update()
+    {
+        if (GameSession.Instance != null && !GameSession.Instance.Started) return;
+        if (HudUI.Paused) return;
+        TickLoseGrace(Time.deltaTime);
+        EvaluateCampaignVictory();
+    }
+
+    public void TickLoseGrace(float deltaTime)
+    {
+        if (Won || CampaignWon || Lost) return;
+        if (Energy > 0)
+        {
+            if (LoseGraceActive)
+            {
+                LoseGraceActive = false;
+                LoseGraceRemaining = 0f;
+            }
+            return;
+        }
+
+        if (!LoseGraceActive)
+        {
+            LoseGraceActive = true;
+            LoseGraceRemaining = LoseGraceDuration;
+            return;
+        }
+
+        LoseGraceRemaining = Mathf.Max(0f, LoseGraceRemaining - Mathf.Max(0f, deltaTime));
+        if (LoseGraceRemaining <= 0f)
+        {
+            LoseGraceActive = false;
+            Lost = true;
+            Debug.Log("LOSE! Lentera terakhir padam setelah 15 detik tanpa Energi.");
+        }
+    }
+
+    public void EvaluateCampaignVictory()
+    {
+        if (CampaignWon || Lost) return;
+        var gm = GridManager.Instance;
+        var qm = QuestManager.Instance;
+        if (gm == null || qm == null) return;
+        if (gm.FullyExpanded && qm.IsCompleted("q_ch5_1"))
+            TriggerCampaignVictory();
+    }
+
+    public void TriggerCampaignVictory()
+    {
+        if (CampaignWon) return;
+        CampaignWon = true;
+        LoseGraceActive = false;
+        LoseGraceRemaining = 0f;
+        Debug.Log("CAMPAIGN WIN! Kabut kelupaan sirna dan Lentera Abadi menyala!");
+        GameplayEvents.EmitCampaignWon();
     }
 
     public void Earn(int amount)
     {
         Energy += amount;
+        if (Energy > 0 && LoseGraceActive)
+        {
+            LoseGraceActive = false;
+            LoseGraceRemaining = 0f;
+        }
         AddXp(Mathf.Max(5, amount));
+        GameplayEvents.EmitResourcesChanged(Energy, Wood, Stone);
         if (!Won && Energy >= winEnergy)
         {
             Won = true;
             Debug.Log($"WIN! Energi Spiritual mencapai {Energy}");
+            GameplayEvents.EmitEnergyMilestoneReached(milestone, Energy, winEnergy);
         }
     }
 
     public void AddXp(int amount)
     {
         if (amount <= 0) return;
+        int prevLevel = MarketLevel;
         MarketXp += amount;
         while (MarketXp >= XpToNextLevel)
         {
@@ -100,16 +285,26 @@ public class CurrencyManager : MonoBehaviour
             MarketLevel++;
             Debug.Log($"[MarketLevel] Naik ke Lv {MarketLevel}!");
         }
+        if (MarketLevel > prevLevel)
+            GameplayEvents.EmitMarketLevelChanged(prevLevel, MarketLevel);
     }
 
-    public void LoadState(int energy, int reputation, int loadedMilestone, int served)
+    public void LoadState(int energy, int reputation, int loadedMilestone, int served, int marketLevel = 1, int marketXp = 0, int wood = 20, int stone = 15)
     {
         Energy = Mathf.Max(0, energy);
         Reputation = Mathf.Clamp(reputation, 0, 100);
         milestone = Mathf.Max(1, loadedMilestone);
         Served = Mathf.Max(0, served);
+        MarketLevel = Mathf.Max(1, marketLevel);
+        MarketXp = Mathf.Max(0, marketXp);
+        RecalculateWarehouseBonus();
+        Wood = Mathf.Clamp(wood, 0, WoodCapacity);
+        Stone = Mathf.Clamp(stone, 0, StoneCapacity);
         Won = false;
+        CampaignWon = false;
         Lost = false;
+        LoseGraceActive = false;
+        LoseGraceRemaining = 0f;
         winEnergy = Mathf.Max(TargetEnergy(), Energy + 100);
     }
 }

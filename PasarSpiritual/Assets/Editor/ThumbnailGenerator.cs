@@ -5,7 +5,12 @@ using UnityEngine;
 public static class ThumbnailGenerator
 {
     [MenuItem("PasarSpiritual/Generate Catalog Thumbnails")]
-    public static void GenerateAll()
+    public static void GenerateAll() => Generate(overwriteExisting: true);
+
+    [MenuItem("PasarSpiritual/Generate Missing Catalog Thumbnails")]
+    public static void GenerateMissing() => Generate(overwriteExisting: false);
+
+    static void Generate(bool overwriteExisting)
     {
         string outDir = "Assets/Resources/Thumbnails";
         Directory.CreateDirectory(outDir);
@@ -29,6 +34,10 @@ public static class ThumbnailGenerator
             foreach (var def in placer.catalog)
             {
                 if (def.prefab == null) continue;
+                string safe = def.label.Replace(" ", "_");
+                string targetPath = Path.Combine(outDir, safe + ".png");
+                if (!overwriteExisting && File.Exists(targetPath)) continue;
+
                 Texture2D tex = RenderPrefab(util, def.prefab, 128);
                 if (tex == null) continue;
 
@@ -36,8 +45,7 @@ public static class ThumbnailGenerator
                 Object.DestroyImmediate(tex);
                 if (png == null) continue;
 
-                string safe = def.label.Replace(" ", "_");
-                File.WriteAllBytes(Path.Combine(outDir, safe + ".png"), png);
+                File.WriteAllBytes(targetPath, png);
                 count++;
             }
         }
@@ -47,7 +55,7 @@ public static class ThumbnailGenerator
         }
 
         AssetDatabase.Refresh();
-        Debug.Log($"[ThumbnailGenerator] Generated {count} catalog thumbnails in {outDir}.");
+        Debug.Log($"[ThumbnailGenerator] Generated {count} catalog thumbnails in {outDir} (overwrite={overwriteExisting}).");
     }
 
     static Texture2D RenderPrefab(PreviewRenderUtility util, GameObject prefab, int size)

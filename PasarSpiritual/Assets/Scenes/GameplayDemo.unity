@@ -347,6 +347,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingPlacer
   catalog:
   - label: Warung kerajinan
+    labelEn: 
     prefab: {fileID: 6162957855695388290, guid: bb5b444ce7848fc43ad70af2c9a1d055, type: 3}
     cost: 25
     scale: 1
@@ -356,7 +357,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 6
     rewardMax: 11
+    appealBonus: -1
+    unlockLevel: 1
   - label: Pendopo
+    labelEn: 
     prefab: {fileID: 9028733761318815669, guid: 17594dd2b9b6b934eb831b13fa9ea80a, type: 3}
     cost: 35
     scale: 1
@@ -366,7 +370,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Monumen Teleport Pengunjung
+    labelEn: 
     prefab: {fileID: 671314615999808703, guid: c1490612435e94541b1054bf6c9ccd1b, type: 3}
     cost: 35
     scale: 1
@@ -376,7 +383,10 @@ MonoBehaviour:
     gate: 1
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Gazebo
+    labelEn: 
     prefab: {fileID: 1316330590771970989, guid: f74ebf6e65e025048969572b85f83651, type: 3}
     cost: 25
     scale: 1
@@ -386,7 +396,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Hut
+    labelEn: 
     prefab: {fileID: 5607373287320378730, guid: bd4015c35a1a7bf4e98faf80da8e9c5d, type: 3}
     cost: 25
     scale: 1
@@ -396,7 +409,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Stand Sesaji
+    labelEn: 
     prefab: {fileID: 4014257301096747587, guid: ec2280817cf6a7b48a321b5cbc394771, type: 3}
     cost: 15
     scale: 1
@@ -406,7 +422,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Cart
+    labelEn: 
     prefab: {fileID: 4259985196998571228, guid: bd9739bb7d1dd174694098ab45cd993c, type: 3}
     cost: 10
     scale: 1
@@ -416,7 +435,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Sumur
+    labelEn: 
     prefab: {fileID: 7961339825023713107, guid: b2b4a69fb787e7d4dadbf9a8b8869133, type: 3}
     cost: 10
     scale: 1
@@ -426,7 +448,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Lampu Jalan
+    labelEn: 
     prefab: {fileID: 1305384402900344058, guid: 78e7bbdfa57f1ec4683f5eb81511b1ab, type: 3}
     cost: 8
     scale: 1
@@ -436,7 +461,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Warung Dupa
+    labelEn: 
     prefab: {fileID: 558935149360688811, guid: ef58db5a2a80d45439a9b3f5dc84fa9d, type: 3}
     cost: 20
     scale: 1
@@ -446,9 +474,12 @@ MonoBehaviour:
     gate: 0
     rewardMin: 4
     rewardMax: 8
+    appealBonus: -1
+    unlockLevel: 1
   - label: Path Batu
+    labelEn: 
     prefab: {fileID: 861974616682505452, guid: ed66f817df0065546befc683b99f8bc1, type: 3}
-    cost: 5
+    cost: 3
     scale: 1
     production: 0
     item: 
@@ -456,7 +487,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+    appealBonus: -1
+    unlockLevel: 1
   - label: Lampion Gantung
+    labelEn: 
     prefab: {fileID: 4888359233156980090, guid: 4f80609b50919b0419bdec5d99e1bf67, type: 3}
     cost: 12
     scale: 1
@@ -466,7 +500,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+    appealBonus: -1
+    unlockLevel: 1
   - label: Kolam Air
+    labelEn: 
     prefab: {fileID: 7436882853564578496, guid: b1884b0c6f206494990be725a9a5f0be, type: 3}
     cost: 18
     scale: 1
@@ -476,7 +513,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 0
     rewardMax: 0
+    appealBonus: -1
+    unlockLevel: 1
   - label: Menara Kentongan
+    labelEn: 
     prefab: {fileID: 3955470102730265293, guid: b6875568e10ad1f4e9523fff17cd35db, type: 3}
     cost: 30
     scale: 1
@@ -486,7 +526,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Rumah Joglo
+    labelEn: 
     prefab: {fileID: 4375869244939277840, guid: 604869a21bc8c494c9f8631df94d1b9a, type: 3}
     cost: 35
     scale: 1
@@ -496,7 +539,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Pendopo Agung
+    labelEn: 
     prefab: {fileID: 6219469021511568959, guid: f097332898a9cde40899330eaaf03a6b, type: 3}
     cost: 45
     scale: 1
@@ -506,7 +552,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Wooden Bridge
+    labelEn: 
     prefab: {fileID: 3288705309237817238, guid: 20ccf032d84561f489f4190fb9963739, type: 3}
     cost: 20
     scale: 1
@@ -516,9 +565,12 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Water Canal
+    labelEn: 
     prefab: {fileID: 6553259782830912606, guid: 87beecf34b08e254fa07a0c62b163d43, type: 3}
-    cost: 10
+    cost: 5
     scale: 1
     production: 0
     item: 
@@ -526,7 +578,10 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
   - label: Floating Lantern
+    labelEn: 
     prefab: {fileID: 5310026669837478494, guid: 86d5452264eb8374085bf306c641070f, type: 3}
     cost: 12
     scale: 1
@@ -536,6 +591,138 @@ MonoBehaviour:
     gate: 0
     rewardMin: 3
     rewardMax: 7
+    appealBonus: -1
+    unlockLevel: 1
+  - label: Rumput Tinggi
+    labelEn: Tall Grass
+    prefab: {fileID: 6547369495373925226, guid: bbf9c0e45a9e7f741919ca7f5fe4466a, type: 3}
+    cost: 3
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 0
+    unlockLevel: 1
+  - label: Semak Bunga
+    labelEn: Flower Bush
+    prefab: {fileID: 3779520142751465658, guid: 5e39c7610b257c642ab646a5ba13fa7a, type: 3}
+    cost: 6
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 3
+    unlockLevel: 1
+  - label: Batu Lembah
+    labelEn: Valley Rocks
+    prefab: {fileID: 6064078848573691475, guid: ad87a326f23991549bcb5b3973deba87, type: 3}
+    cost: 6
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 0
+    unlockLevel: 1
+  - label: Rumpun Bambu
+    labelEn: Bamboo Cluster
+    prefab: {fileID: 6698031720222840913, guid: ce58f091f7000ba468d530df233979f7, type: 3}
+    cost: 12
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 6
+    unlockLevel: 2
+  - label: Pohon Lembah
+    labelEn: Valley Tree
+    prefab: {fileID: 7673413961444424892, guid: b2917af0c2da12146bb1936fe899302c, type: 3}
+    cost: 14
+    scale: 1
+    production: 0
+    item: 
+    kind: Nature
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 6
+    unlockLevel: 2
+  - label: Bangku Roh
+    labelEn: Spirit Bench
+    prefab: {fileID: 1624509407753776488, guid: 624c97e18b2b8274b8e0b626395625c9, type: 3}
+    cost: 10
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 5
+    unlockLevel: 1
+  - label: Papan Petunjuk
+    labelEn: Valley Signpost
+    prefab: {fileID: 4965453893972502757, guid: 7c5acb93611db1e4f920a9e06dbb2fd6, type: 3}
+    cost: 12
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 6
+    unlockLevel: 2
+  - label: Jembatan Kayu Modular
+    labelEn: Modular Wooden Bridge
+    prefab: {fileID: 7737860416575753846, guid: fa8bbcdfa49e17b42bcffca10d6d5d4e, type: 3}
+    cost: 22
+    scale: 1
+    production: 0
+    item: 
+    kind: Jalan
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 5
+    unlockLevel: 2
+  - label: Gerbang Suci
+    labelEn: Sacred Gate
+    prefab: {fileID: 5715014890735130410, guid: f976ef8b5f5bbee4aaf804fc6a1ab1f5, type: 3}
+    cost: 40
+    scale: 1
+    production: 0
+    item: 
+    kind: Essential
+    gate: 1
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 15
+    unlockLevel: 3
+  - label: Pendopo Leluhur
+    labelEn: Ancestor Pavilion
+    prefab: {fileID: 5775115234676747293, guid: 4184b83936cc1cf44821168fe5f7067c, type: 3}
+    cost: 50
+    scale: 1
+    production: 0
+    item: 
+    kind: Dekoratif
+    gate: 0
+    rewardMin: 0
+    rewardMax: 0
+    appealBonus: 22
+    unlockLevel: 4
   validColor: {r: 0.2, g: 1, b: 0.3, a: 1}
   invalidColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   Cleaning: 0
@@ -789,6 +976,7 @@ MonoBehaviour:
   tileSize: 2
   maxWidth: 20
   maxHeight: 20
+  worldOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &1285380248
 Transform:
   m_ObjectHideFlags: 0
@@ -1095,6 +1283,8 @@ MonoBehaviour:
   - {fileID: 1943148216915108650, guid: d1b392c109df8a845b9766ef9661d33f, type: 3}
   - {fileID: 1963938408805495186, guid: b7eb78aafcc3f8d45a393c1df48bd883, type: 3}
   - {fileID: 2170917376396899417, guid: 0b3cc6358a39d554ab3b0a03e24cb30b, type: 3}
+  - {fileID: 5687486842097310142, guid: c01a72ef95e5fd44f8b4fe47943e0e62, type: 3}
+  - {fileID: 2713043083890307035, guid: 063d69e420aff644f85b31cdf392f460, type: 3}
   spawnPoint: {x: 0, y: 0, z: -11}
   spawnInterval: 6
   maxConcurrent: 6
@@ -1170,6 +1360,161 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 20dfa23a9e9914644adc51325ebaed4b, type: 3}
+--- !u!1 &2052040596
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2052040598}
+  - component: {fileID: 2052040597}
+  m_Layer: 0
+  m_Name: LivingWorldManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2052040597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052040596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2704a610f6c70b7419e75c8cee2638de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LivingWorldManager
+  kitsunePrefab: {fileID: 6726614777517446901, guid: f195a15a522fd044695a3b7c6de6153d, type: 3}
+  kodamaPrefab: {fileID: 2095281019784401834, guid: fd57df04ab2c60040a08434441a8c4d6, type: 3}
+  koiOrangeWhitePrefab: {fileID: 5571408675257795773, guid: e32b9356e3bc42d448f938c03d4c6893, type: 3}
+  koiGoldenPrefab: {fileID: 1365736104170214574, guid: 60669472ba8e37b46bf0b0c586c45549, type: 3}
+  frogPrefab: {fileID: 6730959554129562084, guid: 0ea572b6bb30467489a0773a552f7edf, type: 3}
+  tanukiPrefab: {fileID: 862367821177039000, guid: 30de8ec2e458f1041b133ea9d27c42d6, type: 3}
+  maxKitsune: 1
+  maxKodama: 2
+  maxTanuki: 2
+  maxFrogs: 3
+  maxKoiPerPond: 2
+--- !u!4 &2052040598
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2052040596}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2076528501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2076528507}
+  - component: {fileID: 2076528506}
+  - component: {fileID: 2076528505}
+  - component: {fileID: 2076528504}
+  - component: {fileID: 2076528503}
+  - component: {fileID: 2076528502}
+  m_Layer: 0
+  m_Name: StorySystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2076528502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076528501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd2d3150bfae71846ad1ccd755e66e32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryDialogueUI
+--- !u!114 &2076528503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076528501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f7a43b736d01274abbb669448b3c393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestTrackerUI
+--- !u!114 &2076528504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076528501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e108cab0454ee7e42b4507816447dc30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastLanternCampaign
+  serializedChapters: []
+  serializedQuests: []
+--- !u!114 &2076528505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076528501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 224d9a1eaf7fee94ab0b603081f5a19a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StoryManager
+  chapters: []
+--- !u!114 &2076528506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076528501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24f9f55ee8d0812408d770676710dc5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestManager
+  questCatalog: []
+--- !u!4 &2076528507
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076528501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1188,3 +1533,5 @@ SceneRoots:
   - {fileID: 734100513}
   - {fileID: 1510525998}
   - {fileID: 948304468}
+  - {fileID: 2052040598}
+  - {fileID: 2076528507}
