@@ -4,7 +4,6 @@
 1. Open Unity Hub
 2. New Project → 3D (URP optional)
 3. Name: `PasarSpiritual`
-4. Location: `C:/Users/Vincent/IT Project/GameDev/PasarSpiritual`
 
 ## 2. Import Scripts
 Files sudah ada di `Assets/Scripts/`:
