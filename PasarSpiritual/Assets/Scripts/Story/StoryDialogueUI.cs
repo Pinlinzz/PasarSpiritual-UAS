@@ -11,6 +11,7 @@ public class StoryDialogueUI : MonoBehaviour
     public static StoryDialogueUI Instance { get; private set; }
 
     RectTransform modalRt;
+    RawImage kitsunePortrait;
     Text speakerText;
     Text bodyText;
     Text btnText;
@@ -58,6 +59,13 @@ public class StoryDialogueUI : MonoBehaviour
         pageIndex = 0;
         speakerText.text = string.IsNullOrEmpty(speaker) ? "Penjaga Pasar" : speaker;
         RenderPage();
+        bool showKitsune = speaker == FormatSpeaker("kitsune") ||
+            string.Equals(speaker, "Kitsune", System.StringComparison.OrdinalIgnoreCase);
+        if (showKitsune && !kitsunePortrait.texture)
+            kitsunePortrait.texture = Resources.Load<Texture2D>("KitsunePortrait");
+        showKitsune &= kitsunePortrait.texture != null;
+        kitsunePortrait.gameObject.SetActive(showKitsune);
+        modalRt.anchoredPosition = new Vector2(showKitsune ? 100f : 0f, 118f);
         modalRt.gameObject.SetActive(true);
     }
 
@@ -97,6 +105,10 @@ public class StoryDialogueUI : MonoBehaviour
         modalRt = UIKit.Anchored((RectTransform)canvas.transform, "story-dialogue",
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 118f), new Vector2(580f, 156f));
         UIKit.Plate(modalRt, "plate", 580, 156, 0, 0, 0.92f).transform.SetAsFirstSibling();
+
+        kitsunePortrait = UIKit.Node(modalRt, "Kitsune", 224, 224, -212, -68)
+            .gameObject.AddComponent<RawImage>();
+        kitsunePortrait.raycastTarget = false;
 
         speakerText = UIKit.Label(modalRt, "Kitsune", 14, UIKit.Accent, 20, 14, 460, TextAnchor.UpperLeft, true);
         bodyText = UIKit.Label(modalRt, "", 13, UIKit.Text, 20, 42, 540);
