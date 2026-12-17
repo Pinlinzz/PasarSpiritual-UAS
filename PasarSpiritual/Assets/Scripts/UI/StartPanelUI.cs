@@ -29,6 +29,7 @@ public class StartPanelUI : MonoBehaviour
 
         UIKit.Panorama(root);
         UIKit.Fullscreen(root, "Dusk", UIKit.Ground, .42f);
+        WayangPrologue.Create(root);
         var modal = UIKit.Anchored(root, "intro-modal", new Vector2(.31f,.5f),
             Vector2.one * .5f, Vector2.zero, new Vector2(650, 676));
         UIKit.Frame(modal, 650, 676);
@@ -95,6 +96,7 @@ public class StartPanelUI : MonoBehaviour
     {
         if (GameSession.Instance != null) GameSession.Instance.Begin();
         hidden = true;
+        group.gameObject.SetActive(false);
         group.alpha = 0f;
         group.blocksRaycasts = false;
     }
