@@ -90,4 +90,11 @@ public static class CodexUI
             labels[i].color = i == activeTab ? UIKit.Ground : UIKit.Text;
         }
     }
+
+    public static bool CloseIfOpen()
+    {
+        if (!(modalRoot && modalRoot.activeSelf)) return false;
+        modalRoot.SetActive(false);
+        return true;
+    }
 }

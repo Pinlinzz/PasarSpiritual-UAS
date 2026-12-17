@@ -150,4 +150,11 @@ public static class SettingsUI
         cg.blocksRaycasts = on;
         cg.interactable = on;
     }
+
+    public static bool CloseIfOpen()
+    {
+        if (!(panelRoot && panelRoot.GetComponent<CanvasGroup>().interactable)) return false;
+        SetOpen(panelRoot, false);
+        return true;
+    }
 }

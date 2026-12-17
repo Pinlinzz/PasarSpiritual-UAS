@@ -8,6 +8,7 @@ public class MainMenuUI : MonoBehaviour
 
     void LateUpdate()
     {
+        if (Input.GetKeyDown(KeyCode.Escape)) SettingsUI.CloseIfOpen();
         if (!menu) return;
         float aspect = (float)Screen.width / Mathf.Max(Screen.height, 1);
         float center = Mathf.Lerp(.5f, .245f, Mathf.InverseLerp(.6f, 1.2f, aspect));
