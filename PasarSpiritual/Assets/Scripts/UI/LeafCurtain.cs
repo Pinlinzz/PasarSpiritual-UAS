@@ -31,7 +31,7 @@ public sealed class LeafCurtain : MaskableGraphic
     {
         try
         {
-            yield return Animate(0, 1, .52f);
+            yield return Animate(0, 1, 1.05f);
             yield return null;
             if (begin == null)
             {
@@ -43,7 +43,7 @@ public sealed class LeafCurtain : MaskableGraphic
             // Keep Start and the first HUD layout behind the closed canopy.
             yield return null;
             yield return null;
-            yield return Animate(1, 0, .68f);
+            yield return Animate(1, 0, 1.35f);
         }
         finally
         {
@@ -108,7 +108,7 @@ public sealed class LeafCurtain : MaskableGraphic
         Vector2 Spine(float t) => stem + axis * t + normal * (width * .41f * Mathf.Sin(Mathf.PI*t));
         float Radius(float t) => width * 4 * t * (1-t);
         Color shadow = tint * new Color(.63f,.73f,.8f,1);
-        Color32 gold = new Color32(241,190,99,145);
+        Color32 vein = new Color32(96, 160, 123, 85);
         for (int j = 0; j < 16; j++)
         {
             float a = j / 16f, b = (j+1) / 16f;
@@ -116,15 +116,14 @@ public sealed class LeafCurtain : MaskableGraphic
             Vector2 left = normal * Radius(a), right = normal * Radius(b);
             Quad(mesh,p,q,q+right,p+left,tint);
             Quad(mesh,p-left,q-right,q,p,shadow);
-            Strip(mesh,p,q,normal * (width * .017f * (1-a)),gold);
-            Strip(mesh,p+left,q+right,normal * (width * .009f),gold);
+            Strip(mesh,p,q,normal * (width * .017f * (1-a)),vein);
         }
         for (int j = 1; j <= 5; j++)
         {
             float a = j * .135f, b = a + .17f;
             for (int sign = -1; sign <= 1; sign += 2)
                 Strip(mesh, Spine(a), Spine(b) + normal * (sign * Radius(b) * .86f),
-                    axis.normalized * (width * .009f), new Color32(209,185,104,80));
+                    axis.normalized * (width * .009f), new Color32(96, 160, 123, 45));
         }
     }
 
