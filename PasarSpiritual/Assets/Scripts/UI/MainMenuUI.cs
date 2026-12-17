@@ -1,9 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Main menu sesuai Figma "02 Main menu"
+
 public class MainMenuUI : MonoBehaviour
 {
+    RectTransform menu;
+
+    void LateUpdate()
+    {
+        if (!menu) return;
+        float aspect = (float)Screen.width / Mathf.Max(Screen.height, 1);
+        float center = Mathf.Lerp(.5f, .245f, Mathf.InverseLerp(.6f, 1.2f, aspect));
+        menu.anchorMin = menu.anchorMax = new Vector2(center, .5f);
+        menu.localScale = Vector3.one * Mathf.Min(1f, aspect * center * 3.1f);
+    }
+
     void Start()
     {
         UIKit.EnsureEventSystem();
@@ -20,59 +31,81 @@ public class MainMenuUI : MonoBehaviour
         go.AddComponent<GraphicRaycaster>();
         var root = (RectTransform)go.transform;
 
-        // Latar deep forest-night ala Oboro no Ichi
-        var oboroBg = new Color(0.055f, 0.082f, 0.063f, 0.92f);
-        var oboroGold = new Color(0.85f, 0.72f, 0.45f, 1f);
-        var oboroCream = new Color(0.88f, 0.85f, 0.76f, 1f);
-
-        UIKit.Fullscreen(root, "scrim", oboroBg, 0.92f);
-
-        var center = UIKit.Anchored(root, "menu-center", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, new Vector2(1200f, 700f));
-
-        UIKit.Label(center, "P A S A R   S P I R I T U A L", 56, oboroGold, 0, 40, 1200, TextAnchor.UpperCenter, true);
-        UIKit.Label(center, "-  Pasar Nusantara  -", 22, oboroGold, 200, 120, 800, TextAnchor.UpperCenter);
-
         SettingsUI.Apply();
+        var art = UIKit.Node(root, "Pasar malam", 0, 0, 0, 0);
+        UIKit.Stretch(art);
+        art.pivot = new Vector2(.25f, .5f);
+        var image = art.gameObject.AddComponent<RawImage>();
+        image.texture = Resources.Load<Texture2D>("Menu/Pasar");
+        image.raycastTarget = false;
+        var fit = art.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fit.aspectRatio = (float)image.texture.width / image.texture.height;
 
-        bool hasSave = SaveManager.HasValidSave();
-        string[] items = { "Mulai", "Lanjutkan", "Pengaturan", "Keluar" };
-        for (int i = 0; i < items.Length; i++)
+        menu = UIKit.Anchored(root, "Menu", new Vector2(.245f,.5f),
+            Vector2.one * .5f, Vector2.zero, new Vector2(700, 800));
+        var font = Resources.Load<Font>("Menu/Berkshire");
+        var gold = UIKit.Hex("FFC563");
+        var ivory = UIKit.Hex("FFF0C9");
+
+        void Title(string word, int size, float y, Color ink)
         {
-            float y = 240 + i * 76;
-            bool active = i == 0 || (i == 1 && hasSave);
-            var btn = UIKit.ClickArea(center, "menu-" + items[i], 400, 54, 400, y);
-            UIKit.Label(btn.transform, items[i], 28, i == 0 ? oboroGold : (active ? oboroCream : UIKit.Faint), 0, 8, 400, TextAnchor.UpperCenter);
+            var line = UIKit.Label(menu, word, size, ink, 0, y, 700, TextAnchor.MiddleCenter);
+            line.font = font;
+            var shadow = line.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = UIKit.Hex("572C20");
+            shadow.effectDistance = new Vector2(2,-5);
+        }
 
-            int idx = i;
-            btn.onClick.AddListener(() =>
+        Title("Pasar", 142, 0, ivory);
+        Title("Spiritual", 148, 126, gold);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            UIKit.Rect(menu, "Rule", 174, 2, side < 0 ? 144 : 382, 359, gold);
+            Diamond(menu, 350 + 21 * side, 360, 6, gold);
+        }
+        Diamond(menu, 350, 360, 15, gold);
+
+        int row = 0;
+        void Action(string label, UnityEngine.Events.UnityAction callback)
+        {
+            bool primary = row == 0;
+            var button = UIKit.ClickArea(menu, label, 390, 82, 155, 418 + row++ * 94);
+            var text = UIKit.Label(button.transform, label, primary ? 43 : 37,
+                Color.white, 0, 0, 390, TextAnchor.MiddleCenter);
+            UIKit.Stretch(text.rectTransform);
+            text.font = font;
+            if (primary)
             {
-                if (idx == 0) GameFlow.Play();
-                else if (idx == 1) { if (hasSave) GameFlow.Play(); }
-                else if (idx == 3) GameFlow.Quit();
-                else SettingsUI.Open();
-            });
+                button.image.color = Color.white;
+                button.image.sprite = UIKit.Rounded;
+                button.image.type = Image.Type.Sliced;
+                text.color = UIKit.Hex("301D13");
+                Diamond(button.transform, 32, 41, 10, text.color);
+                Diamond(button.transform, 358, 41, 10, text.color);
+            }
+            else button.targetGraphic = text;
+
+            var colors = button.colors;
+            colors.normalColor = primary ? gold : ivory;
+            colors.highlightedColor = colors.selectedColor = primary ? ivory : gold;
+            colors.pressedColor = UIKit.Hex("EC9148");
+            button.colors = colors;
+            button.transition = Selectable.Transition.ColorTint;
+            button.onClick.AddListener(callback);
         }
 
-        UIKit.Label(root, "Tugas Game Development", 12, UIKit.Dim, 120, 1014, 400);
-
-        // fakta sesi, kanan bawah
-        string[,] facts = { { "Bangunan tersedia", "9" }, { "Roh Nusantara", "2 jenis" }, { "Durasi sesi", "10–15 menit" } };
-        for (int i = 0; i < facts.GetLength(0); i++)
-        {
-            float y = 700 + i * 46;
-            UIKit.Label(root, facts[i, 0], 15, UIKit.Faint, 1260, y, 300);
-            UIKit.Label(root, facts[i, 1], 15, UIKit.Text, 1620, y, 180, TextAnchor.UpperRight);
-            UIKit.Rect(root, "fact-rule", 540, 1, 1260, y + 30, UIKit.Rule);
-        }
-
-        UIKit.Label(root, "Energi awal", 13, UIKit.Faint, 1260, 876, 300);
-        UIKit.Label(root, "40", 40, UIKit.Text, 1260, 902, 80, TextAnchor.UpperLeft, true);
-        UIKit.Label(root, "→", 20, UIKit.Dim, 1330, 918, 36);
-        UIKit.Label(root, "100", 40, UIKit.Accent, 1372, 902, 120, TextAnchor.UpperLeft, true);
-        UIKit.Label(root, "target pasar berdiri", 13, UIKit.Muted, 1372, 952, 220);
-
-        // dibangun terakhir supaya panelnya menutupi tombol menu di belakangnya
+        if (SaveManager.HasValidSave()) Action("Lanjutkan", GameFlow.Play);
+        Action("Mulai", GameFlow.Play);
+        Action("Pengaturan", SettingsUI.Open);
+        Action("Keluar", GameFlow.Quit);
         SettingsUI.Build(root);
+    }
+
+    static void Diamond(Transform parent, float x, float y, float size, Color color)
+    {
+        var mark = UIKit.Rect(parent, "Diamond", size, size, x, y, color).rectTransform;
+        mark.pivot = Vector2.one * .5f;
+        mark.localRotation = Quaternion.Euler(0, 0, 45);
     }
 }
