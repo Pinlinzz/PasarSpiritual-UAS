@@ -42,7 +42,3 @@ cat ~/.unity-mcp/unity-mcp-status-*.json    # harapan: reloading:false, reason:r
 | Main Camera | (9, 20, -2.5), rot 60° — menghadap pusat grid |
 | TestBuilding (prefab) | root y=0, kubus anak +0.5 supaya duduk di tanah |
 
-## Project
-- Path: `C:/Users/Vincent/IT Project/GameDev/PasarSpiritual`
-- Unity: 6000.6.0f1 (Unity 6)
-- PRD: `C:/Users/Vincent/IT Project/LLM_Wiki/Tesint_LLM_Wiki/projects/GameDev-Pasar-Spiritual-PRD.md`
