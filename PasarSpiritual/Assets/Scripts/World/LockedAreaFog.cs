@@ -8,6 +8,16 @@ public class LockedAreaFog : MonoBehaviour
 
     readonly ParticleSystem[] emitters = new ParticleSystem[4];
     LineRenderer borderLine;
+    Material mist;
+
+    void OnEnable() => Camera.onPreCull += RequestDepth;
+    void OnDisable() => Camera.onPreCull -= RequestDepth;
+
+    static void RequestDepth(Camera camera)
+    {
+        if (camera.cameraType == CameraType.Game || camera.cameraType == CameraType.SceneView)
+            camera.depthTextureMode |= DepthTextureMode.Depth;
+    }
 
     void Start()
     {
@@ -18,6 +28,7 @@ public class LockedAreaFog : MonoBehaviour
 
     void OnDestroy()
     {
+        if (mist) Destroy(mist);
         if (GridManager.Instance != null)
             GridManager.Instance.OnGridExpanded -= RefreshFog;
     }
@@ -74,7 +85,15 @@ public class LockedAreaFog : MonoBehaviour
             shape.shapeType = ParticleSystemShapeType.Box;
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = new Material(Shader.Find("Sprites/Default"));
+            if (!mist) mist = new Material(Resources.Load<Shader>("MarketMist"));
+            renderer.sharedMaterial = mist;
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(gradient.colorKeys, new[] {
+                new GradientAlphaKey(0,0), new GradientAlphaKey(1,.22f),
+                new GradientAlphaKey(1,.7f), new GradientAlphaKey(0,1) });
+            fade.color = gradient;
 
             emitters[idx] = ps;
         }

@@ -145,21 +145,13 @@ public class QuestTrackerUI : MonoBehaviour
         built = true;
 
         cardRt = UIKit.Anchored((RectTransform)canvas.transform, "quest-tracker",
-            new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -320f), new Vector2(292f, 134f));
-        UIKit.Plate(cardRt, "plate", 292, 134, 0, 0, 0.72f).transform.SetAsFirstSibling();
+            new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -106f), new Vector2(292f, 146f));
+        UIKit.Plate(cardRt, "plate", 292, 146, 0, 0, 0.72f).transform.SetAsFirstSibling();
 
-        chapterText = UIKit.Label(cardRt, "The Last Lantern", 11, UIKit.Accent, 14, 10, 180, TextAnchor.UpperLeft, true);
-        var bookBtn = UIKit.ClickArea(cardRt, "btn-book-open", 62, 20, 156, 8);
-        UIKit.Rect(bookBtn.transform, "bg", 62, 20, 0, 0, UIKit.Raised, 6f);
-        UIKit.Label(bookBtn.transform, "[J] Buku", 10, UIKit.Accent, 0, 3, 62, TextAnchor.UpperCenter, true);
-        bookBtn.onClick.AddListener(() =>
-        {
-            if (PasarBookUI.Instance != null) PasarBookUI.Instance.Open(PasarBookTab.Quest);
-        });
-
+        chapterText = UIKit.Label(cardRt, "The Last Lantern", 15, UIKit.Accent, 14, 10, 180, TextAnchor.UpperLeft, true);
         storyBtn = UIKit.ClickArea(cardRt, "btn-story-info", 56, 20, 224, 8);
         UIKit.Rect(storyBtn.transform, "bg", 56, 20, 0, 0, UIKit.Raised, 6f);
-        UIKit.Label(storyBtn.transform, "Kisah", 10, UIKit.Text, 0, 3, 56, TextAnchor.UpperCenter, true);
+        UIKit.Label(storyBtn.transform, "Kisah", 12, UIKit.Text, 0, 3, 56, TextAnchor.UpperCenter, true);
         storyBtn.onClick.AddListener(() =>
         {
             if (string.IsNullOrEmpty(trackedQuestId) || QuestManager.Instance == null || StoryDialogueUI.Instance == null) return;
@@ -168,10 +160,10 @@ public class QuestTrackerUI : MonoBehaviour
                 StoryDialogueUI.Instance.Show(StoryDialogueUI.FormatSpeaker(st.data.giverId), st.data.openingDialogue);
         });
 
-        questTitleText = UIKit.Label(cardRt, "Tugas Aktif", 13, UIKit.Text, 14, 28, 264, TextAnchor.UpperLeft, true);
-        objectivesText = UIKit.Label(cardRt, "", 11, UIKit.Muted, 14, 50, 264);
+        questTitleText = UIKit.Label(cardRt, "Tugas Aktif", 15, UIKit.Text, 14, 31, 264, TextAnchor.UpperLeft, true);
+        objectivesText = UIKit.Label(cardRt, "", 14, UIKit.Muted, 14, 54, 264);
 
-        claimBtn = UIKit.ClickArea(cardRt, "btn-claim-quest", 264, 26, 14, 98);
+        claimBtn = UIKit.ClickArea(cardRt, "btn-claim-quest", 264, 26, 14, 110);
         UIKit.Rect(claimBtn.transform, "bg", 264, 26, 0, 0, UIKit.Accent, 10f);
         claimText = UIKit.Label(claimBtn.transform, "Klaim Hadiah", 11, UIKit.Ground, 0, 6, 264, TextAnchor.UpperCenter, true);
         claimBtn.onClick.AddListener(() =>

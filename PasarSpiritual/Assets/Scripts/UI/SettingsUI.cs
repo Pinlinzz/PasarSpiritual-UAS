@@ -140,7 +140,9 @@ public static class SettingsUI
 
     public static void Open()
     {
-        if (panelRoot != null) SetOpen(panelRoot, true);
+        if (panelRoot == null) return;
+        panelRoot.transform.SetAsLastSibling();
+        SetOpen(panelRoot, true);
     }
 
     static void SetOpen(GameObject go, bool on)

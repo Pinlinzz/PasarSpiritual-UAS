@@ -93,7 +93,7 @@ public static class UIKit
     {
         get
         {
-            if (rounded == null) rounded = MakeRounded(24, 10);
+            if (rounded == null) rounded = MakeRounded(14, 5);
             return rounded;
         }
     }
@@ -244,12 +244,9 @@ public static class UIKit
     // plat gelap di belakang teks supaya kebaca di atas terrain terang
     public static Image Plate(Transform parent, string name, float w, float h, float x, float y, float alpha = 0.72f)
     {
-        var img = Rect(parent, name, w, h, x, y, Surface, 10f, Mathf.Max(alpha,.94f));
-        if (w >= 250 && h >= 90)
-        {
-            Weave(img, w, h, .85f);
-            Rect(img.transform, "Binding", 3, h - 18, 0, 9, Border);
-        }
-        return img;
+        var rim = Rect(parent,name,w,h,x,y,Hex("D8A65D"),5,.46f);
+        var img = Rect(rim.transform,"Jade",w-4,h-4,2,2,Hex("09292C"),5,.98f);
+        if (w >= 250 && h >= 56) Weave(img,w-4,h-4,.55f);
+        return rim;
     }
 }

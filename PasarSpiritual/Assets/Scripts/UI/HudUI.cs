@@ -83,7 +83,7 @@ public class HudUI : MonoBehaviour
         slots = new SaveSlotsUI(canvasRt, SaveCurrentStateToSlot);
         BuildIdentity();
         BuildEnergy();
-        BuildSaveButton();
+
         BuildTopRight();
         BuildKontrol();
         BuildActionBar();
@@ -190,39 +190,50 @@ public class HudUI : MonoBehaviour
         }
     }
 
+    RectTransform ledger, clock, powerTip;
+    CanvasGroup dock;
+    bool inspectingPower;
+
+    static void Watch(RectTransform area, System.Action<bool> show)
+    {
+        var trigger = area.gameObject.AddComponent<EventTrigger>();
+        foreach (var type in new[]{EventTriggerType.PointerEnter, EventTriggerType.PointerExit})
+        {
+            var entry = new EventTrigger.Entry { eventID = type };
+            entry.callback.AddListener(_ => show(type == EventTriggerType.PointerEnter));
+            trigger.triggers.Add(entry);
+        }
+    }
+
     void BuildIdentity()
     {
-        // Kiri-atas sesuai Figma "01 HUD in-game": Koin + Lv + Kayu/Batu + Reputasi
-        UIKit.Plate(canvasRt, "id-plate", 320, 104, 28, 24, 0.72f);
-        UIKit.Label(canvasRt, "Pasar Spiritual", 25, UIKit.Accent, 48, 29, 280, TextAnchor.UpperLeft, true);
-        sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 16, UIKit.Muted, 48, 66, 280);
-        UIKit.Icon(canvasRt, UIKit.Symbol.Wood, 28, 44, 89);
-        woodText = UIKit.Label(canvasRt, "", 15, UIKit.Text, 76, 94, 112, TextAnchor.UpperLeft, true);
-        UIKit.Icon(canvasRt, UIKit.Symbol.Stone, 28, 186, 89);
-        stoneText = UIKit.Label(canvasRt, "", 15, UIKit.Text, 218, 94, 112, TextAnchor.UpperLeft, true);
+        var top = new Vector2(.5f,1);
+        ledger = UIKit.Anchored(canvasRt,"Ledger",top,top,new Vector2(0,-18),new Vector2(1512,74));
+        UIKit.Plate(ledger,"Brass",1512,74,0,0);
+        foreach (int x in new[]{220,406,552,698,848,1230})
+            UIKit.Rect(ledger,"Rule",2,40,x,17,UIKit.Accent,0,.26f);
+        UIKit.Label(ledger,"Pasar Spiritual",25,UIKit.Accent,20,6,198,TextAnchor.UpperLeft,true);
+        sessionText = UIKit.Label(ledger,"",14,UIKit.Muted,20,42,198);
+        UIKit.Icon(ledger,UIKit.Symbol.Wood,36,416,19);
+        woodText = UIKit.Label(ledger,"",16,UIKit.Text,456,26,94);
+        UIKit.Icon(ledger,UIKit.Symbol.Stone,36,562,19);
+        stoneText = UIKit.Label(ledger,"",16,UIKit.Text,602,26,94);
     }
 
     void BuildEnergy()
     {
-        bool tutorial = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameFlow.TutorialScene;
-        var top = new Vector2(.5f, 1);
-        var anchor = tutorial ? top : Vector2.up;
-        var box = UIKit.Anchored(canvasRt, "Coins", anchor, anchor,
-            tutorial ? new Vector2(0, -30) : new Vector2(38, -146), new Vector2(300, 168));
-        var plate = UIKit.Plate(box, "plate", 320, 168, -10, -6, 0.6f);
-        plate.transform.SetAsFirstSibling();
-        UIKit.Label(box, "Koin", 17, UIKit.Muted, 0, 2, 300, TextAnchor.UpperCenter);
-        UIKit.Icon(box, UIKit.Symbol.Coin, 54, 21, 17);
-        energyValue = UIKit.Label(box, "40", 44, UIKit.Accent, 76, 18, 84, TextAnchor.UpperRight, true);
-        energyTarget = UIKit.Label(box, "/ 100", 17, UIKit.Faint, 166, 48, 90);
-        UIKit.Rect(box, "track", 220, 6, 40, 80, UIKit.Raised);
-        energyFill = UIKit.Rect(box, "value", 88, 6, 40, 80, UIKit.Accent);
-        UIKit.Icon(box, UIKit.Symbol.Reputation, 26, 78, 88);
-        reputationText = UIKit.Label(box, "Reputasi 100", 16, UIKit.Faint, 109, 91, 180, TextAnchor.UpperLeft);
+        var box = UIKit.Node(ledger,"Coins",184,74,222,0);
+        UIKit.Icon(box,UIKit.Symbol.Coin,42,9,16);
+        energyValue = UIKit.Label(box,"",20,UIKit.Accent,56,13,120,TextAnchor.UpperLeft,true);
+        energyTarget = UIKit.Label(box,"",13,UIKit.Muted,56,39,120);
+        UIKit.Rect(box,"track",110,3,56,59,UIKit.Raised);
+        energyFill = UIKit.Rect(box,"value",88,3,56,59,UIKit.Accent);
+        UIKit.Icon(ledger,UIKit.Symbol.Reputation,36,708,19);
+        reputationText = UIKit.Label(ledger,"",16,UIKit.Text,748,26,100);
+        clock = UIKit.Node(ledger,"Time",280,74,1232,0);
 
-        // Toggle Pasar Terbuka / Tutup + 1X/2X Speed ala Oboro no Ichi
-        var mktBtn = UIKit.ClickArea(box, "btn-market-toggle", 160, 34, 28, 119);
-        var mktBg = UIKit.Rect(mktBtn.transform, "bg", 160, 34, 0, 0, UIKit.Raised, 14f);
+        var mktBtn = UIKit.ClickArea(clock, "btn-market-toggle", 160, 30, 10, 38);
+        var mktBg = UIKit.Rect(mktBtn.transform, "bg", 160, 30, 0, 0, UIKit.Raised, 5f);
         mktLbl = UIKit.Label(mktBtn.transform, "Pasar Terbuka", 15, UIKit.Accent, 0, 6, 160, TextAnchor.UpperCenter, true);
         mktBtn.onClick.AddListener(() =>
         {
@@ -233,8 +244,8 @@ public class HudUI : MonoBehaviour
             mktLbl.color = open ? UIKit.Accent : UIKit.Muted;
         });
 
-        var spdBtn = UIKit.ClickArea(box, "btn-speed-toggle", 70, 34, 202, 119);
-        UIKit.Rect(spdBtn.transform, "bg", 70, 34, 0, 0, UIKit.Raised, 14f);
+        var spdBtn = UIKit.ClickArea(clock, "btn-speed-toggle", 70, 30, 190, 38);
+        UIKit.Rect(spdBtn.transform, "bg", 70, 30, 0, 0, UIKit.Raised, 5f);
         var spdLbl = UIKit.Label(spdBtn.transform, "1X", 15, UIKit.Text, 0, 6, 70, TextAnchor.UpperCenter, true);
         spdBtn.onClick.AddListener(() =>
         {
@@ -243,43 +254,28 @@ public class HudUI : MonoBehaviour
             spdLbl.text = MarketState.Instance.SpeedMultiplier > 1.5f ? "2X" : "1X";
             spdLbl.color = MarketState.Instance.SpeedMultiplier > 1.5f ? UIKit.Accent : UIKit.Text;
         });
-        var grid = UIKit.Anchored(canvasRt, "Power", top, top,
-            new Vector2(0, -24), new Vector2(316, 156));
-        UIKit.Plate(grid, "plate", 316, 156, 0, 0);
-        var spirit = UIKit.Node(grid, "SpiritFlame", 44, 44, 12, 0).gameObject.AddComponent<RawImage>();
+        var grid = UIKit.Node(ledger,"Power",378,74,850,0);
+        UIKit.Rect(grid,"Hover",378,74,0,0,Color.clear,0,0).raycastTarget = true;
+        powerTip = UIKit.Node(grid,"Forecast",360,38,-20,136);
+        UIKit.Plate(powerTip,"Frame",360,38,0,0);
+        powerRate = UIKit.Label(powerTip,"",16,UIKit.Text,0,8,360,TextAnchor.UpperCenter);
+        Watch(grid, on => inspectingPower = on);
+
+        var spirit = UIKit.Node(grid, "SpiritFlame", 44, 44, 6, 14).gameObject.AddComponent<RawImage>();
         spirit.texture = Resources.Load<Texture2D>("SpiritFlame");
         spirit.raycastTarget = false;
-        powerLabel = UIKit.Label(grid, "", 21, UIKit.Text, 56, 9, 244, TextAnchor.UpperCenter, true);
-        UIKit.Rect(grid, "Track", 284, 8, 16, 46, UIKit.Raised);
-        battery = UIKit.Rect(grid, "Reserve", 284, 8, 16, 46, UIKit.Accent);
+        powerLabel = UIKit.Label(grid, "", 17, UIKit.Text, 50, 12, 200, TextAnchor.UpperCenter, true);
+        UIKit.Rect(grid, "Track", 190, 8, 55, 44, UIKit.Raised);
+        battery = UIKit.Rect(grid, "Reserve", 190, 8, 55, 44, UIKit.Accent);
         spark = UIKit.Rect(battery.transform, "Flow", 20, 8, 0, 0, Color.white, 4);
-        powerRate = UIKit.Label(grid, "", 16, UIKit.Text, 16, 62, 284, TextAnchor.UpperCenter);
-        generator = UIKit.ClickArea(grid, "generator", 284, 42, 16, 99);
-        UIKit.Rect(generator.transform, "bg", 284, 42, 0, 0, UIKit.Raised, 8);
-        generatorLabel = UIKit.Label(generator.transform, $"+4 Daya  ·  {CurrencyManager.GeneratorCost} Koin", 18, UIKit.Accent, 0, 9, 284, TextAnchor.UpperCenter, true);
+        generator = UIKit.ClickArea(grid,"generator",110,48,258,13);
+        UIKit.Rect(generator.transform,"bg",110,48,0,0,UIKit.Raised,5);
+        generatorLabel = UIKit.Label(generator.transform,"+4 Daya",16,UIKit.Accent,0,3,110,TextAnchor.UpperCenter,true);
+        UIKit.Label(generator.transform,$"{CurrencyManager.GeneratorCost} Koin",14,UIKit.Muted,0,24,110,TextAnchor.UpperCenter);
+
         generator.onClick.AddListener(() => CurrencyManager.Instance.BuyGenerator());
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameFlow.TutorialScene)
             grid.gameObject.SetActive(false);
-    }
-
-    void BuildSaveButton()
-    {
-        var saveBtn = UIKit.ClickArea(canvasRt, "btn-simpan", 96, 32, 40, 62);
-        var saveRt = (RectTransform)saveBtn.transform;
-        saveRt.anchorMin = saveRt.anchorMax = saveRt.pivot = Vector2.zero;
-        saveRt.anchoredPosition = new Vector2(24f, 32f);
-        UIKit.Plate(saveBtn.transform, "plate", 96, 32, 0, 0, 0.65f).transform.SetAsFirstSibling();
-        var saveLbl = UIKit.Label(saveBtn.transform, "Simpan", 15, UIKit.Text, 0, 7, 96, TextAnchor.UpperCenter, true);
-        saveBtn.onClick.AddListener(() =>
-        {
-            if (TutorialManager.IsTutorialActive || (TutorialOverrideProfile.Active != null && TutorialOverrideProfile.Active.IsTutorialScene))
-            {
-                saveLbl.text = "Mode Tutorial";
-                return;
-            }
-            if (!paused) TogglePause();
-            slots.Open(true);
-        });
     }
 
     SaveSlotsUI slots;
@@ -338,86 +334,40 @@ public class HudUI : MonoBehaviour
 
     void BuildTopRight()
     {
-        // Mini BGM player ala Oboro no Ichi di sebelah kiri tombol Opsi
-        var bgmBox = UIKit.Anchored(canvasRt, "bgm-player", new Vector2(1f, 1f), new Vector2(1f, 1f),
-            new Vector2(-24f, -24f), new Vector2(280f, 44f));
-        UIKit.Plate(bgmBox, "plate", 280, 44, 0, 0, 0.6f).transform.SetAsFirstSibling();
-        var trackLabel = UIKit.Label(bgmBox, AudioManager.Instance != null ? AudioManager.Instance.CurrentTrackName : "Gamelan Senja",
-            16, UIKit.Text, 12, 11, 150, TextAnchor.MiddleLeft);
-        trackLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
-        trackLabel.resizeTextForBestFit = true;
-        trackLabel.resizeTextMinSize = 11;
-        trackLabel.resizeTextMaxSize = 16;
-
-        var prevBtn = UIKit.ClickArea(bgmBox, "bgm-prev", 30, 30, 168, 7);
-        UIKit.Label(prevBtn.transform, "<", 14, UIKit.Muted, 0, 5, 30, TextAnchor.UpperCenter);
-        prevBtn.onClick.AddListener(() =>
-        {
-            if (AudioManager.Instance == null) return;
-            AudioManager.Instance.PrevTrack();
-            trackLabel.text = AudioManager.Instance.CurrentTrackName;
-        });
-
-        var playBtn = UIKit.ClickArea(bgmBox, "bgm-play", 34, 30, 202, 7);
-        var playLbl = UIKit.Label(playBtn.transform, "II", 12, UIKit.Accent, 0, 7, 34, TextAnchor.UpperCenter);
-        playBtn.onClick.AddListener(() =>
-        {
-            if (AudioManager.Instance == null) return;
-            AudioManager.Instance.TogglePlayPause();
-            playLbl.text = AudioManager.Instance.IsPlaying ? "II" : ">";
-        });
-
-        var nextBtn = UIKit.ClickArea(bgmBox, "bgm-next", 30, 30, 240, 7);
-        UIKit.Label(nextBtn.transform, ">", 14, UIKit.Muted, 0, 5, 30, TextAnchor.UpperCenter);
-        nextBtn.onClick.AddListener(() =>
-        {
-            if (AudioManager.Instance == null) return;
-            AudioManager.Instance.NextTrack();
-            trackLabel.text = AudioManager.Instance.CurrentTrackName;
-        });
-
-        // Tombol Dagang Desa [V], Buku [J] & Codex di sebelah kiri tombol Opsi
-        var tradeBtn = UIKit.ClickArea(canvasRt, "btn-dagang", 96, 34, 0, 0);
-        var trt = (RectTransform)tradeBtn.transform;
-        trt.anchorMin = trt.anchorMax = new Vector2(1f, 1f);
-        trt.pivot = new Vector2(1f, 1f);
-        trt.anchoredPosition = new Vector2(-330f, -80f);
-        UIKit.Plate(tradeBtn.transform, "plate", 96, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
-        tradeBtnLbl = UIKit.Label(tradeBtn.transform, "Dagang (Lv4)", 11, UIKit.Muted, 0, 9, 96, TextAnchor.UpperCenter, true);
+        var shortcuts = UIKit.Anchored(ledger,"Shortcuts",Vector2.one,Vector2.one,
+            new Vector2(0,-86),new Vector2(540,42));
+        UIKit.Plate(shortcuts,"Frame",540,42,0,0);
+        foreach (int x in new[]{78,218,326,432})
+            UIKit.Rect(shortcuts,"Rule",2,22,x,10,UIKit.Accent,0,.3f);
+        var pause = UIKit.ClickArea(shortcuts,"btn-pause",78,38,0,2);
+        UIKit.Label(pause.transform,"Jeda",16,UIKit.Accent,0,8,78,TextAnchor.UpperCenter,true);
+        pause.onClick.AddListener(TogglePause);
+        var tradeBtn = UIKit.ClickArea(shortcuts,"btn-dagang",138,38,80,2);
+        tradeBtnLbl = UIKit.Label(tradeBtn.transform, "Dagang (Lv4)", 14, UIKit.Muted, 0, 9, 138, TextAnchor.UpperCenter, true);
         tradeBtn.onClick.AddListener(() =>
         {
             if (VillageTradeUI.Instance != null) VillageTradeUI.Instance.Toggle();
         });
 
-        var bookBtn = UIKit.ClickArea(canvasRt, "btn-buku", 84, 34, 0, 0);
-        var brt = (RectTransform)bookBtn.transform;
-        brt.anchorMin = brt.anchorMax = new Vector2(1f, 1f);
-        brt.pivot = new Vector2(1f, 1f);
-        brt.anchoredPosition = new Vector2(-128f, -80f);
-        UIKit.Plate(bookBtn.transform, "plate", 84, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
-        UIKit.Icon(bookBtn.transform, UIKit.Symbol.Journal, 23, 5, 5);
-        UIKit.Label(bookBtn.transform, "Buku [J]", 12, UIKit.Accent, 24, 9, 58, TextAnchor.UpperCenter, true);
+        var bookBtn = UIKit.ClickArea(shortcuts,"btn-buku",104,38,328,2);
+        UIKit.Icon(bookBtn.transform,UIKit.Symbol.Journal,26,6,6);
+        UIKit.Label(bookBtn.transform,"Buku [J]",15,UIKit.Accent,30,9,70,TextAnchor.UpperCenter,true);
         bookBtn.onClick.AddListener(() =>
         {
             if (PasarBookUI.Instance != null) PasarBookUI.Instance.Toggle(PasarBookTab.Quest);
         });
 
         // Tombol Codex (Photo Mode dihapus karena di luar scope inti GDD §1.3)
-        var codexBtn = UIKit.ClickArea(canvasRt, "btn-codex", 94, 38, 0, 0);
-        var crt = (RectTransform)codexBtn.transform;
-        crt.anchorMin = crt.anchorMax = new Vector2(1f, 1f);
-        crt.pivot = new Vector2(1f, 1f);
-        crt.anchoredPosition = new Vector2(-230f, -78f);
-        UIKit.Plate(codexBtn.transform, "plate", 94, 38, 0, 0, 0.7f).transform.SetAsFirstSibling();
-        UIKit.Label(codexBtn.transform, "Panduan", 16, UIKit.Accent, 0, 8, 94, TextAnchor.UpperCenter, true);
+        var codexBtn = UIKit.ClickArea(shortcuts,"btn-codex",106,38,220,2);
+        UIKit.Label(codexBtn.transform,"Panduan",16,UIKit.Accent,0,8,106,TextAnchor.UpperCenter,true);
         codexBtn.onClick.AddListener(() => CodexUI.Toggle(canvasRt));
 
         // Dial Waktu Pagi -> Siang -> Senja -> Malam + Lock + progress bar 0..1 + buff label di kiri-bawah
-        var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(24f, 76f), new Vector2(260f, 58f));
-        UIKit.Plate(todBox, "plate", 260, 58, 0, 0, 0.68f).transform.SetAsFirstSibling();
+        var todBox = clock;
+
         var todBtn = UIKit.ClickArea(todBox, "btn-tod", 172, 34, 4, 2);
         UIKit.Icon(todBtn.transform, UIKit.Symbol.Lantern, 30, 5, 0);
-        todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 38, 8, 130, TextAnchor.UpperLeft, true);
+        todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 15, UIKit.Accent, 38, 8, 130, TextAnchor.UpperLeft, true);
         todBtn.onClick.AddListener(() =>
         {
             if (TimeOfDayController.Instance == null)
@@ -437,15 +387,14 @@ public class HudUI : MonoBehaviour
 
         UIKit.Rect(todBox, "tod-track", 244, 3, 8, 33, UIKit.Raised, 2f);
         todFill = UIKit.Rect(todBox, "tod-fill", 122, 3, 8, 33, UIKit.Accent, 2f);
-        todBuffLbl = UIKit.Label(todBox, "", 10, UIKit.Muted, 8, 39, 244);
+        var tip = UIKit.Node(clock,"Buff",300,38,-24,136);
+        UIKit.Plate(tip,"Frame",300,38,0,0);
+        todBuffLbl = UIKit.Label(tip,"",15,UIKit.Text,0,9,300,TextAnchor.UpperCenter);
+        tip.gameObject.SetActive(false);
+        Watch((RectTransform)todBtn.transform, tip.gameObject.SetActive);
 
-        var opt = UIKit.ClickArea(canvasRt, "btn-opsi", 94, 38, 0, 0);
-        var rt = (RectTransform)opt.transform;
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-        rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-24f, -78f);
-        UIKit.Plate(opt.transform, "plate", 94, 38, 0, 0);
-        UIKit.Label(opt.transform, "Kontrol", 16, UIKit.Text, 0, 8, 94, TextAnchor.UpperCenter);
+        var opt = UIKit.ClickArea(shortcuts,"btn-opsi",106,38,434,2);
+        UIKit.Label(opt.transform,"Kontrol",16,UIKit.Text,0,8,106,TextAnchor.UpperCenter);
         opt.onClick.AddListener(() =>
         {
             if (kontrolPanel == null) return;
@@ -492,6 +441,7 @@ public class HudUI : MonoBehaviour
         // Tengah-bawah sesuai Figma "01 HUD in-game"
         var bar = UIKit.Anchored(canvasRt, "aksi", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
             new Vector2(0f, 32f), new Vector2(570f, 44f));
+        dock = bar.gameObject.AddComponent<CanvasGroup>();
         var plate = UIKit.Plate(bar, "plate", 590, 64, -10, -10, 0.6f);
         plate.transform.SetAsFirstSibling();
 
@@ -508,7 +458,7 @@ public class HudUI : MonoBehaviour
         clean.onClick.AddListener(ToggleClean);
 
         var expand = UIKit.ClickArea(bar, "btn-perluas", 170, 44, 400, 0);
-        UIKit.Rect(expand.transform, "bg", 170, 44, 0, 0, UIKit.Raised, 44f);
+        UIKit.Rect(expand.transform, "bg", 170, 44, 0, 0, UIKit.Raised, 5f);
         expandLbl = UIKit.Label(expand.transform, "Perluas " + ExpandCost, 13, UIKit.Text, 0, 14, 170, TextAnchor.UpperCenter);
         expand.onClick.AddListener(ExpandLand);
 
@@ -841,6 +791,44 @@ public class HudUI : MonoBehaviour
         scrim.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
 
         var panel = UIKit.Anchored(root, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 406f));
+        // Mini BGM player ala Oboro no Ichi di sebelah kiri tombol Opsi
+        var bgmBox = UIKit.Anchored(panel, "bgm-player", new Vector2(1f, 1f), new Vector2(1f, 1f),
+            new Vector2(-40f, 54f), new Vector2(280f, 44f));
+        UIKit.Plate(bgmBox, "plate", 280, 44, 0, 0, 0.6f).transform.SetAsFirstSibling();
+        var trackLabel = UIKit.Label(bgmBox, AudioManager.Instance != null ? AudioManager.Instance.CurrentTrackName : "Gamelan Senja",
+            16, UIKit.Text, 12, 11, 150, TextAnchor.MiddleLeft);
+        trackLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+        trackLabel.resizeTextForBestFit = true;
+        trackLabel.resizeTextMinSize = 11;
+        trackLabel.resizeTextMaxSize = 16;
+
+        var prevBtn = UIKit.ClickArea(bgmBox, "bgm-prev", 30, 30, 168, 7);
+        UIKit.Label(prevBtn.transform, "<", 14, UIKit.Muted, 0, 5, 30, TextAnchor.UpperCenter);
+        prevBtn.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance == null) return;
+            AudioManager.Instance.PrevTrack();
+            trackLabel.text = AudioManager.Instance.CurrentTrackName;
+        });
+
+        var playBtn = UIKit.ClickArea(bgmBox, "bgm-play", 34, 30, 202, 7);
+        var playLbl = UIKit.Label(playBtn.transform, "II", 12, UIKit.Accent, 0, 7, 34, TextAnchor.UpperCenter);
+        playBtn.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance == null) return;
+            AudioManager.Instance.TogglePlayPause();
+            playLbl.text = AudioManager.Instance.IsPlaying ? "II" : ">";
+        });
+
+        var nextBtn = UIKit.ClickArea(bgmBox, "bgm-next", 30, 30, 240, 7);
+        UIKit.Label(nextBtn.transform, ">", 14, UIKit.Muted, 0, 5, 30, TextAnchor.UpperCenter);
+        nextBtn.onClick.AddListener(() =>
+        {
+            if (AudioManager.Instance == null) return;
+            AudioManager.Instance.NextTrack();
+            trackLabel.text = AudioManager.Instance.CurrentTrackName;
+        });
+
         panel.localScale = Vector3.one * 1.35f;
         UIKit.Frame(panel, 360, 406);
 
@@ -892,6 +880,7 @@ public class HudUI : MonoBehaviour
         if (!shown) return;   // HUD tersembunyi (end screen / belum mulai) → tak boleh jeda
         paused = !paused;
         Paused = paused;
+        if (paused) pausePanel.transform.SetAsLastSibling();
         pausePanel.alpha = paused ? 1f : 0f;
         pausePanel.blocksRaycasts = paused;
         float speed = MarketState.Instance != null ? MarketState.Instance.SpeedMultiplier : 1f;
@@ -934,6 +923,9 @@ public class HudUI : MonoBehaviour
             return;
         }
         var session = GameSession.Instance;
+        bool talking = StoryDialogueUI.Instance != null && StoryDialogueUI.Instance.IsOpen;
+        dock.alpha = Mathf.MoveTowards(dock.alpha, talking ? 0 : 1, Time.unscaledDeltaTime * 7);
+        dock.blocksRaycasts = dock.interactable = !talking;
         var cmCheck = CurrencyManager.Instance;
         bool over = cmCheck != null && (cmCheck.Won || cmCheck.CampaignWon || cmCheck.Lost);
         bool shouldShow = session != null && session.Started && !over;
@@ -989,13 +981,13 @@ public class HudUI : MonoBehaviour
 
         var cm = CurrencyManager.Instance;
         if (cm == null) return;
-        energyValue.text = cm.Coins.ToString();
-        energyTarget.text = "/ " + cm.winEnergy;
+        energyValue.text = $"{cm.Coins} Koin";
+        energyTarget.text = "Target " + cm.winEnergy;
         sessionText.text = $"Lv {cm.MarketLevel} ({cm.MarketXp}/{cm.XpToNextLevel} XP) · Sesi {cm.milestone}";
         woodText.text = $"Kayu {cm.Wood}/{cm.WoodCapacity}";
         stoneText.text = $"Batu {cm.Stone}/{cm.StoneCapacity}";
         bool deficit = cm.NetPower < 0;
-        float width = 284 * Mathf.Clamp01(cm.Energy / CurrencyManager.Capacity);
+        float width = 190 * Mathf.Clamp01(cm.Energy / CurrencyManager.Capacity);
         bool critical = deficit && cm.Energy <= 25;
         float pulse = .5f + .5f * Mathf.Sin(Time.time * (critical ? 7f : 2.5f));
         battery.rectTransform.sizeDelta = new Vector2(width, 8);
@@ -1007,6 +999,7 @@ public class HudUI : MonoBehaviour
         spark.rectTransform.anchoredPosition = new Vector2(travel * (deficit ? 1 - phase : phase), 0);
         spark.color = new Color(1, 1, 1, .75f * Mathf.Sin(phase * Mathf.PI));
         powerLabel.text = $"Energi Spiritual {Mathf.CeilToInt(cm.Energy)}%";
+        powerTip.gameObject.SetActive(critical || inspectingPower);
         powerRate.text = deficit && cm.Energy <= 25
             ? $"Padam dalam {Mathf.CeilToInt(cm.Energy / -cm.NetPower)} detik! Tambah daya."
             : $"Pasokan {cm.Supply}   ·   Beban {cm.Demand}   ·   {cm.NetPower:+0.##;-0.##;0}/s";
@@ -1036,7 +1029,7 @@ public class HudUI : MonoBehaviour
             tradeBtnLbl.color = unlocked ? UIKit.Accent : UIKit.Muted;
         }
         float ratio = Mathf.Clamp01((float)cm.Coins / cm.winEnergy);
-        energyFill.rectTransform.sizeDelta = new Vector2(220f * ratio, 6f);
+        energyFill.rectTransform.sizeDelta = new Vector2(110f * ratio, 3f);
         reputationText.text = "Reputasi " + cm.Reputation;
 
         if (placer == null) return;

@@ -68,8 +68,8 @@ public class StoryDialogueUI : MonoBehaviour
         showKitsune &= kitsunePortrait.texture != null;
         frame.gameObject.SetActive(showKitsune);
         if (showKitsune) speakerText.text = "Kitsune";
-        copy.anchoredPosition = new Vector2(showKitsune ? 236 : 30, -14);
-        float width = showKitsune ? 598 : 804;
+        copy.anchoredPosition = new Vector2(showKitsune ? 230 : 24, -14);
+        float width = showKitsune ? 610 : 816;
         bodyText.rectTransform.sizeDelta = new Vector2(width, 96);
         rule.rectTransform.sizeDelta = new Vector2(width, 2);
         modalRt.gameObject.SetActive(true);
@@ -109,13 +109,14 @@ public class StoryDialogueUI : MonoBehaviour
         built = true;
 
         modalRt = UIKit.Anchored((RectTransform)canvas.transform, "story-dialogue",
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 118f), new Vector2(864, 224));
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 32f), new Vector2(864, 224));
         UIKit.Rect(modalRt, "Shadow", 864, 224, 0, 6, Color.black, 16, .32f);
         UIKit.Rect(modalRt, "Brass", 864, 224, 0, 0, UIKit.Hex("C8934C"), 16);
         UIKit.Rect(modalRt, "Ink", 860, 220, 2, 2, UIKit.Hex("09292C"), 14);
         frame = UIKit.Node(modalRt, "Portrait", 204, 204, 10, 10);
         UIKit.Rect(frame, "Trim", 204, 204, 0, 0, UIKit.Hex("A87643"));
-        kitsunePortrait = UIKit.Node(frame, "Kitsune", 200, 200, 2, 2).gameObject.AddComponent<RawImage>();
+        UIKit.Rect(frame, "Inset", 200, 200, 2, 2, UIKit.Hex("291B17"));
+        kitsunePortrait = UIKit.Node(frame, "Kitsune", 196, 196, 4, 4).gameObject.AddComponent<RawImage>();
         kitsunePortrait.raycastTarget = false;
         UIKit.Label(frame, "PENJAGA LENTERA", 15, UIKit.Muted, 360, 18, 360, TextAnchor.UpperLeft, true);
 
@@ -129,9 +130,10 @@ public class StoryDialogueUI : MonoBehaviour
         bodyText.resizeTextMinSize = 13;
         bodyText.resizeTextMaxSize = 20;
 
-        var okBtn = UIKit.ClickArea(modalRt, "btn-story-ok", 158, 40, 676, 168);
-        UIKit.Rect(okBtn.transform, "bg", 158, 40, 0, 0, UIKit.Accent, 10);
-        btnText = UIKit.Label(okBtn.transform, "Mengerti", 17, UIKit.Ground, 0, 8, 158, TextAnchor.UpperCenter, true);
+        var okBtn = UIKit.ClickArea(modalRt, "btn-story-ok", 158, 40, 682, 168);
+        UIKit.Rect(okBtn.transform, "Brass", 158, 40, 0, 0, UIKit.Hex("976632"), 5);
+        UIKit.Rect(okBtn.transform, "Inset", 154, 36, 2, 2, UIKit.Hex("153B39"), 5);
+        btnText = UIKit.Label(okBtn.transform, "Mengerti", 17, UIKit.Accent, 0, 8, 158, TextAnchor.UpperCenter, true);
         okBtn.onClick.AddListener(AdvanceOrClose);
 
         modalRt.gameObject.SetActive(false);
