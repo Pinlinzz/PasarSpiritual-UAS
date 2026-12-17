@@ -20,7 +20,7 @@ public sealed class LeafCurtain : MaskableGraphic
         var canvas = root.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 32000;
-        var panel = new GameObject("Leaves", typeof(RectTransform));
+        var panel = new GameObject("Leaves", typeof(RectTransform), typeof(CanvasRenderer));
         panel.transform.SetParent(root.transform, false);
         UIKit.Stretch((RectTransform)panel.transform);
         active = panel.AddComponent<LeafCurtain>();
