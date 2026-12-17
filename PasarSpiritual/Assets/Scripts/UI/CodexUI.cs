@@ -5,7 +5,9 @@ using UnityEngine.UI;
 public static class CodexUI
 {
     static GameObject modalRoot;
-    static Text bodyText;
+    static readonly Text[] entries = new Text[4];
+    static readonly Image[] tabs = new Image[3];
+    static readonly Text[] labels = new Text[3];
     static int activeTab;
 
     static readonly string[] Tabs = { "Bangunan", "Roh Nusantara", "Tips" };
@@ -38,14 +40,14 @@ public static class CodexUI
         modalRoot.transform.SetParent(root, false);
         UIKit.Stretch((RectTransform)modalRoot.transform);
 
-        var scrim = UIKit.Fullscreen(modalRoot.transform, "codex-scrim", Color.black, 0.78f);
+        var scrim = UIKit.Fullscreen(modalRoot.transform, "codex-scrim", UIKit.Ground, 0.78f);
         scrim.raycastTarget = true;
         var bgBtn = scrim.gameObject.AddComponent<Button>();
         bgBtn.onClick.AddListener(() => modalRoot.SetActive(false));
 
         var panel = UIKit.Anchored(modalRoot.transform, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 540f));
-        UIKit.Rect(panel, "bg", 880, 540, 0, 0, UIKit.Surface, 20f).raycastTarget = true;
-        UIKit.Label(panel, "Codex — Panduan Pasar Spiritual", 24, UIKit.Text, 36, 28, 600, TextAnchor.UpperLeft, true);
+        UIKit.Frame(panel, 880, 540);
+        UIKit.Label(panel, "Panduan Pasar", 38, UIKit.Accent, 36, 28, 600, TextAnchor.UpperLeft, true);
 
         var close = UIKit.ClickArea(panel, "btn-close", 96, 36, 748, 28);
         UIKit.Rect(close.transform, "bg", 96, 36, 0, 0, UIKit.Raised, 10f);
@@ -55,18 +57,37 @@ public static class CodexUI
         for (int i = 0; i < Tabs.Length; i++)
         {
             int idx = i;
-            var tab = UIKit.ClickArea(panel, "ctab-" + i, 160, 36, 36 + i * 172, 88);
-            UIKit.Rect(tab.transform, "bg", 160, 36, 0, 0, UIKit.Raised, 10f);
-            UIKit.Label(tab.transform, Tabs[i], 13, UIKit.Accent, 0, 9, 160, TextAnchor.UpperCenter, true);
+            var tab = UIKit.ClickArea(panel, "ctab-" + i, 160, 36, 36 + i * 172, 98);
+            tabs[i] = UIKit.Rect(tab.transform, "bg", 160, 36, 0, 0, UIKit.Raised, 10f);
+            labels[i] = UIKit.Label(tab.transform, Tabs[i], 16, UIKit.Accent, 0, 9, 160, TextAnchor.UpperCenter, true);
             tab.onClick.AddListener(() => { activeTab = idx; Refresh(); });
         }
 
-        bodyText = UIKit.Label(panel, Bodies[0], 15, UIKit.Text, 36, 152, 808);
+        for (int i = 0; i < entries.Length; i++)
+        {
+            var row = UIKit.Node(panel, "Entry", 808, 84, 36, 164 + i * 88);
+            UIKit.Label(row, (i + 1).ToString("00"), 26, UIKit.Accent, 0, 0, 54, TextAnchor.UpperLeft, true);
+            var line = entries[i] = UIKit.Label(row, "", 19, UIKit.Text, 64, 6, 730);
+            line.horizontalOverflow = HorizontalWrapMode.Wrap;
+            line.rectTransform.sizeDelta = new Vector2(730, 66);
+            UIKit.Rect(row, "Rule", 808, 1, 0, 73, UIKit.Rule);
+        }
+        Refresh();
         modalRoot.SetActive(false);
     }
 
     static void Refresh()
     {
-        if (bodyText != null) bodyText.text = Bodies[Mathf.Clamp(activeTab, 0, Bodies.Length - 1)];
+        var lines = Bodies[activeTab].Split('\n');
+        for (int i = 0; i < entries.Length; i++)
+        {
+            entries[i].transform.parent.gameObject.SetActive(i < lines.Length);
+            if (i < lines.Length) entries[i].text = lines[i].TrimStart('•', ' ');
+        }
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            tabs[i].color = i == activeTab ? UIKit.Accent : UIKit.Raised;
+            labels[i].color = i == activeTab ? UIKit.Ground : UIKit.Text;
+        }
     }
 }

@@ -20,37 +20,33 @@ public class StartPanelUI : MonoBehaviour
         var scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(UIKit.ReferenceW, UIKit.ReferenceH);
-        scaler.matchWidthOrHeight = 1f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         go.AddComponent<GraphicRaycaster>();
         var root = (RectTransform)go.transform;
         group = go.AddComponent<CanvasGroup>();
 
-        var oboroBg = new Color(0.055f, 0.082f, 0.063f, 0.85f);
-        var oboroPanel = new Color(0.067f, 0.098f, 0.075f, 0.95f);
-        var oboroGold = new Color(0.85f, 0.72f, 0.45f, 1f);
-        var oboroCream = new Color(0.88f, 0.85f, 0.76f, 1f);
-
-        UIKit.Fullscreen(root, "scrim", oboroBg, 0.85f);
-
-        var modal = UIKit.Anchored(root, "intro-modal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-            Vector2.zero, new Vector2(800f, 520f));
-        UIKit.Rect(modal, "bg", 800, 520, 0, 0, oboroPanel, 16f).raycastTarget = true;
-
-        UIKit.Label(modal, "P A S A R   S P I R I T U A L", 34, oboroGold, 50, 48, 700, TextAnchor.UpperCenter, true);
-        UIKit.Label(modal, "-  Pasar Nusantara  -", 18, oboroCream, 100, 102, 600, TextAnchor.UpperCenter);
-        UIKit.Rect(modal, "rule", 640, 1, 80, 146, oboroGold);
-
-        UIKit.Label(modal, "Energi Awal: 40   →   Target Pertama: 100", 18, oboroGold, 50, 184, 700, TextAnchor.UpperCenter, true);
-        UIKit.Label(modal, "Bangun stan sesaji, batik, dan dupa. Hias pasar agar roh Nusantara datang.", 15, oboroCream, 50, 232, 700, TextAnchor.UpperCenter);
-        UIKit.Label(modal, "Klik kiri pasang · T putar · Klik kanan jual · Klik roh untuk dialog", 13, UIKit.Dim, 50, 270, 700, TextAnchor.UpperCenter);
-
-        var start = UIKit.ClickArea(modal, "btn-start", 280, 52, 260, 350);
-        UIKit.Rect(start.transform, "bg", 280, 52, 0, 0, oboroGold, 26f);
-        UIKit.Label(start.transform, "Mulai Bermain", 16, oboroBg, 0, 15, 280, TextAnchor.UpperCenter, true);
+        UIKit.Panorama(root);
+        UIKit.Fullscreen(root, "Dusk", UIKit.Ground, .42f);
+        var modal = UIKit.Anchored(root, "intro-modal", new Vector2(.31f,.5f),
+            Vector2.one * .5f, Vector2.zero, new Vector2(650, 676));
+        UIKit.Frame(modal, 650, 676);
+        UIKit.Label(modal, "PASAR NUSANTARA", 17, UIKit.Accent, 48, 53, 554, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "Malam Pertama", 62, UIKit.Text, 0, 88, 650, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "Dirikan stan sesaji, batik, dan dupa.", 23, UIKit.Muted, 0, 196, 650, TextAnchor.UpperCenter);
+        UIKit.Label(modal, "Hias pasar untuk menarik roh Nusantara.", 23, UIKit.Muted, 0, 230, 650, TextAnchor.UpperCenter);
+        UIKit.Rect(modal, "Rule", 518, 1, 66, 294, UIKit.Rule);
+        UIKit.Label(modal, "Energi awal", 20, UIKit.Faint, 72, 321, 215, TextAnchor.UpperCenter);
+        UIKit.Label(modal, "Target pertama", 20, UIKit.Faint, 363, 321, 215, TextAnchor.UpperCenter);
+        UIKit.Label(modal, "40", 52, UIKit.Text, 72, 348, 215, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "100", 52, UIKit.Accent, 363, 348, 215, TextAnchor.UpperCenter, true);
+        UIKit.Rect(modal, "Divider", 1, 74, 325, 327, UIKit.Rule);
+        UIKit.Rect(modal, "Rule", 518, 1, 66, 433, UIKit.Rule);
+        var start = UIKit.ClickArea(modal, "btn-start", 380, 70, 135, 482);
+        UIKit.Rect(start.transform, "bg", 380, 70, 0, 0, UIKit.Accent, 10);
+        UIKit.Label(start.transform, "Buka Pasar", 32, UIKit.Ground, 0, 11, 380, TextAnchor.MiddleCenter, true);
         start.onClick.AddListener(StartSession);
-
-        var back = UIKit.ClickArea(modal, "btn-back", 220, 36, 290, 424);
-        UIKit.Label(back.transform, "Kembali ke menu", 14, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
+        var back = UIKit.ClickArea(modal, "btn-back", 300, 56, 175, 568);
+        UIKit.Label(back.transform, "Kembali ke menu", 20, UIKit.Muted, 0, 14, 300, TextAnchor.UpperCenter);
         back.onClick.AddListener(GameFlow.ToMenu);
     }
 

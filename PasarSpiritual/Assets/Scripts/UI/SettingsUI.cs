@@ -61,7 +61,7 @@ public static class SettingsUI
 
         // klik di luar panel = tutup. Fullscreen() default-nya raycastTarget=false,
         // jadi harus dinyalakan biar bisa jadi tombol sekaligus penahan klik menu di belakang.
-        var scrim = UIKit.Fullscreen(go.transform, "set-scrim", Color.black, 0.88f);
+        var scrim = UIKit.Fullscreen(go.transform, "set-scrim", UIKit.Ground, .7f);
         scrim.raycastTarget = true;
         var close = scrim.gameObject.AddComponent<Button>();
         close.transition = Selectable.Transition.None;
@@ -70,10 +70,9 @@ public static class SettingsUI
         var panel = UIKit.Anchored(go.transform, "panel", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 640f));
         // bg harus nangkap raycast, kalau tidak klik di area kosong panel
         // tembus ke scrim di belakangnya dan panel ketutup sendiri
-        UIKit.Rect(panel, "bg", 640, 640, 0, 0, UIKit.Surface, 24f).raycastTarget = true;
-        UIKit.Rect(panel, "edge", 640, 1, 0, 639, UIKit.Raised);
-        UIKit.Label(panel, "Pengaturan", 30, UIKit.Text, 40, 34, 400, TextAnchor.UpperLeft, true);
-        UIKit.Label(panel, "Langsung tersimpan dan dipakai lagi saat game dibuka.", 13, UIKit.Dim, 40, 82, 520);
+        UIKit.Frame(panel, 640, 640);
+        UIKit.Label(panel, "Pengaturan", 40, UIKit.Accent, 40, 34, 400, TextAnchor.UpperLeft, true);
+        UIKit.Label(panel, "Perubahan tersimpan otomatis.", 18, UIKit.Dim, 40, 94, 520);
 
         Row(panel, "Sensitivitas kamera", 140,
             () => Sens.ToString("0.0") + "×",
@@ -84,7 +83,7 @@ public static class SettingsUI
             d => { Quality = (Quality + d + 3) % 3; Apply(); });
 
         Row(panel, "Mode layar", 288,
-            () => Fullscreen ? "Fullscreen" : "Jendela",
+            () => Fullscreen ? "Layar penuh" : "Jendela",
             d => { Fullscreen = !Fullscreen; Apply(); });
 
         Row(panel, "Volume Musik (BGM)", 362,
@@ -108,11 +107,11 @@ public static class SettingsUI
             });
 
         var done = UIKit.ClickArea(panel, "btn-tutup", 150, 42, 450, 556);
-        UIKit.Rect(done.transform, "bg", 150, 42, 0, 0, UIKit.Text, 42f);
-        UIKit.Label(done.transform, "Tutup", 15, UIKit.Ground, 0, 11, 150, TextAnchor.UpperCenter, true);
+        UIKit.Rect(done.transform, "bg", 150, 42, 0, 0, UIKit.Accent, 10f);
+        UIKit.Label(done.transform, "Tutup", 18, UIKit.Ground, 0, 11, 150, TextAnchor.UpperCenter, true);
         done.onClick.AddListener(() => SetOpen(go, false));
 
-        UIKit.Label(panel, "Klik di luar panel juga menutup.", 12, UIKit.Dim, 40, 568, 380);
+        UIKit.Label(panel, "Klik di luar panel juga menutup.", 16, UIKit.Dim, 40, 568, 380);
 
         panelRoot = go;
         SetOpen(go, false);
@@ -120,15 +119,17 @@ public static class SettingsUI
 
     static void Row(Transform panel, string name, float y, System.Func<string> read, System.Action<int> step)
     {
-        UIKit.Label(panel, name, 17, UIKit.Muted, 40, y + 6, 340);
+        UIKit.Label(panel, name, 20, UIKit.Muted, 40, y + 6, 340);
 
-        var val = UIKit.Label(panel, read(), 17, UIKit.Text, 448, y + 6, 140, TextAnchor.UpperCenter, true);
+        var val = UIKit.Label(panel, read(), 20, UIKit.Text, 410, y + 6, 140, TextAnchor.UpperCenter, true);
 
-        var minus = UIKit.ClickArea(panel, "min-" + name, 40, 40, 400, y - 2);
-        UIKit.Label(minus.transform, "−", 24, UIKit.Faint, 0, 4, 40, TextAnchor.UpperCenter);
+        var minus = UIKit.ClickArea(panel, "min-" + name, 40, 40, 360, y - 2);
+        UIKit.Rect(minus.transform, "key", 40, 40, 0, 0, UIKit.Raised, 8);
+        UIKit.Label(minus.transform, "–", 24, UIKit.Accent, 0, 4, 40, TextAnchor.UpperCenter);
         minus.onClick.AddListener(() => { step(-1); val.text = read(); });
 
-        var plus = UIKit.ClickArea(panel, "plus-" + name, 40, 40, 596, y - 2);
+        var plus = UIKit.ClickArea(panel, "plus-" + name, 40, 40, 560, y - 2);
+        UIKit.Rect(plus.transform, "key", 40, 40, 0, 0, UIKit.Raised, 8);
         UIKit.Label(plus.transform, "+", 24, UIKit.Text, 0, 4, 40, TextAnchor.UpperCenter);
         plus.onClick.AddListener(() => { step(1); val.text = read(); });
 

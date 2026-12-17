@@ -67,7 +67,7 @@ public class SpiritSpeechBubbleUI : MonoBehaviour
         }
         Vector3 sp = Camera.main.WorldToScreenPoint(target.position + Vector3.up * 2.1f);
         bubbleRt.position = new Vector3(
-            Mathf.Clamp(sp.x, 140f, Screen.width - 140f),
+            Mathf.Clamp(sp.x, 200f * label.canvas.scaleFactor, Screen.width - 200f * label.canvas.scaleFactor),
             Mathf.Clamp(sp.y, 60f, Screen.height - 60f),
             0f);
     }
@@ -75,11 +75,13 @@ public class SpiritSpeechBubbleUI : MonoBehaviour
     void EnsureUI()
     {
         if (bubbleRt != null) return;
-        var canvas = FindFirstObjectByType<Canvas>();
+        var canvas = transform.Find("HUD Canvas")?.GetComponent<Canvas>();
         if (canvas == null) return;
         bubbleRt = UIKit.Anchored((RectTransform)canvas.transform, "spirit-bubble",
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260f, 54f));
-        UIKit.Plate(bubbleRt, "plate", 260, 54, 0, 0, 0.85f).transform.SetAsFirstSibling();
-        label = UIKit.Label(bubbleRt, "", 12, UIKit.Text, 10, 8, 240, TextAnchor.MiddleCenter);
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380f, 84f));
+        UIKit.Plate(bubbleRt, "plate", 380, 84, 0, 0, 0.85f).transform.SetAsFirstSibling();
+        label = UIKit.Label(bubbleRt, "", 18, UIKit.Text, 16, 6, 348, TextAnchor.MiddleCenter);
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.rectTransform.sizeDelta = new Vector2(348, 72);
     }
 }

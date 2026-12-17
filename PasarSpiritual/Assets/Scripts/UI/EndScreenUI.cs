@@ -22,16 +22,17 @@ public class EndScreenUI : MonoBehaviour
         var scaler = go.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(UIKit.ReferenceW, UIKit.ReferenceH);
-        scaler.matchWidthOrHeight = 1f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         go.AddComponent<GraphicRaycaster>();
         var root = (RectTransform)go.transform;
         group = go.AddComponent<CanvasGroup>();
 
-        UIKit.Fullscreen(root, "scrim", Color.black, 0.82f);
+        UIKit.Panorama(root);
+        UIKit.Fullscreen(root, "scrim", UIKit.Ground, .45f);
 
         var col = UIKit.Node(root, "col", 760, 640, 120, 200);
-        UIKit.Plate(col, "plate", 800, 670, -24, -28, 0.5f);
-        eyebrow = UIKit.Label(col, "Milestone pertama", 14, UIKit.Faint, 0, 0, 760);
+        UIKit.Frame(UIKit.Node(col, "Summary", 856, 694, -48, -42), 856, 694);
+        eyebrow = UIKit.Label(col, "Pencapaian pertama", 14, UIKit.Faint, 0, 0, 760);
         title = UIKit.Label(col, "Pasar berdiri.", 64, UIKit.Text, 0, 40, 760, TextAnchor.UpperLeft, true);
         sentence = UIKit.Label(col, "", 20, UIKit.Muted, 0, 150, 620);
         mark = UIKit.Rect(col, "mark", 120, 3, 0, 214, UIKit.Accent);
@@ -40,19 +41,19 @@ public class EndScreenUI : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             var row = UIKit.Node(col, "row-" + i, 760, 56, 0, 254 + i * 56);
-            UIKit.Label(row, labels[i], 16, UIKit.Muted, 0, 0, 300);
-            rowValues[i] = UIKit.Label(row, "0", 16, UIKit.Text, 420, 0, 340, TextAnchor.UpperRight);
+            UIKit.Label(row, labels[i], 20, UIKit.Muted, 0, 0, 300);
+            rowValues[i] = UIKit.Label(row, "0", 20, UIKit.Text, 420, 0, 340, TextAnchor.UpperRight);
             UIKit.Rect(row, "rule", 760, 1, 0, 38, UIKit.Rule);
             rows[i] = row;
         }
 
         var primary = UIKit.ClickArea(col, "btn-primary", 200, 44, 0, 500);
-        UIKit.Rect(primary.transform, "bg", 200, 44, 0, 0, UIKit.Text, 44f);
-        actionLabel = UIKit.Label(primary.transform, "Lanjut", 16, UIKit.Ground, 0, 12, 200, TextAnchor.UpperCenter, true);
+        UIKit.Rect(primary.transform, "bg", 200, 44, 0, 0, UIKit.Accent, 10f);
+        actionLabel = UIKit.Label(primary.transform, "Lanjut", 20, UIKit.Ground, 0, 12, 200, TextAnchor.UpperCenter, true);
         primary.onClick.AddListener(OnPrimary);
 
         var secondary = UIKit.ClickArea(col, "btn-menu", 220, 44, 240, 500);
-        UIKit.Label(secondary.transform, "Ke menu utama", 16, UIKit.Muted, 0, 12, 220);
+        UIKit.Label(secondary.transform, "Ke menu utama", 20, UIKit.Muted, 0, 12, 220);
         secondary.onClick.AddListener(GameFlow.ToMenu);
 
         nextTarget = UIKit.Label(col, "Target berikutnya 200", 14, UIKit.Accent, 0, 572, 400);
@@ -90,7 +91,7 @@ public class EndScreenUI : MonoBehaviour
 
         if (win)
         {
-            eyebrow.text = cm.milestone <= 1 ? "Milestone pertama" : "Milestone " + cm.milestone;
+            eyebrow.text = cm.milestone <= 1 ? "Pencapaian pertama" :  "Pencapaian " + cm.milestone;
             title.text = "Pasar berdiri.";
             sentence.text = "Energi spiritual mencapai " + cm.winEnergy + ". Pasar ini kini punya nama.";
             nextTarget.text = "Target berikutnya " + cm.NextTarget();

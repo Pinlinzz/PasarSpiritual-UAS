@@ -80,17 +80,17 @@ public class StallUpgradeCardUI : MonoBehaviour
     void EnsureUI()
     {
         if (cardRt != null || Camera.main == null) return;
-        var canvas = FindFirstObjectByType<Canvas>();
+        var canvas = transform.Find("HUD Canvas")?.GetComponent<Canvas>();
         if (canvas == null) return;
         cardRt = UIKit.Anchored((RectTransform)canvas.transform, "stall-upgrade-card",
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(300f, 128f));
-        UIKit.Plate(cardRt, "plate", 300, 128, 0, 0, 0.85f).transform.SetAsFirstSibling();
-        titleText = UIKit.Label(cardRt, "Stan", 16, UIKit.Text, 14, 12, 272, TextAnchor.UpperLeft, true);
-        infoText = UIKit.Label(cardRt, "Stok 0/2", 13, UIKit.Muted, 14, 38, 272);
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(380f, 156f));
+        UIKit.Plate(cardRt, "plate", 380, 156, 0, 0, 0.85f).transform.SetAsFirstSibling();
+        titleText = UIKit.Label(cardRt, "Stan", 23, UIKit.Accent, 14, 12, 352, TextAnchor.UpperLeft, true);
+        infoText = UIKit.Label(cardRt, "Stok 0/2", 18, UIKit.Muted, 14, 51, 352);
 
-        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 272, 34, 14, 78);
-        UIKit.Rect(upgradeBtn.transform, "bg", 272, 34, 0, 0, UIKit.Accent, 16f);
-        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 13, UIKit.Ground, 0, 8, 272, TextAnchor.UpperCenter, true);
+        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 352, 44, 14, 94);
+        UIKit.Rect(upgradeBtn.transform, "bg", 352, 44, 0, 0, UIKit.Accent, 16f);
+        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 18, UIKit.Ground, 0, 8, 352, TextAnchor.UpperCenter, true);
         upgradeBtn.onClick.AddListener(() =>
         {
             if (target == null) { Hide(); return; }

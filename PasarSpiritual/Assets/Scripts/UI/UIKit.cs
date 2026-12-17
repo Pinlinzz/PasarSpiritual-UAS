@@ -1,23 +1,45 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Token + helper uGUI sesuai Referensi/UI-Design-System.md (true-black flat)
+// Shared night market palette and uGUI components.
 public static class UIKit
 {
-    public static readonly Color Ground = Hex("000000");
-    public static readonly Color Surface = Hex("111111");
-    public static readonly Color Raised = Hex("2a2a2a");
-    public static readonly Color Border = Hex("1a1a1a");
-    public static readonly Color Rule = Hex("161616");
-    public static readonly Color Text = Hex("ffffff");
-    public static readonly Color Muted = Hex("b4b4b4");
-    public static readonly Color Faint = Hex("949494");
-    public static readonly Color Dim = Hex("6b6b6b");
-    public static readonly Color Accent = Hex("f2b33d");
-    public static readonly Color Negative = Hex("e5484d");
+    public static readonly Color Ground = Hex("071B21");
+    public static readonly Color Surface = Hex("0D3036");
+    public static readonly Color Raised = Hex("205057");
+    public static readonly Color Border = Hex("88643B");
+    public static readonly Color Rule = Hex("346268");
+    public static readonly Color Text = Hex("FFF1CF");
+    public static readonly Color Muted = Hex("DBE6D6");
+    public static readonly Color Faint = Hex("B6D3C9");
+    public static readonly Color Dim = Hex("9FBFB6");
+    public static readonly Color Accent = Hex("FFC563");
+    public static readonly Color Negative = Hex("FF896B");
 
     public const float ReferenceW = 1920f;
     public const float ReferenceH = 1080f;
+
+    static Font display;
+    public static Font Display => display ? display : (display = Resources.Load<Font>("Menu/Berkshire"));
+
+    public static void Frame(Transform panel, float width, float height)
+    {
+        Rect(panel, "Brass", width + 4, height + 4, -2, -2, Border, 10);
+        Rect(panel, "Jade", width, height, 0, 0, Surface, 10).raycastTarget = true;
+        Rect(panel, "Trim", width - 64, 2, 32, 0, Accent);
+    }
+
+    public static void Panorama(RectTransform root)
+    {
+        var image = Node(root, "Pasar malam", 0, 0, 0, 0).gameObject.AddComponent<RawImage>();
+        Stretch(image.rectTransform);
+        image.rectTransform.pivot = Vector2.one * .5f;
+        image.texture = Resources.Load<Texture2D>("Menu/Pasar");
+        image.raycastTarget = false;
+        var fit = image.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectRatio = (float)image.texture.width / image.texture.height;
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+    }
 
     static Font font;
     static Sprite rounded;
@@ -124,12 +146,12 @@ public static class UIKit
     {
         var rt = Node(parent, "label-" + text, w, size * 1.35f, x, y);
         var t = rt.gameObject.AddComponent<Text>();
-        t.font = Font;
+        t.font = bold && size >= 24 ? Display : Font;
         t.fontSize = size;
         t.color = color;
         t.text = text;
         t.alignment = anchor;
-        t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+        t.fontStyle = bold && size < 24 ? FontStyle.Bold : FontStyle.Normal;
         t.horizontalOverflow = HorizontalWrapMode.Overflow;
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.raycastTarget = false;
@@ -144,6 +166,8 @@ public static class UIKit
         var btn = rt.gameObject.AddComponent<Button>();
         btn.targetGraphic = img;
         btn.transition = Selectable.Transition.None;
+        if (name != "scrim" && parent.name != "Menu")
+            rt.gameObject.AddComponent<MenuHighlight>();
         return btn;
     }
 
@@ -174,7 +198,7 @@ public static class UIKit
     // plat gelap di belakang teks supaya kebaca di atas terrain terang
     public static Image Plate(Transform parent, string name, float w, float h, float x, float y, float alpha = 0.72f)
     {
-        var img = Rect(parent, name, w, h, x, y, Color.black, 20f, alpha);
+        var img = Rect(parent, name, w, h, x, y, Surface, 10f, Mathf.Max(alpha,.94f));
         return img;
     }
 }
