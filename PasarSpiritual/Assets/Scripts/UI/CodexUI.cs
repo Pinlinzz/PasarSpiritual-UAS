@@ -27,7 +27,7 @@ public static class CodexUI
         new CodexEntry { id = "tanuki", title = "Tanuki", category = "Fauna Darat", description = "Makhluk rakun bertopi daun yang berkeliling mengamati keramaian pasar." }
     };
 
-    static readonly string[] Tabs = { "Bangunan", "Roh Nusantara", "Tips" };
+    public static readonly string[] Tabs = { "Bangunan", "Roh Nusantara", "Tips", "Latar Cerita" };
     static readonly string[] Bodies =
     {
         "• Stand Sesaji & Warung Dupa: Menghasilkan item spiritual untuk dijual.\n" +
@@ -44,7 +44,12 @@ public static class CodexUI
         "• Gunakan tombol 'Pasar Tutup' jika ingin menata ulang stan tanpa penalti reputasi.\n" +
         "• Klik stan yang sudah terpasang untuk membuka Kartu Upgrade (Lv 1 → Lv 3).\n" +
         "• Bangun Kolam Air untuk memunculkan ikan Koi & Katak Roh di pasarmu.\n" +
-        "• Klik 'Perluas (40)' untuk mendorong kabut pembatas dan membuka lahan baru."
+        "• Klik 'Perluas (40)' untuk mendorong kabut pembatas dan membuka lahan baru.",
+
+        "PASAR SPIRITUAL — THE LAST LANTERN\n\n" +
+        "• Lembah Suci:\n  Dahulu Pasar Spiritual berdiri di persimpangan alam fana dan alam baka,\n  menjadi persinggahan hangat bagi roh leluhur, pedagang, dan makhluk penjaga.\n\n" +
+        "• Kabut Kelupaan:\n  Ketika manusia mulai melupakan tradisi sesaji dan doa,\n  pasar perlahan meredup dan diselimuti kabut tebal.\n\n" +
+        "• Lentera Terakhir:\n  Hanya satu lentera yang tersisa bersama Kitsune dan para Kodama.\n  Tugasmu: bangun kembali pasar, tarik pengunjung roh, dan nyalakan Lentera Abadi."
     };
 
     public static void Toggle(RectTransform canvasRt)
@@ -83,6 +88,9 @@ public static class CodexUI
         }
 
         bodyText = UIKit.Label(panel, Bodies[0], 15, UIKit.Text, 36, 152, 808);
+        bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        bodyText.verticalOverflow = VerticalWrapMode.Overflow;
+        bodyText.rectTransform.sizeDelta = new Vector2(808f, 350f);
         modalRoot.SetActive(false);
     }
 

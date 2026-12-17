@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pasar Spiritual Dialogue Pool",
+  "type": "object",
+  "required": ["ambient", "npcChatter", "questEvent"],
+  "properties": {
+    "ambient": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "npcChatter": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["speakerA", "speakerB"],
+        "properties": {
+          "speakerA": { "type": "string" },
+          "speakerB": { "type": "string" }
+        }
+      }
+    },
+    "questEvent": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

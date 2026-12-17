@@ -18,8 +18,19 @@ public class Visitor : MonoBehaviour
     int stopsLeft, buys;
     ProductionBuilding target;
     Animator anim;
+    int lastInteractFrame = -1;
 
-    void Awake() { anim = GetComponentInChildren<Animator>(); }
+    void Awake()
+    {
+        anim = GetComponentInChildren<Animator>();
+        if (GetComponentInChildren<Collider>() == null)
+        {
+            var col = gameObject.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.35f, 0f);
+            col.size = new Vector3(0.6f, 0.75f, 0.6f);
+            col.isTrigger = true;
+        }
+    }
 
     void Start()
     {
@@ -149,7 +160,8 @@ public class Visitor : MonoBehaviour
             return;
         }
 
-        float moveSpeed = speed;
+        float rainMult = MarketEventManager.Instance != null && MarketEventManager.Instance.IsRainActive ? 0.85f : 1f;
+        float moveSpeed = speed * BuildingEffects.GetVisitorSpeedMultiplier() * rainMult;
         if (GridManager.Instance != null)
         {
             var curCell = GridManager.Instance.ClosestCell(transform.position);
@@ -163,15 +175,20 @@ public class Visitor : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, look, 8f * Time.deltaTime);
     }
 
-    void OnMouseDown()
+    void OnMouseDown() => Interact();
+
+    public void Interact()
     {
-        if (HudUI.Paused || HudUI.CatalogOpen) return;
+        if (lastInteractFrame == Time.frameCount) return;
+        lastInteractFrame = Time.frameCount;
+        if (HudUI.Paused || HudUI.CatalogOpen || PasarBookUI.IsOpen) return;
         if (BuildingPlacer.Instance != null && (BuildingPlacer.Instance.Busy || BuildingPlacer.Instance.Cleaning)) return;
         if (SpiritSpeechBubbleUI.Instance == null) return;
         bool isLeluhur = desiredItem == "Sesaji Bunga";
         SpiritSpeechBubbleUI.Instance.Show(transform, SpiritSpeechBubbleUI.RandomLine(isLeluhur));
         if (SpiritSpeechBubbleUI.Instance.TryGrantClickReward(CurrencyManager.Instance, Time.unscaledTime))
             FloatingText.Show(transform.position + Vector3.up * 2.0f, "+2");
+        GameplayEvents.EmitSpiritInteracted(isLeluhur ? "RohLeluhur" : "RohPedagang");
     }
 
     void Arrive()
@@ -195,12 +212,15 @@ public class Visitor : MonoBehaviour
                 var cell = GridManager.Instance.CellOf(target);
                 if (cell.x >= 0) appealMult = MarketState.Instance.RewardMultiplierForCell(cell);
             }
-            int reward = Mathf.Max(1, Mathf.RoundToInt(baseReward * upgradeMult * appealMult));
+            float todReward = TimeOfDayController.Instance != null ? TimeOfDayController.Instance.GetRewardModifier() : 1f;
+            float festReward = MarketEventManager.Instance != null && MarketEventManager.Instance.IsFestivalActive ? 1.25f : 1f;
+            int reward = Mathf.Max(1, Mathf.RoundToInt(baseReward * upgradeMult * appealMult * todReward * festReward));
             if (CurrencyManager.Instance != null)
             {
                 CurrencyManager.Instance.Earn(reward);
                 CurrencyManager.Instance.Served++;
             }
+            GameplayEvents.EmitVisitorServed(target.itemName, target.itemType, reward, CurrencyManager.Instance != null ? CurrencyManager.Instance.Served : 1);
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(SfxId.Purchase);
             FloatingText.Show(target.transform.position + Vector3.up * 1.6f, "+" + reward);
             buys--;

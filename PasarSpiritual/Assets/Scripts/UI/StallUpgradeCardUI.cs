@@ -8,14 +8,22 @@ public class StallUpgradeCardUI : MonoBehaviour
 
     public bool IsVisible { get; private set; }
     ProductionBuilding target;
+    RectTransform mountParent;
     RectTransform cardRt;
-    Text titleText, infoText, btnText;
-    Button upgradeBtn;
+    Text titleText, infoText, btnText, repairText;
+    Button upgradeBtn, repairBtn;
     LineRenderer wireframe;
 
     void Awake()
     {
         Instance = this;
+    }
+
+    public void Mount(RectTransform parent)
+    {
+        mountParent = parent;
+        if (cardRt != null && parent != null && cardRt.parent != parent)
+            cardRt.SetParent(parent, false);
     }
 
     public void Show(ProductionBuilding stall)
@@ -70,6 +78,12 @@ public class StallUpgradeCardUI : MonoBehaviour
         if (!IsVisible) return;
         if (target == null) { Hide(); return; }
         UpdateWireframe(true);
+        if (Input.GetKeyDown(KeyCode.M) && BuildingPlacer.Instance != null)
+        {
+            var stallToMove = target;
+            Hide();
+            BuildingPlacer.Instance.BeginMove(stallToMove);
+        }
     }
 
     public void OnBuildingRemoved(Building b)
@@ -79,27 +93,46 @@ public class StallUpgradeCardUI : MonoBehaviour
 
     void EnsureUI()
     {
-        if (cardRt != null || Camera.main == null) return;
-        var canvas = FindFirstObjectByType<Canvas>();
-        if (canvas == null) return;
-        cardRt = UIKit.Anchored((RectTransform)canvas.transform, "stall-upgrade-card",
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(300f, 128f));
-        UIKit.Plate(cardRt, "plate", 300, 128, 0, 0, 0.85f).transform.SetAsFirstSibling();
-        titleText = UIKit.Label(cardRt, "Stan", 16, UIKit.Text, 14, 12, 272, TextAnchor.UpperLeft, true);
-        infoText = UIKit.Label(cardRt, "Stok 0/2", 13, UIKit.Muted, 14, 38, 272);
+        if (cardRt != null) return;
+        var parent = mountParent;
+        if (parent == null)
+        {
+            var hudGo = GameObject.Find("HUD Canvas");
+            if (hudGo != null) parent = hudGo.GetComponent<RectTransform>();
+        }
+        if (parent == null)
+        {
+            var canvas = FindFirstObjectByType<Canvas>();
+            if (canvas != null) parent = (RectTransform)canvas.transform;
+        }
+        if (parent == null) return;
+        cardRt = UIKit.Anchored(parent, "stall-upgrade-card",
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(360f, 146f));
+        UIKit.Plate(cardRt, "plate", 360, 146, 0, 0, 0.85f).transform.SetAsFirstSibling();
+        titleText = UIKit.Label(cardRt, "Stan", 16, UIKit.Text, 14, 12, 332, TextAnchor.UpperLeft, true);
+        infoText = UIKit.Label(cardRt, "Stok 0/2", 13, UIKit.Muted, 14, 38, 332);
 
-        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 184, 34, 14, 78);
-        UIKit.Rect(upgradeBtn.transform, "bg", 184, 34, 0, 0, UIKit.Accent, 16f);
-        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 12, UIKit.Ground, 0, 9, 184, TextAnchor.UpperCenter, true);
+        upgradeBtn = UIKit.ClickArea(cardRt, "btn-upgrade", 164, 34, 14, 92);
+        UIKit.Rect(upgradeBtn.transform, "bg", 164, 34, 0, 0, UIKit.Accent, 16f);
+        btnText = UIKit.Label(upgradeBtn.transform, "Upgrade", 11, UIKit.Ground, 0, 9, 164, TextAnchor.UpperCenter, true);
         upgradeBtn.onClick.AddListener(() =>
         {
             if (target == null) { Hide(); return; }
             if (target.TryUpgrade(CurrencyManager.Instance)) RefreshText();
         });
 
-        var moveBtn = UIKit.ClickArea(cardRt, "btn-move", 80, 34, 206, 78);
-        UIKit.Rect(moveBtn.transform, "bg", 80, 34, 0, 0, UIKit.Raised, 16f);
-        UIKit.Label(moveBtn.transform, "Pindah", 12, UIKit.Text, 0, 9, 80, TextAnchor.UpperCenter, true);
+        repairBtn = UIKit.ClickArea(cardRt, "btn-repair", 92, 34, 184, 92);
+        UIKit.Rect(repairBtn.transform, "bg", 92, 34, 0, 0, UIKit.Raised, 16f);
+        repairText = UIKit.Label(repairBtn.transform, "Perbaiki", 11, UIKit.Accent, 0, 9, 92, TextAnchor.UpperCenter, true);
+        repairBtn.onClick.AddListener(() =>
+        {
+            if (target == null) { Hide(); return; }
+            if (target.TryRepair(CurrencyManager.Instance)) RefreshText();
+        });
+
+        var moveBtn = UIKit.ClickArea(cardRt, "btn-move", 66, 34, 282, 92);
+        UIKit.Rect(moveBtn.transform, "bg", 66, 34, 0, 0, UIKit.Raised, 16f);
+        UIKit.Label(moveBtn.transform, "Pindah", 11, UIKit.Text, 0, 9, 66, TextAnchor.UpperCenter, true);
         moveBtn.onClick.AddListener(() =>
         {
             if (target == null || BuildingPlacer.Instance == null) { Hide(); return; }
@@ -112,9 +145,18 @@ public class StallUpgradeCardUI : MonoBehaviour
     void RefreshText()
     {
         if (target == null || titleText == null) return;
-        titleText.text = $"{target.itemName} (Lv {target.level})";
+        titleText.text = $"{target.itemName} (Lv {target.level}) · HP {target.hp}/{Building.MaxHp}";
         infoText.text = $"Stok: {target.Stock}/{target.maxStack} · Bonus: ×{target.RewardMultiplier:0.00}";
-        btnText.text = target.CanUpgrade ? $"Upgrade Lv {target.level + 1} ({target.UpgradeCost} Energi)" : "Level Maksimal";
+        btnText.text = target.CanUpgrade ? $"Upgrade Lv {target.level + 1} ({target.UpgradeCost}E)" : "Level Maks";
         if (upgradeBtn != null) upgradeBtn.interactable = target.CanUpgrade;
+        if (repairBtn != null)
+        {
+            repairBtn.gameObject.SetActive(target.IsDamaged);
+            if (target.IsDamaged)
+            {
+                target.GetRepairCost(out int w, out int s);
+                repairText.text = $"Baiki {w}K·{s}B";
+            }
+        }
     }
 }

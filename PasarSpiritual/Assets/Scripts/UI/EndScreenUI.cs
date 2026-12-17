@@ -9,7 +9,7 @@ public class EndScreenUI : MonoBehaviour
     Image mark;
     RectTransform[] rows = new RectTransform[4];
     Text[] rowValues = new Text[4];
-    bool shown, isWin;
+    bool shown, isWin, isCampaignWin;
 
     void Start()
     {
@@ -71,24 +71,32 @@ public class EndScreenUI : MonoBehaviour
     {
         var cm = CurrencyManager.Instance;
         if (cm == null) return;
-        if (!cm.Won && !cm.Lost) { if (shown) Hide(); return; }
-        if (shown && isWin == cm.Won) return;
-        Show(cm.Won);
+        bool anyWin = cm.CampaignWon || cm.Won;
+        if (!anyWin && !cm.Lost) { if (shown) Hide(); return; }
+        if (shown && isWin == anyWin && isCampaignWin == cm.CampaignWon) return;
+        Show(anyWin, cm.CampaignWon);
     }
 
-    void Show(bool win)
+    void Show(bool win, bool campaignWin)
     {
         isWin = win;
+        isCampaignWin = campaignWin;
         shown = true;
         group.alpha = 1f;
         group.blocksRaycasts = true;
 
         var cm = CurrencyManager.Instance;
         mark.color = win ? UIKit.Accent : UIKit.Negative;
-        actionLabel.text = win ? "Lanjut" : "Coba lagi";
-        nextTarget.gameObject.SetActive(win);
+        actionLabel.text = campaignWin ? "Main Terus" : (win ? "Lanjut" : "Coba lagi");
+        nextTarget.gameObject.SetActive(win && !campaignWin);
 
-        if (win)
+        if (campaignWin)
+        {
+            eyebrow.text = "Kisah Selesai · Lembah Suci Terbebas";
+            title.text = "Lentera Abadi.";
+            sentence.text = "Kabut kelupaan telah sirna di seluruh 20×20 lahan. Manusia dan roh kembali hidup berdampingan.";
+        }
+        else if (win)
         {
             eyebrow.text = cm.milestone <= 1 ? "Milestone pertama" : "Milestone " + cm.milestone;
             title.text = "Pasar berdiri.";
@@ -101,7 +109,7 @@ public class EndScreenUI : MonoBehaviour
             title.text = "Pasar sepi.";
             sentence.text = cm.Reputation <= 0
                 ? "Reputasi habis. Roh berhenti datang ke pasar."
-                : "Energi spiritual habis sebelum pasar berkembang.";
+                : "Lentera terakhir padam setelah 15 detik tanpa Energi.";
         }
 
         rowValues[0].text = cm.Energy.ToString();
@@ -113,6 +121,11 @@ public class EndScreenUI : MonoBehaviour
     void OnPrimary()
     {
         var cm = CurrencyManager.Instance;
+        if (cm != null && cm.CampaignWon)
+        {
+            Hide();
+            return;
+        }
         if (cm != null && cm.Won)
         {
             cm.NextMilestone();

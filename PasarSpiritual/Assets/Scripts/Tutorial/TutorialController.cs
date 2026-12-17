@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,10 +25,14 @@ public class TutorialController : MonoBehaviour
     public TutorialStep CurrentStep { get; private set; } = TutorialStep.Step1_Camera;
     public int Step6SubPhase { get; private set; } // 0 = 6A Fog Popover, 1 = 6B Trade Preview, 2 = 6C Real Expand
 
+    [SerializeField] public GameObject rohLeluhurPrefab;
+
     float panSeconds;
     bool zoomedOrRotated;
 
     bool standPlaced;
+    bool rotatedStand;
+    bool upgradeCardInspected;
     bool extraPropSold;
 
     bool spiritClicked;
@@ -34,12 +40,38 @@ public class TutorialController : MonoBehaviour
 
     bool pathPlaced;
     bool lampPlaced;
+    bool marketToggledInStep5;
     bool nightReached;
 
     TutorialOverrideProfile profile;
     TutorialBannerUI banner;
     Building extraCart;
     Building standSesaji;
+    Transform tutorialRohLeluhur;
+    TutorialDialoguePoolRoot dialoguePool;
+
+    [Serializable]
+    class TutorialDialoguePoolRoot
+    {
+        public float defaultBubbleDuration = 4f;
+        public TutorialDialogueEntry[] entries;
+    }
+
+    [Serializable]
+    class TutorialDialogueEntry
+    {
+        public string id;
+        public float bubbleDurationSeconds = 4f;
+        public TutorialDialogueLine[] lines;
+    }
+
+    [Serializable]
+    class TutorialDialogueLine
+    {
+        public string speaker;
+        public string text;
+        public float delayOffsetSeconds;
+    }
 
     void Awake()
     {
@@ -76,6 +108,8 @@ public class TutorialController : MonoBehaviour
         GameplayEvents.OnBuildingPlaced += OnBuildingPlaced;
         GameplayEvents.OnSpiritInteracted += OnSpiritInteracted;
         GameplayEvents.OnVisitorServed += OnVisitorServed;
+        GameplayEvents.OnMarketOpened += OnMarketToggled;
+        GameplayEvents.OnMarketClosed += OnMarketToggled;
         GameplayEvents.OnVillageTraded += OnVillageTraded;
         GameplayEvents.OnAreaExpanded += OnAreaExpanded;
         if (TimeOfDayController.Instance != null) TimeOfDayController.Instance.OnPhaseChanged += OnTimeChanged;
@@ -92,6 +126,8 @@ public class TutorialController : MonoBehaviour
         GameplayEvents.OnBuildingPlaced -= OnBuildingPlaced;
         GameplayEvents.OnSpiritInteracted -= OnSpiritInteracted;
         GameplayEvents.OnVisitorServed -= OnVisitorServed;
+        GameplayEvents.OnMarketOpened -= OnMarketToggled;
+        GameplayEvents.OnMarketClosed -= OnMarketToggled;
         GameplayEvents.OnVillageTraded -= OnVillageTraded;
         GameplayEvents.OnAreaExpanded -= OnAreaExpanded;
         if (TimeOfDayController.Instance != null) TimeOfDayController.Instance.OnPhaseChanged -= OnTimeChanged;
@@ -110,9 +146,20 @@ public class TutorialController : MonoBehaviour
             bool zoomRot = Mathf.Abs(Input.mouseScrollDelta.y) > 0.01f || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.E);
             HandleCameraInput(pan ? Time.unscaledDeltaTime : 0f, zoomRot);
         }
-        else if (CurrentStep == TutorialStep.Step3_BuildAndSell && standPlaced && !extraPropSold && extraCart == null)
+        else if (CurrentStep == TutorialStep.Step3_BuildAndSell)
         {
-            OnExtraPropSold();
+            if (!rotatedStand && Input.GetKeyDown(KeyCode.T) && BuildingPlacer.Instance != null && BuildingPlacer.Instance.SelectedIndex >= 0)
+            {
+                rotatedStand = true;
+                RefreshBanner();
+            }
+            if (standPlaced && !upgradeCardInspected && StallUpgradeCardUI.Instance != null && StallUpgradeCardUI.Instance.IsVisible)
+            {
+                upgradeCardInspected = true;
+                RefreshBanner();
+            }
+            if (standPlaced && !extraPropSold && extraCart == null)
+                OnExtraPropSold();
         }
     }
 
@@ -171,8 +218,16 @@ public class TutorialController : MonoBehaviour
     {
         if (CurrentStep != TutorialStep.Step4_Npc) return;
         visitorServed = true;
+        ShowPostPurchaseDialogue();
         if (spiritClicked) EnterStep(TutorialStep.Step5_PathNight);
         else RefreshBanner();
+    }
+
+    public void OnMarketToggled()
+    {
+        if (CurrentStep != TutorialStep.Step5_PathNight) return;
+        marketToggledInStep5 = true;
+        CheckStep5Complete();
     }
 
     void OnTimeChanged()
@@ -187,7 +242,7 @@ public class TutorialController : MonoBehaviour
 
     void CheckStep5Complete()
     {
-        if (CurrentStep == TutorialStep.Step5_PathNight && pathPlaced && lampPlaced && nightReached)
+        if (CurrentStep == TutorialStep.Step5_PathNight && pathPlaced && lampPlaced && marketToggledInStep5 && nightReached)
             EnterStep(TutorialStep.Step6_TradeFog);
         else
             RefreshBanner();
@@ -262,11 +317,92 @@ public class TutorialController : MonoBehaviour
         RefreshBanner();
     }
 
+    void EnsureDialoguePoolLoaded()
+    {
+        if (dialoguePool != null) return;
+        var asset = Resources.Load<TextAsset>("Data/tutorial_dialogue_pool");
+        if (asset != null && !string.IsNullOrEmpty(asset.text))
+            dialoguePool = JsonUtility.FromJson<TutorialDialoguePoolRoot>(asset.text);
+        if (dialoguePool == null)
+            dialoguePool = new TutorialDialoguePoolRoot();
+    }
+
+    TutorialDialogueEntry FindDialogueEntry(string id)
+    {
+        EnsureDialoguePoolLoaded();
+        if (dialoguePool.entries == null) return null;
+        foreach (var e in dialoguePool.entries)
+            if (e != null && e.id == id) return e;
+        return null;
+    }
+
     void TriggerKitsuneNpcGreeting()
     {
         var kitsune = GameObject.Find("NPC_Kitsune");
-        if (kitsune != null && SpiritSpeechBubbleUI.Instance != null)
-            SpiritSpeechBubbleUI.Instance.Show(kitsune.transform, "Selamat datang di Lembah Suci, Roh Leluhur.", 4f, BubblePriority.QuestOrEvent);
+        if (kitsune != null && Application.isPlaying && tutorialRohLeluhur == null)
+        {
+            GameObject prefab = rohLeluhurPrefab;
+            if (prefab == null)
+            {
+                var spawner = FindFirstObjectByType<VisitorSpawner>();
+                if (spawner != null && spawner.visitorPrefabs != null)
+                {
+                    foreach (var p in spawner.visitorPrefabs)
+                        if (p != null && p.name.Contains("Roh_Leluhur")) { prefab = p; break; }
+                    if (prefab == null && spawner.visitorPrefabs.Length > 0) prefab = spawner.visitorPrefabs[0];
+                }
+            }
+            if (prefab != null)
+            {
+                Vector3 pos = kitsune.transform.position + new Vector3(1.6f, 0f, 0.4f);
+                pos.y = GroundSampler.SampleY(pos.x, pos.z, pos.y);
+                var rohGo = Instantiate(prefab, pos, Quaternion.identity);
+                rohGo.name = "Tutorial_Roh_Leluhur";
+                var v = rohGo.GetComponent<Visitor>();
+                if (v != null) v.desiredItem = "Sesaji Bunga";
+                tutorialRohLeluhur = rohGo.transform;
+            }
+        }
+
+        var entry = FindDialogueEntry("tut_kitsune_roh_greeting");
+        if (kitsune == null || SpiritSpeechBubbleUI.Instance == null) return;
+
+        float dur = entry != null && entry.bubbleDurationSeconds > 0f ? entry.bubbleDurationSeconds : 4f;
+        if (entry != null && entry.lines != null && entry.lines.Length > 0)
+        {
+            foreach (var line in entry.lines)
+            {
+                Transform target = line.speaker == "secondary" && tutorialRohLeluhur != null ? tutorialRohLeluhur : kitsune.transform;
+                if (line.delayOffsetSeconds <= 0.01f)
+                    SpiritSpeechBubbleUI.Instance.Show(target, line.text, dur, BubblePriority.QuestOrEvent);
+                else if (Application.isPlaying)
+                    StartCoroutine(ShowDelayedBubble(target, line.text, dur, line.delayOffsetSeconds));
+            }
+        }
+        else
+        {
+            SpiritSpeechBubbleUI.Instance.Show(kitsune.transform, "Selamat datang di Lembah Suci, Roh Leluhur.", dur, BubblePriority.QuestOrEvent);
+        }
+    }
+
+    IEnumerator ShowDelayedBubble(Transform target, string text, float dur, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay);
+        if (target != null && SpiritSpeechBubbleUI.Instance != null)
+            SpiritSpeechBubbleUI.Instance.Show(target, text, dur, BubblePriority.QuestOrEvent);
+    }
+
+    void ShowPostPurchaseDialogue()
+    {
+        if (SpiritSpeechBubbleUI.Instance == null) return;
+        Transform target = tutorialRohLeluhur != null ? tutorialRohLeluhur : GameObject.Find("NPC_Kitsune")?.transform;
+        if (target == null) return;
+        var entry = FindDialogueEntry("tut_roh_post_purchase");
+        if (entry != null && entry.lines != null && entry.lines.Length > 0)
+        {
+            float dur = entry.bubbleDurationSeconds > 0f ? entry.bubbleDurationSeconds : 3.5f;
+            SpiritSpeechBubbleUI.Instance.Show(target, entry.lines[0].text, dur, BubblePriority.QuestOrEvent);
+        }
     }
 
     void RefreshBanner()
@@ -284,8 +420,12 @@ public class TutorialController : MonoBehaviour
                 break;
             case TutorialStep.Step3_BuildAndSell:
                 string hint3 = !standPlaced
-                    ? "Buka 'Bangun', pasang Stand Sesaji (15 E), putar (T), dan cek kartu Upgrade."
-                    : "Klik kanan pada gerobak ekstra di lapangan untuk mempraktikkan Jual (refund 40%).";
+                    ? (rotatedStand
+                        ? "Stand Sesaji sudah diputar! Klik kiri lahan untuk memasangnya (15 E)."
+                        : "Buka 'Bangun', pilih Stand Sesaji (15 E), tekan (T) untuk putar, lalu pasang.")
+                    : (!upgradeCardInspected
+                        ? "Klik kiri Stand Sesaji untuk cek kartu Upgrade, lalu klik kanan gerobak ekstra untuk Jual (40%)."
+                        : "Klik kanan pada gerobak ekstra di lapangan untuk mempraktikkan Jual (refund 40%).");
                 banner.ShowStep(3, "Langkah 3/7 · Bangun & Jual Properti", hint3);
                 break;
             case TutorialStep.Step4_Npc:
@@ -294,7 +434,7 @@ public class TutorialController : MonoBehaviour
                 break;
             case TutorialStep.Step5_PathNight:
                 banner.ShowStep(5, "Langkah 5/7 · Jalur, Lentera & Malam",
-                    "Pasang 1 Path Batu (+35% speed), 1 Lampu Jalan, lalu ubah Dial Waktu ke Malam.");
+                    "Pasang 1 Path Batu (+35% speed), 1 Lampu Jalan, toggle Pasar Tutup/Terbuka, lalu ubah Dial Waktu ke Malam.");
                 break;
             case TutorialStep.Step6_TradeFog:
                 if (Step6SubPhase == 0)

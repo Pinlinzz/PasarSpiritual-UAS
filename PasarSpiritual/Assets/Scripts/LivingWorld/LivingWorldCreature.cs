@@ -228,9 +228,15 @@ public class LivingWorldCreature : MonoBehaviour
         return false;
     }
 
-    void OnMouseDown()
+    int lastInteractFrame = -1;
+
+    void OnMouseDown() => Interact();
+
+    public void Interact()
     {
-        if (HudUI.Paused || HudUI.CatalogOpen) return;
+        if (lastInteractFrame == Time.frameCount) return;
+        lastInteractFrame = Time.frameCount;
+        if (HudUI.Paused || HudUI.CatalogOpen || PasarBookUI.IsOpen) return;
         if (BuildingPlacer.Instance != null && (BuildingPlacer.Instance.Busy || BuildingPlacer.Instance.Cleaning)) return;
         if (SpiritSpeechBubbleUI.Instance == null) return;
 
@@ -255,5 +261,6 @@ public class LivingWorldCreature : MonoBehaviour
         {
             FloatingText.Show(transform.position + Vector3.up * 0.9f, "+2");
         }
+        GameplayEvents.EmitSpiritInteracted(kind.ToString());
     }
 }

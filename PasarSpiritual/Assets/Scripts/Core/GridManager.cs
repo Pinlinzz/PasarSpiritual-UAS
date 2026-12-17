@@ -41,7 +41,7 @@ public class GridManager : MonoBehaviour
     public bool FullyExpanded => gridWidth >= maxWidth && gridHeight >= maxHeight;
     public event System.Action OnGridExpanded;
 
-    public bool Expand(int step = 2)
+    public bool Expand(int step = 2, bool silent = false)
     {
         if (FullyExpanded) return false;
         int prevW = gridWidth, prevH = gridHeight;
@@ -52,6 +52,7 @@ public class GridManager : MonoBehaviour
         offX = Mathf.Max(0, offX - growX / 2);
         offY = Mathf.Max(0, offY - growY / 2);
         OnGridExpanded?.Invoke();
+        if (!silent) GameplayEvents.EmitAreaExpanded(gridWidth, gridHeight);
         return true;
     }
 
@@ -64,7 +65,7 @@ public class GridManager : MonoBehaviour
         return b;
     }
 
-    public bool CanPlaceBounds(Bounds candidate, Building ignore = null)
+    public bool CanPlaceBounds(Bounds candidate, Building ignore = null, bool candidateIsWalkablePath = false)
     {
         var active = ActiveWorldBounds();
         if (candidate.min.x < active.min.x - 0.01f || candidate.max.x > active.max.x + 0.01f ||
@@ -73,7 +74,8 @@ public class GridManager : MonoBehaviour
 
         foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
         {
-            if (b == null || !b.placed || b == ignore || b.isWalkablePath) continue;
+            if (b == null || !b.placed || b == ignore || (ignore != null && b.gameObject == ignore.gameObject)) continue;
+            if (b.isWalkablePath && !candidateIsWalkablePath) continue;
             var r = b.GetComponentInChildren<Renderer>();
             if (r == null) continue;
             Bounds other = r.bounds;

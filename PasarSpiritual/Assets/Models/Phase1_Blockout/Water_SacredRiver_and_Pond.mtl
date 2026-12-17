@@ -1,0 +1,162 @@
+# Pasar Spiritual stylized low-poly material palette
+newmtl Grass_Base
+Ka 0.1530 0.2160 0.1350
+Kd 0.3400 0.4800 0.3000
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Grass_Light
+Ka 0.2160 0.2745 0.1620
+Kd 0.4800 0.6100 0.3600
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Grass_Dark
+Ka 0.0990 0.1620 0.1080
+Kd 0.2200 0.3600 0.2400
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Earth
+Ka 0.1935 0.1395 0.0990
+Kd 0.4300 0.3100 0.2200
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Soil_Light
+Ka 0.2520 0.1890 0.1305
+Kd 0.5600 0.4200 0.2900
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Stone
+Ka 0.1935 0.2070 0.1935
+Kd 0.4300 0.4600 0.4300
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Stone_Light
+Ka 0.2790 0.2835 0.2475
+Kd 0.6200 0.6300 0.5500
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Stone_Dark
+Ka 0.1305 0.1485 0.1440
+Kd 0.2900 0.3300 0.3200
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Water
+Ka 0.0855 0.2205 0.2475
+Kd 0.1900 0.4900 0.5500
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Wood
+Ka 0.1755 0.1080 0.0630
+Kd 0.3900 0.2400 0.1400
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Wood_Light
+Ka 0.2745 0.1800 0.1035
+Kd 0.6100 0.4000 0.2300
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Wood_Dark
+Ka 0.1080 0.0675 0.0450
+Kd 0.2400 0.1500 0.1000
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Roof
+Ka 0.1350 0.1080 0.0810
+Kd 0.3000 0.2400 0.1800
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Roof_Light
+Ka 0.2070 0.1575 0.1080
+Kd 0.4600 0.3500 0.2400
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Bamboo
+Ka 0.1935 0.2520 0.1170
+Kd 0.4300 0.5600 0.2600
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Bamboo_Light
+Ka 0.3015 0.3105 0.1575
+Kd 0.6700 0.6900 0.3500
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Leaf
+Ka 0.1125 0.2025 0.1125
+Kd 0.2500 0.4500 0.2500
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Leaf_Light
+Ka 0.1800 0.2655 0.1350
+Kd 0.4000 0.5900 0.3000
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Flower_Pink
+Ka 0.3780 0.2205 0.2565
+Kd 0.8400 0.4900 0.5700
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Flower_Gold
+Ka 0.4095 0.3060 0.1125
+Kd 0.9100 0.6800 0.2500
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Flower_White
+Ka 0.3960 0.3780 0.3105
+Kd 0.8800 0.8400 0.6900
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Lantern_Gold
+Ka 0.4275 0.2925 0.1125
+Kd 0.9500 0.6500 0.2500
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+
+newmtl Dark
+Ka 0.0540 0.0675 0.0585
+Kd 0.1200 0.1500 0.1300
+Ks 0.08 0.08 0.08
+Ns 16.0
+illum 2
+

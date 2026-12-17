@@ -156,7 +156,7 @@ public class BuildingPlacer : MonoBehaviour
         Bounds gb = gr != null ? gr.bounds : new Bounds(snapped, Vector3.one);
         bool afford = CurrencyManager.Instance == null || CurrencyManager.Instance.CanAfford(d.cost, d.woodCost, d.stoneCost);
         bool isWalkable = IsWalkablePathLabel(d.label);
-        canPlace = GridManager.Instance.CanPlaceBounds(gb, null, isWalkable) && afford;
+        canPlace = GridManager.Instance.CanPlaceBounds(gb, null, isWalkable) && afford && CanPlaceTutorialPath(d.label);
         Tint(ghost, canPlace ? validColor : invalidColor);
 
         if (Input.GetMouseButtonUp(0)) lastPaintPos = new Vector3(9999f, 0f, 9999f);
@@ -337,8 +337,29 @@ public class BuildingPlacer : MonoBehaviour
         return ItemType.Sesaji;
     }
 
+    public bool CanPlaceTutorialPath(string label)
+    {
+        var tut = TutorialOverrideProfile.Active;
+        if (tut == null || !tut.IsTutorialScene || !tut.RestrictPathDragToSingleTile) return true;
+        if (!IsWalkablePathLabel(label)) return true;
+
+        int count = 0;
+        foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
+        {
+            if (b != null && b.placed && (b.isWalkablePath || IsWalkablePathLabel(b.buildingId)))
+                count++;
+        }
+        return count < tut.MaxTutorialPathsAllowed;
+    }
+
     void Place(Def d, int x, int y)
     {
+        if (!CanPlaceTutorialPath(d.label))
+        {
+            Vector3 warnPos = ghost != null ? ghost.transform.position : GridManager.Instance.GridToWorld(x, y);
+            FloatingText.Show(warnPos + Vector3.up * 1.2f, $"Batas latihan: maks {TutorialOverrideProfile.Active.MaxTutorialPathsAllowed} Path Batu");
+            return;
+        }
         if (CurrencyManager.Instance != null && !CurrencyManager.Instance.SpendResources(d.cost, d.woodCost, d.stoneCost)) return;
         Vector3 spawnPos = ghost != null ? ghost.transform.position : (GridManager.Instance.GridToWorld(x, y) + ghostOffset);
         var go = InstantiateBuilding(d, x, y, spawnPos, yaw, 1);

@@ -1,10 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Layar 00 — panel pembuka sebelum pasar dibuka
+// Layar 00 — Latar belakang cerita (Step 1) -> Instruksi awal & Mulai Bermain (Step 2)
 public class StartPanelUI : MonoBehaviour
 {
     CanvasGroup group;
+    GameObject loreStepGo;
+    GameObject introStepGo;
     bool hidden;
 
     void Start()
@@ -36,22 +38,61 @@ public class StartPanelUI : MonoBehaviour
             Vector2.zero, new Vector2(800f, 520f));
         UIKit.Rect(modal, "bg", 800, 520, 0, 0, oboroPanel, 16f).raycastTarget = true;
 
-        UIKit.Label(modal, "P A S A R   S P I R I T U A L", 34, oboroGold, 50, 48, 700, TextAnchor.UpperCenter, true);
-        UIKit.Label(modal, "-  Pasar Nusantara  -", 18, oboroCream, 100, 102, 600, TextAnchor.UpperCenter);
-        UIKit.Rect(modal, "rule", 640, 1, 80, 146, oboroGold);
+        UIKit.Label(modal, "P A S A R   S P I R I T U A L", 34, oboroGold, 50, 44, 700, TextAnchor.UpperCenter, true);
+        UIKit.Label(modal, "-  The Last Lantern  -", 18, oboroCream, 100, 98, 600, TextAnchor.UpperCenter);
+        UIKit.Rect(modal, "rule", 640, 1, 80, 140, oboroGold);
 
-        UIKit.Label(modal, "Energi Awal: 40   →   Target Pertama: 100", 18, oboroGold, 50, 184, 700, TextAnchor.UpperCenter, true);
-        UIKit.Label(modal, "Bangun stan sesaji, batik, dan dupa. Hias pasar agar roh Nusantara datang.", 15, oboroCream, 50, 232, 700, TextAnchor.UpperCenter);
-        UIKit.Label(modal, "Klik kiri pasang · T putar · Klik kanan jual · Klik roh untuk dialog", 13, UIKit.Dim, 50, 270, 700, TextAnchor.UpperCenter);
+        // Step 1: Latar Belakang Cerita (ditampilkan lebih dulu sebelum instruksi Energi Awal)
+        loreStepGo = new GameObject("step-lore", typeof(RectTransform));
+        loreStepGo.transform.SetParent(modal, false);
+        UIKit.Stretch((RectTransform)loreStepGo.transform);
 
-        var start = UIKit.ClickArea(modal, "btn-start", 280, 52, 260, 350);
+        var loreText = UIKit.Label(loreStepGo.transform,
+            "Dahulu kala, di persimpangan alam fana dan alam baka, berdirilah Pasar Spiritual—" +
+            "tempat persinggahan hangat bagi para roh leluhur dan pengelana Nusantara.\n\n" +
+            "Namun seiring waktu, manusia mulai melupakan tradisi sesaji dan doa. " +
+            "Kabut kelupaan turun menyelimuti Lembah Suci hingga kios-kios sunyi dan padam.\n\n" +
+            "Kini hanya tersisa satu Lentera Terakhir bersama Kitsune dan para Kodama. " +
+            "Sebagai penjaga pasar baru, nyalakan kembali kehangatan Lembah Suci!",
+            15, oboroCream, 70, 164, 660, TextAnchor.UpperCenter);
+        loreText.horizontalOverflow = HorizontalWrapMode.Wrap;
+        loreText.verticalOverflow = VerticalWrapMode.Overflow;
+        loreText.rectTransform.sizeDelta = new Vector2(660f, 190f);
+
+        var nextBtn = UIKit.ClickArea(loreStepGo.transform, "btn-next-lore", 280, 52, 260, 368);
+        UIKit.Rect(nextBtn.transform, "bg", 280, 52, 0, 0, oboroGold, 26f);
+        UIKit.Label(nextBtn.transform, "Lanjut", 16, oboroBg, 0, 15, 280, TextAnchor.UpperCenter, true);
+        nextBtn.onClick.AddListener(ShowIntroStep);
+
+        var backFromLore = UIKit.ClickArea(loreStepGo.transform, "btn-back-lore", 220, 36, 290, 438);
+        UIKit.Label(backFromLore.transform, "Kembali ke menu", 14, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
+        backFromLore.onClick.AddListener(GameFlow.ToMenu);
+
+        // Step 2: Instruksi Gameplay (Energi Awal: 40 -> Target Pertama: 100)
+        introStepGo = new GameObject("step-intro", typeof(RectTransform));
+        introStepGo.transform.SetParent(modal, false);
+        UIKit.Stretch((RectTransform)introStepGo.transform);
+
+        UIKit.Label(introStepGo.transform, "Energi Awal: 40   →   Target Pertama: 100", 18, oboroGold, 50, 184, 700, TextAnchor.UpperCenter, true);
+        UIKit.Label(introStepGo.transform, "Bangun stan sesaji, batik, dan dupa. Hias pasar agar roh Nusantara datang.", 15, oboroCream, 50, 232, 700, TextAnchor.UpperCenter);
+        UIKit.Label(introStepGo.transform, "Klik kiri pasang · T putar · Klik kanan jual · Klik roh untuk dialog", 13, UIKit.Dim, 50, 276, 700, TextAnchor.UpperCenter);
+
+        var start = UIKit.ClickArea(introStepGo.transform, "btn-start", 280, 52, 260, 350);
         UIKit.Rect(start.transform, "bg", 280, 52, 0, 0, oboroGold, 26f);
         UIKit.Label(start.transform, "Mulai Bermain", 16, oboroBg, 0, 15, 280, TextAnchor.UpperCenter, true);
         start.onClick.AddListener(StartSession);
 
-        var back = UIKit.ClickArea(modal, "btn-back", 220, 36, 290, 424);
+        var back = UIKit.ClickArea(introStepGo.transform, "btn-back", 220, 36, 290, 424);
         UIKit.Label(back.transform, "Kembali ke menu", 14, UIKit.Faint, 0, 8, 220, TextAnchor.UpperCenter);
         back.onClick.AddListener(GameFlow.ToMenu);
+
+        introStepGo.SetActive(false);
+    }
+
+    void ShowIntroStep()
+    {
+        if (loreStepGo != null) loreStepGo.SetActive(false);
+        if (introStepGo != null) introStepGo.SetActive(true);
     }
 
     void StartSession()

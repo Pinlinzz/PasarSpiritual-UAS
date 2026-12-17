@@ -4,6 +4,11 @@ using UnityEngine.UI;
 // Main menu sesuai Figma "02 Main menu"
 public class MainMenuUI : MonoBehaviour
 {
+    public static string ResolveStartTargetScene()
+        => PlayerPrefs.GetInt(TutorialController.TutorialCompletedKey, 0) == 0
+            ? GameFlow.TutorialScene
+            : GameFlow.GameScene;
+
     void Start()
     {
         UIKit.EnsureEventSystem();
@@ -35,7 +40,8 @@ public class MainMenuUI : MonoBehaviour
 
         SettingsUI.Apply();
 
-        bool hasSave = SaveManager.HasValidSave();
+        bool hasSave = SaveManager.HasAnyValidSave();
+        CanvasGroup loadSlotModal = null;
         string[] items = { "Mulai", "Lanjutkan", "Latihan (Tutorial)", "Pengaturan", "Keluar" };
         for (int i = 0; i < items.Length; i++)
         {
@@ -49,16 +55,27 @@ public class MainMenuUI : MonoBehaviour
             {
                 if (idx == 0)
                 {
+                    SaveManager.ActiveSlot = 1;
                     SaveManager.PendingLoad = false;
-                    if (PlayerPrefs.GetInt("pasar.tutorial_completed", 0) == 0) GameFlow.PlayTutorial();
+                    if (ResolveStartTargetScene() == GameFlow.TutorialScene) GameFlow.PlayTutorial();
                     else GameFlow.Play();
                 }
-                else if (idx == 1) { if (hasSave) { SaveManager.PendingLoad = true; GameFlow.Play(); } }
+                else if (idx == 1)
+                {
+                    if (hasSave && loadSlotModal != null)
+                    {
+                        loadSlotModal.alpha = 1f;
+                        loadSlotModal.blocksRaycasts = true;
+                        loadSlotModal.interactable = true;
+                    }
+                }
                 else if (idx == 2) { SaveManager.PendingLoad = false; GameFlow.PlayTutorial(); }
                 else if (idx == 4) GameFlow.Quit();
                 else SettingsUI.Open();
             });
         }
+
+        loadSlotModal = BuildLoadSlotModal(root, oboroGold);
 
         UIKit.Label(root, "Tugas Game Development", 12, UIKit.Dim, 120, 1014, 400);
 
@@ -80,5 +97,46 @@ public class MainMenuUI : MonoBehaviour
 
         // dibangun terakhir supaya panelnya menutupi tombol menu di belakangnya
         SettingsUI.Build(root);
+    }
+
+    CanvasGroup BuildLoadSlotModal(RectTransform root, Color gold)
+    {
+        var modal = UIKit.Anchored(root, "load-slot-modal", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(560f, 300f));
+        UIKit.Plate(modal, "plate", 560, 300, 0, 0, 0.95f);
+        UIKit.Label(modal, "PILIH PROGRESS SIMPAN", 18, gold, 24, 20, 400, TextAnchor.UpperLeft, true);
+
+        var cg = modal.gameObject.AddComponent<CanvasGroup>();
+        cg.alpha = 0f;
+        cg.blocksRaycasts = false;
+        cg.interactable = false;
+
+        var closeBtn = UIKit.ClickArea(modal, "btn-close-load-slots", 80, 30, 456, 16);
+        UIKit.Rect(closeBtn.transform, "bg", 80, 30, 0, 0, UIKit.Raised, 8f);
+        UIKit.Label(closeBtn.transform, "Batal", 13, UIKit.Muted, 0, 6, 80, TextAnchor.UpperCenter);
+        closeBtn.onClick.AddListener(() =>
+        {
+            cg.alpha = 0f;
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+        });
+
+        for (int i = 0; i < SaveManager.MaxSlots; i++)
+        {
+            int slot = i + 1;
+            bool valid = SaveManager.HasValidSave(slot);
+            var row = UIKit.ClickArea(modal, "load-slot-" + slot, 512, 56, 24, 72 + i * 68);
+            UIKit.Rect(row.transform, "bg", 512, 56, 0, 0, UIKit.Raised, 10f);
+            UIKit.Label(row.transform, SaveManager.FormatSlotSummary(slot), 15, valid ? UIKit.Text : UIKit.Dim, 16, 18, 480, TextAnchor.UpperLeft);
+            row.onClick.AddListener(() =>
+            {
+                if (!valid) return;
+                SaveManager.ActiveSlot = slot;
+                SaveManager.PendingLoad = true;
+                GameFlow.Play();
+            });
+        }
+
+        return cg;
     }
 }

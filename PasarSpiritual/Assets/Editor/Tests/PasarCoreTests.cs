@@ -1742,4 +1742,96 @@ public class PasarCoreTests
             Object.DestroyImmediate(go);
         }
     }
+
+    [Test]
+    public void MainMenuUI_StartRouting_RoutesToTutorialWhenUncompletedAndCampaignWhenCompleted()
+    {
+        int prev = PlayerPrefs.GetInt(TutorialController.TutorialCompletedKey, -1);
+        try
+        {
+            PlayerPrefs.SetInt(TutorialController.TutorialCompletedKey, 0);
+            Assert.AreEqual(GameFlow.TutorialScene, MainMenuUI.ResolveStartTargetScene());
+
+            PlayerPrefs.SetInt(TutorialController.TutorialCompletedKey, 1);
+            Assert.AreEqual(GameFlow.GameScene, MainMenuUI.ResolveStartTargetScene());
+        }
+        finally
+        {
+            if (prev < 0) PlayerPrefs.DeleteKey(TutorialController.TutorialCompletedKey);
+            else PlayerPrefs.SetInt(TutorialController.TutorialCompletedKey, prev);
+        }
+    }
+
+    [Test]
+    public void TutorialStep5_PathPlacerLimit_BlocksSecondPathTile()
+    {
+        var placerGo = new GameObject("PlacerPathLimit");
+        var placer = placerGo.AddComponent<BuildingPlacer>();
+        var profileGo = new GameObject("ProfilePathLimit");
+        var profile = profileGo.AddComponent<TutorialOverrideProfile>();
+        var pathGo = new GameObject("PlacedPath1");
+        var pathB = pathGo.AddComponent<Building>();
+        pathB.buildingId = "Path Batu";
+        pathB.isWalkablePath = true;
+        pathB.placed = true;
+
+        try
+        {
+            profile.EnableSandbox(false, true);
+            profile.SetPathGuard(true, 1);
+            Assert.IsFalse(placer.CanPlaceTutorialPath("Path Batu"), "Second Path Batu must be blocked when MaxTutorialPathsAllowed == 1.");
+            Assert.IsTrue(placer.CanPlaceTutorialPath("Lampu Jalan"), "Lampu Jalan must remain allowed.");
+        }
+        finally
+        {
+            profile.ResetAll();
+            Object.DestroyImmediate(pathGo);
+            Object.DestroyImmediate(profileGo);
+            Object.DestroyImmediate(placerGo);
+        }
+    }
+
+    [Test]
+    public void SpiritSpeechBubbleUI_ComputeZoomScale_ScalesInverselyWithCameraDistance()
+    {
+        float nearScale = SpiritSpeechBubbleUI.ComputeZoomScale(14f);
+        float midScale = SpiritSpeechBubbleUI.ComputeZoomScale(34f);
+        float farScale = SpiritSpeechBubbleUI.ComputeZoomScale(56f);
+
+        Assert.AreEqual(1.0f, midScale, 0.01f);
+        Assert.Greater(nearScale, midScale, "Zooming closer must enlarge dialogue bubble.");
+        Assert.Less(farScale, midScale, "Zooming away must shrink dialogue bubble.");
+    }
+
+    [Test]
+    public void SaveManager_MultiSlot_SavesAndLoadsIndependently()
+    {
+        string p2 = SaveManager.GetSlotPath(2);
+        string p3 = SaveManager.GetSlotPath(3);
+        int prevSlot = SaveManager.ActiveSlot;
+        try
+        {
+            var d2 = new PasarSaveData { energy = 123, marketLevel = 2, savedAt = "2026-12-17 16:30" };
+            var d3 = new PasarSaveData { energy = 456, marketLevel = 5, savedAt = "2026-12-17 16:35" };
+
+            Assert.IsTrue(SaveManager.SaveToSlot(d2, 2));
+            Assert.IsTrue(SaveManager.SaveToSlot(d3, 3));
+            Assert.IsTrue(SaveManager.HasValidSave(2));
+            Assert.IsTrue(SaveManager.HasValidSave(3));
+            Assert.IsTrue(SaveManager.HasAnyValidSave());
+
+            Assert.IsTrue(SaveManager.TryLoadSlot(2, out var loaded2));
+            Assert.IsTrue(SaveManager.TryLoadSlot(3, out var loaded3));
+            Assert.AreEqual(123, loaded2.energy);
+            Assert.AreEqual(456, loaded3.energy);
+            StringAssert.Contains("Slot 2", SaveManager.FormatSlotSummary(2));
+            StringAssert.Contains("123 E", SaveManager.FormatSlotSummary(2));
+        }
+        finally
+        {
+            SaveManager.ActiveSlot = prevSlot;
+            if (System.IO.File.Exists(p2)) System.IO.File.Delete(p2);
+            if (System.IO.File.Exists(p3)) System.IO.File.Delete(p3);
+        }
+    }
 }
