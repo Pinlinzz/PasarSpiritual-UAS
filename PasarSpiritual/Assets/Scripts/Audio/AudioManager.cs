@@ -34,6 +34,7 @@ public class AudioManager : MonoBehaviour
 
     AudioSource bgmSource;
     readonly List<AudioSource> sfxPool = new List<AudioSource>();
+    const string Theme = "Beneath_the_Canopy";
     int trackIndex;
     bool isPlaying = true;
     const int MaxConcurrentSfx = 4;
@@ -84,7 +85,10 @@ public class AudioManager : MonoBehaviour
         if (bgmTracks == null || bgmTracks.Length == 0)
         {
             var loaded = Resources.LoadAll<AudioClip>("Audio/BGM");
-            if (loaded != null && loaded.Length > 0) bgmTracks = loaded;
+            bgmTracks = loaded;
+            // Resource enumeration order varies across builds.
+            int theme = System.Array.FindIndex(loaded, clip => clip && clip.name == Theme);
+            if (theme >= 0) trackIndex = theme;
         }
         if (sfxPlace == null) sfxPlace = Resources.Load<AudioClip>("Audio/SFX/sfx_place");
         if (sfxSell == null) sfxSell = Resources.Load<AudioClip>("Audio/SFX/sfx_sell");
@@ -145,6 +149,7 @@ public class AudioManager : MonoBehaviour
         trackIndex = WrapTrackIndex(trackIndex, bgmTracks.Length);
         var clip = bgmTracks[trackIndex];
         if (clip == null) return;
+        if (clip.name == Theme) bgmSource.pitch = 1f;
         if (bgmSource.clip != clip) bgmSource.clip = clip;
         if (isPlaying && !bgmSource.isPlaying) bgmSource.Play();
     }
@@ -152,11 +157,14 @@ public class AudioManager : MonoBehaviour
     public void SyncWithDayPhase(DayPhase phase)
     {
         if (bgmSource == null) return;
+        // Let the theme continue at its recorded tempo across day transitions.
+        if (bgmSource.clip && bgmSource.clip.name == Theme) return;
         if (bgmTracks != null && bgmTracks.Length > 1)
         {
             trackIndex = WrapTrackIndex((int)phase, bgmTracks.Length);
             PlayCurrentTrack();
         }
+        if (bgmSource.clip && bgmSource.clip.name == Theme) return;
         bgmSource.pitch = phase == DayPhase.Malam ? 0.96f : (phase == DayPhase.Pagi ? 1.02f : 1.0f);
     }
 
