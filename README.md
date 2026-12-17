@@ -71,3 +71,10 @@ PasarSpiritual-UAS/
     │   └── Editor/          # Tests (PasarCoreTests), BatchTestRunner, Scene Setup tools
     └── ProjectSettings/
 ```
+
+---
+ ### Credits -- Builder
+    - Ardifa Rizky Saputra
+    - Vijie Annisa Dzatil Izzah
+    - Vincent Andresson
+---
