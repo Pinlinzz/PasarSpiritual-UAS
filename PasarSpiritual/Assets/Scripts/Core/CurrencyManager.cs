@@ -26,12 +26,14 @@ public class CurrencyManager : MonoBehaviour
     public bool CampaignWon { get; private set; }
     public bool Lost { get; private set; }
 
-    public const int GeneratorCost = 15;
+    public const string SpringId = "Telaga Roh";
+    public const int SpringPower = 4;
+    int springs;
     public const float Capacity = 100f;
     public float Energy { get; private set; } = Capacity;
     public int Generators { get; private set; }
     public int Demand { get; private set; }
-    public int Supply => 2 + Generators * 4;
+    public int Supply => 2 + (Generators + springs) * SpringPower;
     public float NetPower => (Supply - Demand) * .25f;
     float rescan;
 
@@ -91,7 +93,7 @@ public class CurrencyManager : MonoBehaviour
     {
         Instance = this;
         Energy = Capacity;
-        Generators = Demand = 0;
+        Generators = springs = Demand = 0;
         Coins = startEnergy;
         Wood = Mathf.Clamp(startWood, 0, WoodCapacity);
         Stone = Mathf.Clamp(startStone, 0, StoneCapacity);
@@ -205,10 +207,17 @@ public class CurrencyManager : MonoBehaviour
 
     public void RefreshDemand()
     {
-        Demand = 0;
+        // Only legacy purchases are serialized in Generators. Placed springs
+        // are already persisted in the building list.
+        springs = Demand = 0;
         foreach (var building in FindObjectsByType<Building>(FindObjectsSortMode.None))
         {
             if (!building.placed || building.isWalkablePath) continue;
+            if (building.buildingId == SpringId)
+            {
+                springs++;
+                continue;
+            }
             Demand += building is ProductionBuilding ? 2 : 1;
         }
     }
@@ -219,13 +228,6 @@ public class CurrencyManager : MonoBehaviour
         Energy = Mathf.Clamp(reserve, 0, Capacity);
         RefreshDemand();
         TickPower(0);
-    }
-
-    public bool BuyGenerator()
-    {
-        if (Lost || Won || CampaignWon || !Spend(GeneratorCost)) return false;
-        Generators++;
-        return true;
     }
 
     public void TickPower(float seconds)

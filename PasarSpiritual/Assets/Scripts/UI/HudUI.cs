@@ -16,6 +16,7 @@ public class HudUI : MonoBehaviour
     Text energyValue, mktLbl;
     Image energyFill, battery, spark;
     Button generator;
+    int springIndex = -1;
     Text reputationText;
     Text energyTarget, sessionText, woodText, stoneText, powerLabel, powerRate, generatorLabel, expandLbl, tradeBtnLbl;
     Text todLbl, todLockLbl, todBuffLbl;
@@ -268,12 +269,21 @@ public class HudUI : MonoBehaviour
         UIKit.Rect(grid, "Track", 190, 8, 55, 44, UIKit.Raised);
         battery = UIKit.Rect(grid, "Reserve", 190, 8, 55, 44, UIKit.Accent);
         spark = UIKit.Rect(battery.transform, "Flow", 20, 8, 0, 0, Color.white, 4);
+        if (placer != null)
+            springIndex = System.Array.FindIndex(placer.catalog, d => d?.label == CurrencyManager.SpringId);
         generator = UIKit.ClickArea(grid,"generator",110,48,258,13);
         UIKit.Rect(generator.transform,"bg",110,48,0,0,UIKit.Raised,5);
-        generatorLabel = UIKit.Label(generator.transform,"+4 Daya",16,UIKit.Accent,0,3,110,TextAnchor.UpperCenter,true);
-        UIKit.Label(generator.transform,$"{CurrencyManager.GeneratorCost} Koin",14,UIKit.Muted,0,24,110,TextAnchor.UpperCenter);
+        generatorLabel = UIKit.Label(generator.transform,CurrencyManager.SpringId,16,UIKit.Accent,0,3,110,TextAnchor.UpperCenter,true);
+        generator.gameObject.SetActive(springIndex >= 0);
+        if (springIndex >= 0)
+            UIKit.Label(generator.transform,$"{placer.catalog[springIndex].cost} Koin · +{CurrencyManager.SpringPower} daya",13,UIKit.Muted,0,24,110,TextAnchor.UpperCenter);
 
-        generator.onClick.AddListener(() => CurrencyManager.Instance.BuyGenerator());
+        generator.onClick.AddListener(() =>
+        {
+            ToggleCleanOff();
+            if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.Hide();
+            Pick(springIndex);
+        });
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameFlow.TutorialScene)
             grid.gameObject.SetActive(false);
     }
@@ -666,7 +676,7 @@ public class HudUI : MonoBehaviour
                 var card = UIKit.ClickArea(contentRt, "card-" + d.label, 186, 144, 0, 0);
                 UIKit.Rect(card.transform, "bg", 186, 144, 0, 0, UIKit.Raised, 10f);
 
-                var thumbTex = Resources.Load<Texture2D>("Thumbnails/" + d.label.Replace(" ", "_"));
+                var thumbTex = Resources.Load<Texture2D>(idx == springIndex ? "SpiritFlame" : "Thumbnails/" + d.label.Replace(" ", "_"));
                 if (thumbTex != null)
                 {
                     var rawGo = new GameObject("thumb", typeof(RectTransform), typeof(RawImage));
@@ -714,6 +724,7 @@ public class HudUI : MonoBehaviour
     public static string CardInfoTag(BuildingPlacer.Def d)
     {
         if (d == null) return "";
+        if (d.label == CurrencyManager.SpringId) return "+4 daya · +1 energi/detik";
         string effectTag = BuildingEffects.GetEffectTag(d.label);
         if (!string.IsNullOrEmpty(effectTag)) return effectTag;
         if (d.production && !string.IsNullOrEmpty(d.item)) return "Produksi: " + d.item;
@@ -729,6 +740,7 @@ public class HudUI : MonoBehaviour
     {
         if (d == null) return false;
         if (tab == "All") return true;
+        if (d.label == CurrencyManager.SpringId) return tab == "Building" || tab == "Paths & Water";
         string l = d.label ?? "";
         if (tab == "Nature") return string.Equals(d.kind, "Nature", System.StringComparison.OrdinalIgnoreCase);
         if (string.Equals(d.kind, "Nature", System.StringComparison.OrdinalIgnoreCase)) return false;
@@ -1001,9 +1013,9 @@ public class HudUI : MonoBehaviour
         powerLabel.text = $"Energi Spiritual {Mathf.CeilToInt(cm.Energy)}%";
         powerTip.gameObject.SetActive(critical || inspectingPower);
         powerRate.text = deficit && cm.Energy <= 25
-            ? $"Padam dalam {Mathf.CeilToInt(cm.Energy / -cm.NetPower)} detik! Tambah daya."
+            ? $"Padam dalam {Mathf.CeilToInt(cm.Energy / -cm.NetPower)} detik! Bangun Telaga Roh."
             : $"Pasokan {cm.Supply}   ·   Beban {cm.Demand}   ·   {cm.NetPower:+0.##;-0.##;0}/s";
-        generator.interactable = cm.Coins >= CurrencyManager.GeneratorCost;
+        generator.interactable = springIndex >= 0 && !talking && !paused && cm.Coins >= placer.catalog[springIndex].cost;
         generatorLabel.color = generator.interactable ? UIKit.Accent : UIKit.Dim;
         if (expandLbl != null)
         {

@@ -723,6 +723,16 @@ MonoBehaviour:
     rewardMax: 0
     appealBonus: 22
     unlockLevel: 4
+  - label: Telaga Roh
+    labelEn: Spirit Spring
+    prefab: {fileID: 7436882853564578496, guid: b1884b0c6f206494990be725a9a5f0be, type: 3}
+    cost: 15
+    scale: 1
+    production: 0
+    kind: Essential
+    gate: 0
+    appealBonus: 0
+    unlockLevel: 1
   validColor: {r: 0.2, g: 1, b: 0.3, a: 1}
   invalidColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   Cleaning: 0

@@ -111,7 +111,7 @@ public class EndScreenUI : MonoBehaviour
             title.text = cm.Energy <= 0 ? "Pasar padam." : "Pasar sepi.";
             sentence.text = cm.Reputation <= 0
                 ? "Reputasi habis. Roh berhenti datang ke pasar."
-                : "Energi Spiritual habis. Tambah daya sebelum cadangan mencapai nol.";
+                : "Energi Spiritual habis. Bangun Telaga Roh sebelum cadangan habis.";
         }
 
         rowValues[0].text = cm.Coins.ToString();

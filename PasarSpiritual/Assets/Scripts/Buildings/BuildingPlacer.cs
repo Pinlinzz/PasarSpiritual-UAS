@@ -429,6 +429,11 @@ public class BuildingPlacer : MonoBehaviour
             b = p;
         }
         GridManager.Instance.PlaceBuilding(b, x, y);
+        if (d.label == CurrencyManager.SpringId)
+        {
+            go.AddComponent<SpiritSpring>();
+            if (CurrencyManager.Instance != null) CurrencyManager.Instance.RefreshDemand();
+        }
 
         // monumen teleport yang dibeli player juga jadi gerbang baru
         if (d.gate) PasarWorld.RegisterGate(go);
@@ -491,6 +496,7 @@ public class BuildingPlacer : MonoBehaviour
             return;
         }
         b.placed = false;
+        if (CurrencyManager.Instance != null) CurrencyManager.Instance.RefreshDemand();
         if (StallUpgradeCardUI.Instance != null) StallUpgradeCardUI.Instance.OnBuildingRemoved(b);
         if (GridManager.Instance != null) GridManager.Instance.RemoveBuilding(b);
         if (CurrencyManager.Instance != null)
