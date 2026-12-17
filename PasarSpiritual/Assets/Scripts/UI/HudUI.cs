@@ -15,8 +15,11 @@ public class HudUI : MonoBehaviour
     Text energyValue;
     Image energyFill;
     Text reputationText;
-    Text energyTarget, sessionText;
-    CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel;
+    Text energyTarget, sessionText, woodStoneText, loseGraceText, expandLbl, tradeBtnLbl;
+    Text todLbl, todLockLbl, todBuffLbl;
+    Image todLockBg, todFill;
+    CanvasGroup kontrolPanel, catalog, cleanBanner, pausePanel, eventBannerGroup;
+    Text eventBannerTitle, eventBannerMsg;
     bool paused;
     readonly List<Text> rowPrice = new List<Text>();
     readonly List<Text> rowName = new List<Text>();
@@ -46,16 +49,30 @@ public class HudUI : MonoBehaviour
 
     void Awake()
     {
+        Paused = false;
+        CatalogOpen = false;
         Time.timeScale = 1f;   // jaga-jaga kalau sesi sebelumnya keluar saat jeda
         UIKit.EnsureEventSystem();
         if (Camera.main != null && Camera.main.GetComponent<AudioListener>() == null)
             Camera.main.gameObject.AddComponent<AudioListener>();
         if (MarketState.Instance == null)
             new GameObject("MarketState").AddComponent<MarketState>();
-        if (FindFirstObjectByType<StallUpgradeCardUI>() == null)
-            gameObject.AddComponent<StallUpgradeCardUI>();
+        if (FindFirstObjectByType<BuildingEffects>() == null)
+            gameObject.AddComponent<BuildingEffects>();
+        if (FindFirstObjectByType<MarketEventManager>() == null)
+            gameObject.AddComponent<MarketEventManager>();
+        var stallCard = FindFirstObjectByType<StallUpgradeCardUI>() ?? gameObject.AddComponent<StallUpgradeCardUI>();
+        if (FindFirstObjectByType<TimeOfDayController>() == null)
+            new GameObject("TimeOfDayController").AddComponent<TimeOfDayController>();
         if (FindFirstObjectByType<SpiritSpeechBubbleUI>() == null)
             gameObject.AddComponent<SpiritSpeechBubbleUI>();
+        var camp = FindFirstObjectByType<TheLastLanternCampaign>();
+        if (camp == null) camp = gameObject.AddComponent<TheLastLanternCampaign>();
+        camp.EnsureInitialized();
+        if (FindFirstObjectByType<MemoryFragmentManager>() == null)
+            gameObject.AddComponent<MemoryFragmentManager>();
+        if (FindFirstObjectByType<StoryDialogueUI>() == null)
+            gameObject.AddComponent<StoryDialogueUI>();
 
         BuildCanvas();
         BuildIdentity();
@@ -66,11 +83,25 @@ public class HudUI : MonoBehaviour
         BuildActionBar();
         BuildCatalog();
         BuildCleanBanner();
+        BuildEventBanner();
         BuildPause();
+        if (FindFirstObjectByType<QuestTrackerUI>() == null)
+            gameObject.AddComponent<QuestTrackerUI>();
+        var bookUi = GetComponent<PasarBookUI>() ?? gameObject.AddComponent<PasarBookUI>();
+        bookUi.Mount(canvasRt);
+        var tradeUi = GetComponent<VillageTradeUI>() ?? gameObject.AddComponent<VillageTradeUI>();
+        tradeUi.Mount(canvasRt);
+        stallCard.Mount(canvasRt);
         var hintBox = UIKit.Anchored(canvasRt, "hint", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 20f), new Vector2(600f, 32f));
         UIKit.Plate(hintBox, "plate", 600, 32, 0, 0, 0.55f);
         UIKit.Label(hintBox, "Klik kiri memasang · klik aset memindah · T putar · klik kanan jual 40%", 12, UIKit.Text, 12, 7, 576);
         SetVisible(false);
+    }
+
+    void OnDestroy()
+    {
+        Paused = false;
+        CatalogOpen = false;
     }
 
     void Start()
@@ -82,15 +113,28 @@ public class HudUI : MonoBehaviour
         var gm = GridManager.Instance;
         if (gm != null)
         {
-            while (gm.gridWidth < data.gridWidth && !gm.FullyExpanded) gm.Expand(2);
+            while (gm.gridWidth < data.gridWidth && !gm.FullyExpanded) gm.Expand(2, silent: true);
         }
         if (CurrencyManager.Instance != null)
-            CurrencyManager.Instance.LoadState(data.energy, data.reputation, data.milestone, data.served, data.marketLevel, data.marketXp);
+            CurrencyManager.Instance.LoadState(data.energy, data.reputation, data.milestone, data.served, data.marketLevel, data.marketXp, data.wood, data.stone);
         if (placer != null && data.buildings != null)
         {
             foreach (var sb in data.buildings) placer.SpawnSaved(sb);
         }
-        if (MarketState.Instance != null) MarketState.Instance.RecalculateTotalAppeal();
+        if (MarketState.Instance != null) MarketState.Instance.RecalculateTotalAppeal(silent: true);
+        if (QuestManager.Instance != null && data.questState != null)
+            QuestManager.Instance.ImportState(data.questState);
+        if (StoryManager.Instance != null && data.storyState != null)
+            StoryManager.Instance.ImportState(data.storyState);
+        if (MemoryFragmentManager.Instance != null && data.discoveredMemoryIds != null)
+            MemoryFragmentManager.Instance.ImportDiscoveredIds(data.discoveredMemoryIds);
+        if (TimeOfDayController.Instance != null)
+        {
+            TimeOfDayController.Instance.SetNormalizedTime(data.timeOfDayNormalized);
+            TimeOfDayController.Instance.SetLocked(data.timeOfDayLocked);
+            TimeOfDayController.Instance.RefreshLanternCache();
+        }
+        if (QuestTrackerUI.Instance != null) QuestTrackerUI.Instance.Refresh();
         if (GameSession.Instance != null && !GameSession.Instance.Started) GameSession.Instance.Begin();
     }
 
@@ -129,10 +173,11 @@ public class HudUI : MonoBehaviour
 
     void BuildIdentity()
     {
-        // Kiri-atas sesuai Figma "01 HUD in-game": Energi + Lv + Reputasi
-        UIKit.Plate(canvasRt, "id-plate", 320, 84, 28, 24, 0.72f);
+        // Kiri-atas sesuai Figma "01 HUD in-game": Energi + Lv + Kayu/Batu + Reputasi
+        UIKit.Plate(canvasRt, "id-plate", 320, 104, 28, 24, 0.72f);
         UIKit.Label(canvasRt, "Pasar Spiritual", 16, new Color(0.85f, 0.72f, 0.45f, 1f), 44, 34, 280, TextAnchor.UpperLeft, true);
-        sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 13, UIKit.Muted, 44, 60, 280);
+        sessionText = UIKit.Label(canvasRt, "Lv 1 · Pasar Nusantara", 13, UIKit.Muted, 44, 58, 280);
+        woodStoneText = UIKit.Label(canvasRt, "Kayu 20/60 · Batu 15/60", 12, UIKit.Accent, 44, 82, 280, TextAnchor.UpperLeft, true);
     }
 
     void BuildEnergy()
@@ -171,6 +216,7 @@ public class HudUI : MonoBehaviour
             spdLbl.text = MarketState.Instance.SpeedMultiplier > 1.5f ? "2X" : "1X";
             spdLbl.color = MarketState.Instance.SpeedMultiplier > 1.5f ? UIKit.Accent : UIKit.Text;
         });
+        loseGraceText = UIKit.Label(box, "", 13, UIKit.Negative, -40, 152, 380, TextAnchor.UpperCenter, true);
     }
 
     void BuildOboroControls()
@@ -183,18 +229,32 @@ public class HudUI : MonoBehaviour
         var saveLbl = UIKit.Label(saveBtn.transform, "Simpan", 13, UIKit.Text, 0, 7, 96, TextAnchor.UpperCenter, true);
         saveBtn.onClick.AddListener(() =>
         {
+            if (TutorialManager.IsTutorialActive)
+            {
+                saveLbl.text = "Mode Tutorial";
+                return;
+            }
             var cm = CurrencyManager.Instance;
             var gm = GridManager.Instance;
+            var tod = TimeOfDayController.Instance;
             var data = new PasarSaveData
             {
+                version = SaveManager.CurrentSchemaVersion,
                 gridWidth = gm != null ? gm.gridWidth : 10,
                 gridHeight = gm != null ? gm.gridHeight : 10,
                 energy = cm != null ? cm.Energy : 40,
+                wood = cm != null ? cm.Wood : 20,
+                stone = cm != null ? cm.Stone : 15,
                 reputation = cm != null ? cm.Reputation : 100,
                 milestone = cm != null ? cm.milestone : 1,
                 served = cm != null ? cm.Served : 0,
                 marketLevel = cm != null ? cm.MarketLevel : 1,
-                marketXp = cm != null ? cm.MarketXp : 0
+                marketXp = cm != null ? cm.MarketXp : 0,
+                storyState = StoryManager.Instance != null ? StoryManager.Instance.ExportState() : new StorySaveSnapshot(),
+                questState = QuestManager.Instance != null ? QuestManager.Instance.ExportState() : new QuestSaveSnapshot(),
+                discoveredMemoryIds = MemoryFragmentManager.Instance != null ? MemoryFragmentManager.Instance.ExportDiscoveredIds() : new System.Collections.Generic.List<string>(),
+                timeOfDayNormalized = tod != null ? tod.NormalizedTime : 0.50f,
+                timeOfDayLocked = tod != null && tod.IsLocked
             };
             foreach (var b in FindObjectsByType<Building>(FindObjectsSortMode.None))
             {
@@ -210,7 +270,8 @@ public class HudUI : MonoBehaviour
                     posZ = b.transform.position.z,
                     hasWorldPos = true,
                     yaw = b.transform.eulerAngles.y,
-                    level = pb != null ? pb.level : 1
+                    level = pb != null ? pb.level : 1,
+                    hp = b.hp
                 });
             }
             bool ok = SaveManager.Save(data);
@@ -254,6 +315,31 @@ public class HudUI : MonoBehaviour
             trackLabel.text = AudioManager.Instance.CurrentTrackName;
         });
 
+        // Tombol Dagang Desa [V], Buku [J] & Codex di sebelah kiri tombol Opsi
+        var tradeBtn = UIKit.ClickArea(canvasRt, "btn-dagang", 96, 34, 0, 0);
+        var trt = (RectTransform)tradeBtn.transform;
+        trt.anchorMin = trt.anchorMax = new Vector2(1f, 1f);
+        trt.pivot = new Vector2(1f, 1f);
+        trt.anchoredPosition = new Vector2(-594f, -31f);
+        UIKit.Plate(tradeBtn.transform, "plate", 96, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
+        tradeBtnLbl = UIKit.Label(tradeBtn.transform, "Dagang (Lv4)", 11, UIKit.Muted, 0, 9, 96, TextAnchor.UpperCenter, true);
+        tradeBtn.onClick.AddListener(() =>
+        {
+            if (VillageTradeUI.Instance != null) VillageTradeUI.Instance.Toggle();
+        });
+
+        var bookBtn = UIKit.ClickArea(canvasRt, "btn-buku", 84, 34, 0, 0);
+        var brt = (RectTransform)bookBtn.transform;
+        brt.anchorMin = brt.anchorMax = new Vector2(1f, 1f);
+        brt.pivot = new Vector2(1f, 1f);
+        brt.anchoredPosition = new Vector2(-504f, -31f);
+        UIKit.Plate(bookBtn.transform, "plate", 84, 34, 0, 0, 0.7f).transform.SetAsFirstSibling();
+        UIKit.Label(bookBtn.transform, "Buku [J]", 12, UIKit.Accent, 0, 9, 84, TextAnchor.UpperCenter, true);
+        bookBtn.onClick.AddListener(() =>
+        {
+            if (PasarBookUI.Instance != null) PasarBookUI.Instance.Toggle(PasarBookTab.Quest);
+        });
+
         // Tombol Codex (Photo Mode dihapus karena di luar scope inti GDD §1.3)
         var codexBtn = UIKit.ClickArea(canvasRt, "btn-codex", 74, 34, 0, 0);
         var crt = (RectTransform)codexBtn.transform;
@@ -264,18 +350,31 @@ public class HudUI : MonoBehaviour
         UIKit.Label(codexBtn.transform, "Codex", 13, UIKit.Accent, 0, 8, 74, TextAnchor.UpperCenter, true);
         codexBtn.onClick.AddListener(() => CodexUI.Toggle(canvasRt));
 
-        // Dial Waktu Pagi -> Siang -> Senja -> Malam di kiri-bawah (di atas tombol Simpan)
-        var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 108f), new Vector2(190f, 36f));
-        UIKit.Plate(todBox, "plate", 190, 36, 0, 0, 0.68f).transform.SetAsFirstSibling();
-        var todBtn = UIKit.ClickArea(todBox, "btn-tod", 190, 36, 0, 0);
-        var todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 0, 9, 190, TextAnchor.UpperCenter, true);
+        // Dial Waktu Pagi -> Siang -> Senja -> Malam + Lock + progress bar 0..1 + buff label di kiri-bawah
+        var todBox = UIKit.Anchored(canvasRt, "tod-dial", new Vector2(0f, 0f), Vector2.zero, new Vector2(40f, 108f), new Vector2(260f, 58f));
+        UIKit.Plate(todBox, "plate", 260, 58, 0, 0, 0.68f).transform.SetAsFirstSibling();
+        var todBtn = UIKit.ClickArea(todBox, "btn-tod", 172, 34, 4, 2);
+        todLbl = UIKit.Label(todBtn.transform, "Waktu: Senja", 13, UIKit.Accent, 8, 8, 160, TextAnchor.UpperLeft, true);
         todBtn.onClick.AddListener(() =>
         {
             if (TimeOfDayController.Instance == null)
                 new GameObject("TimeOfDayController").AddComponent<TimeOfDayController>();
             TimeOfDayController.Instance.NextPhase();
-            todLbl.text = "Waktu: " + TimeOfDayController.Instance.CurrentPhase;
         });
+
+        var lockBtn = UIKit.ClickArea(todBox, "btn-tod-lock", 72, 26, 180, 5);
+        todLockBg = UIKit.Rect(lockBtn.transform, "bg", 72, 26, 0, 0, UIKit.Raised, 6f);
+        todLockLbl = UIKit.Label(lockBtn.transform, "Kunci", 11, UIKit.Text, 0, 5, 72, TextAnchor.UpperCenter, true);
+        lockBtn.onClick.AddListener(() =>
+        {
+            if (TimeOfDayController.Instance == null)
+                new GameObject("TimeOfDayController").AddComponent<TimeOfDayController>();
+            TimeOfDayController.Instance.ToggleLock();
+        });
+
+        UIKit.Rect(todBox, "tod-track", 244, 3, 8, 33, UIKit.Raised, 2f);
+        todFill = UIKit.Rect(todBox, "tod-fill", 122, 3, 8, 33, UIKit.Accent, 2f);
+        todBuffLbl = UIKit.Label(todBox, "", 10, UIKit.Muted, 8, 39, 244);
 
         var opt = UIKit.ClickArea(canvasRt, "btn-opsi", 80, 30, 1700, 36);
         var rt = (RectTransform)opt.transform;
@@ -294,9 +393,9 @@ public class HudUI : MonoBehaviour
     void BuildKontrol()
     {
         var panel = UIKit.Anchored(canvasRt, "kontrol-panel", new Vector2(1f, 1f), new Vector2(1f, 1f),
-            new Vector2(-40f, -430f), new Vector2(300f, 376f));
+            new Vector2(-40f, -462f), new Vector2(300f, 408f));
         kontrolPanel = panel.gameObject.AddComponent<CanvasGroup>();
-        var kplate = UIKit.Plate(panel, "plate", 324, 404, -12, -10, 0.62f);
+        var kplate = UIKit.Plate(panel, "plate", 324, 436, -12, -10, 0.62f);
         kplate.transform.SetAsFirstSibling();
         UIKit.Label(panel, "Kontrol", 14, UIKit.Muted, 0, 0, 300);
         string[,] keys =
@@ -310,6 +409,7 @@ public class HudUI : MonoBehaviour
             { "Klik aset", "Pindah" },
             { "T", "Putar 90°" },
             { "Klik kanan", "Jual 40%" },
+            { "J · L", "Buku Misi / Kisah" },
             { "Home", "Reset kamera" }
         };
         for (int i = 0; i < keys.GetLength(0); i++)
@@ -341,17 +441,43 @@ public class HudUI : MonoBehaviour
 
         var expand = UIKit.ClickArea(bar, "btn-perluas", 170, 44, 400, 0);
         UIKit.Rect(expand.transform, "bg", 170, 44, 0, 0, UIKit.Raised, 44f);
-        UIKit.Label(expand.transform, "Perluas " + ExpandCost, 16, UIKit.Text, 0, 12, 170, TextAnchor.UpperCenter);
+        expandLbl = UIKit.Label(expand.transform, "Perluas " + ExpandCost, 13, UIKit.Text, 0, 14, 170, TextAnchor.UpperCenter);
         expand.onClick.AddListener(ExpandLand);
     }
 
-    // +2 petak tiap sisi lahan; bangunan lama tidak bergeser
+    // +2 petak tiap sisi lahan (5 tier ekspansi); bangunan lama tidak bergeser
     void ExpandLand()
     {
         var gm = GridManager.Instance;
-        if (gm == null || gm.FullyExpanded) return;
-        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.Spend(ExpandCost)) return;
+        var cm = CurrencyManager.Instance;
+        if (gm == null || gm.FullyExpanded || cm == null) return;
+        if (!cm.TryGetNextExpansionRequirement(out var req)) return;
+
+        var tut = TutorialOverrideProfile.Active;
+        int needE = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandEnergyCost() : req.energy;
+        int needW = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandWoodCost() : req.wood;
+        int needS = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandStoneCost() : req.stone;
+        int minAppeal = (tut != null && tut.IsTutorialScene) ? tut.GetTutorialExpandMinAppeal() : req.minAppeal;
+        int minLv = (tut != null && tut.IsTutorialScene) ? 1 : req.minLevel;
+
+        int appeal = MarketState.Instance != null ? MarketState.Instance.TotalAppeal : 0;
+        if (cm.MarketLevel < minLv)
+        {
+            FloatingText.Show(gm.GridToWorld(gm.gridWidth / 2, gm.gridHeight / 2) + Vector3.up * 1.5f, $"Butuh Lv {minLv}");
+            return;
+        }
+        if (appeal < minAppeal)
+        {
+            FloatingText.Show(gm.GridToWorld(gm.gridWidth / 2, gm.gridHeight / 2) + Vector3.up * 1.5f, $"Butuh Appeal {minAppeal}");
+            return;
+        }
+        if (!cm.SpendResources(needE, needW, needS))
+        {
+            FloatingText.Show(gm.GridToWorld(gm.gridWidth / 2, gm.gridHeight / 2) + Vector3.up * 1.5f, $"Butuh {needE}E {needW}K {needS}B");
+            return;
+        }
         gm.Expand();
+        cm.RecalculateWarehouseBonus();
     }
 
     void ToggleClean()
@@ -489,6 +615,8 @@ public class HudUI : MonoBehaviour
     public static string CardInfoTag(BuildingPlacer.Def d)
     {
         if (d == null) return "";
+        string effectTag = BuildingEffects.GetEffectTag(d.label);
+        if (!string.IsNullOrEmpty(effectTag)) return effectTag;
         if (d.production && !string.IsNullOrEmpty(d.item)) return "Produksi: " + d.item;
         if (d.gate) return "Gerbang Pengunjung";
         if (BuildingPlacer.IsWalkablePathLabel(d.label)) return "Jalan +35% Kecepatan";
@@ -517,8 +645,10 @@ public class HudUI : MonoBehaviour
     void Pick(int index)
     {
         if (placer == null || index < 0 || index >= placer.catalog.Length) return;
+        var def = placer.catalog[index];
         int mLv = CurrencyManager.Instance != null ? CurrencyManager.Instance.MarketLevel : 1;
-        if (mLv < placer.catalog[index].unlockLevel) return;
+        if (mLv < def.unlockLevel) return;
+        if (QuestManager.Instance != null && QuestManager.Instance.IsCatalogItemLockedByQuest(def.label, out _)) return;
         placer.Select(index);
         selected = index;
         for (int i = 0; i < rowLines.Count; i++)
@@ -616,21 +746,71 @@ public class HudUI : MonoBehaviour
         cleanBanner.blocksRaycasts = false;
     }
 
+    void BuildEventBanner()
+    {
+        var banner = UIKit.Anchored(canvasRt, "event-banner", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            new Vector2(0f, -206f), new Vector2(520f, 64f));
+        UIKit.Plate(banner, "plate", 520, 64, 0, 0, 0.85f).transform.SetAsFirstSibling();
+        eventBannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
+        eventBannerTitle = UIKit.Label(banner, "", 14, UIKit.Accent, 18, 10, 484, TextAnchor.UpperLeft, true);
+        eventBannerMsg = UIKit.Label(banner, "", 12, UIKit.Text, 18, 32, 484);
+        eventBannerGroup.alpha = 0f;
+        eventBannerGroup.blocksRaycasts = false;
+    }
+
     void Update()
     {
         var session = GameSession.Instance;
         var cmCheck = CurrencyManager.Instance;
-        bool over = cmCheck != null && (cmCheck.Won || cmCheck.Lost);
+        bool over = cmCheck != null && (cmCheck.Won || cmCheck.CampaignWon || cmCheck.Lost);
         bool shouldShow = session != null && session.Started && !over;
         if (shouldShow != shown) SetVisible(shouldShow);
         if (over && catalog != null && catalog.alpha > 0.5f) SetCatalog(false);
+        if (over && VillageTradeUI.IsOpen && VillageTradeUI.Instance != null) VillageTradeUI.Instance.SetOpen(false);
+
+        if (shouldShow && !paused && !CatalogOpen && !PasarBookUI.IsOpen && Input.GetKeyDown(KeyCode.V))
+        {
+            if (VillageTradeUI.Instance != null) VillageTradeUI.Instance.Toggle();
+        }
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (paused) TogglePause();
+            else if (VillageTradeUI.IsOpen)
+                VillageTradeUI.Instance?.SetOpen(false);
+            else if (PasarBookUI.IsOpen || PasarBookUI.EscConsumedFrame == Time.frameCount)
+                PasarBookUI.Instance?.SetOpen(false);
             else if (catalog != null && catalog.alpha > 0.5f) SetCatalog(false);
             else if (cleaning) ToggleClean();
             else if (BuildingPlacer.EscConsumedFrame != Time.frameCount && (placer == null || !placer.Busy)) TogglePause();
+        }
+
+        var tod = TimeOfDayController.Instance;
+        if (tod != null && todLbl != null)
+        {
+            todLbl.text = "Waktu: " + tod.CurrentPhase;
+            if (todFill != null)
+                todFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(6f, 244f * tod.NormalizedTime), 3f);
+            if (todBuffLbl != null)
+                todBuffLbl.text = tod.GetActiveBuffLabel();
+            if (todLockBg != null && todLockLbl != null)
+            {
+                todLockBg.color = tod.IsLocked ? UIKit.Accent : UIKit.Raised;
+                todLockLbl.color = tod.IsLocked ? UIKit.Ground : UIKit.Text;
+                todLockLbl.text = tod.IsLocked ? "Terkunci" : "Kunci";
+            }
+        }
+
+        var evm = MarketEventManager.Instance;
+        if (eventBannerGroup != null)
+        {
+            bool showEv = evm != null && evm.BannerTimer > 0f;
+            eventBannerGroup.alpha = showEv ? Mathf.Clamp01(evm.BannerTimer) : 0f;
+            if (showEv)
+            {
+                eventBannerTitle.text = evm.LastEventTitle;
+                eventBannerMsg.text = evm.LastEventMessage;
+            }
         }
 
         var cm = CurrencyManager.Instance;
@@ -638,6 +818,27 @@ public class HudUI : MonoBehaviour
         energyValue.text = cm.Energy.ToString();
         energyTarget.text = "/ " + cm.winEnergy;
         sessionText.text = $"Lv {cm.MarketLevel} ({cm.MarketXp}/{cm.XpToNextLevel} XP) · Sesi {cm.milestone}";
+        if (woodStoneText != null)
+            woodStoneText.text = $"Kayu {cm.Wood}/{cm.WoodCapacity} · Batu {cm.Stone}/{cm.StoneCapacity}";
+        if (loseGraceText != null)
+            loseGraceText.text = cm.LoseGraceActive ? $"Lentera Meredup! {Mathf.CeilToInt(cm.LoseGraceRemaining)}d" : "";
+        if (expandLbl != null)
+        {
+            var tut = TutorialOverrideProfile.Active;
+            if (tut != null && tut.IsTutorialScene && !GridManager.Instance.FullyExpanded)
+                expandLbl.text = $"Perluas {tut.GetTutorialExpandEnergyCost()}E·{tut.GetTutorialExpandWoodCost()}K·{tut.GetTutorialExpandStoneCost()}B";
+            else if (cm.TryGetNextExpansionRequirement(out var nextReq))
+                expandLbl.text = $"Perluas {nextReq.energy}E·{nextReq.wood}K·{nextReq.stone}B";
+            else
+                expandLbl.text = "Lahan Maks 20×20";
+        }
+        if (tradeBtnLbl != null)
+        {
+            bool preview = TutorialOverrideProfile.Active != null && TutorialOverrideProfile.Active.AllowTradePreview;
+            bool unlocked = cm.MarketLevel >= VillageTradeUI.UnlockMarketLevel || preview;
+            tradeBtnLbl.text = unlocked ? (preview && cm.MarketLevel < VillageTradeUI.UnlockMarketLevel ? "Dagang (Pratinjau)" : "Dagang [V]") : $"Dagang (Lv{VillageTradeUI.UnlockMarketLevel})";
+            tradeBtnLbl.color = unlocked ? UIKit.Accent : UIKit.Muted;
+        }
         float ratio = Mathf.Clamp01((float)cm.Energy / cm.winEnergy);
         energyFill.rectTransform.sizeDelta = new Vector2(220f * ratio, 3f);
         reputationText.text = "Reputasi " + cm.Reputation;
@@ -647,13 +848,15 @@ public class HudUI : MonoBehaviour
         for (int i = 0; i < rowPrice.Count && i < placer.catalog.Length; i++)
         {
             var d = placer.catalog[i];
-            bool locked = marketLv < d.unlockLevel;
+            bool lvLocked = marketLv < d.unlockLevel;
+            bool questLocked = QuestManager.Instance != null && QuestManager.Instance.IsCatalogItemLockedByQuest(d.label, out _);
+            bool locked = lvLocked || questLocked;
             bool afford = !locked && cm.CanAfford(d.cost);
             rowPrice[i].color = afford ? UIKit.Accent : UIKit.Dim;
             rowName[i].color = locked ? UIKit.Dim : (afford ? UIKit.Text : UIKit.Faint);
             if (i < rowLock.Count && rowLock[i] != null)
             {
-                rowLock[i].text = locked ? "Lv " + d.unlockLevel : "";
+                rowLock[i].text = questLocked ? "Misi" : (lvLocked ? "Lv " + d.unlockLevel : "");
                 rowLock[i].color = UIKit.Accent;
             }
         }

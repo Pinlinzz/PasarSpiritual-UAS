@@ -36,20 +36,26 @@ public class MainMenuUI : MonoBehaviour
         SettingsUI.Apply();
 
         bool hasSave = SaveManager.HasValidSave();
-        string[] items = { "Mulai", "Lanjutkan", "Pengaturan", "Keluar" };
+        string[] items = { "Mulai", "Lanjutkan", "Latihan (Tutorial)", "Pengaturan", "Keluar" };
         for (int i = 0; i < items.Length; i++)
         {
-            float y = 240 + i * 76;
-            bool active = i == 0 || (i == 1 && hasSave);
-            var btn = UIKit.ClickArea(center, "menu-" + items[i], 400, 54, 400, y);
-            UIKit.Label(btn.transform, items[i], 28, i == 0 ? oboroGold : (active ? oboroCream : UIKit.Faint), 0, 8, 400, TextAnchor.UpperCenter);
+            float y = 220 + i * 68;
+            bool active = i != 1 || hasSave;
+            var btn = UIKit.ClickArea(center, "menu-" + items[i], 400, 50, 400, y);
+            UIKit.Label(btn.transform, items[i], 26, i == 0 ? oboroGold : (active ? oboroCream : UIKit.Faint), 0, 8, 400, TextAnchor.UpperCenter);
 
             int idx = i;
             btn.onClick.AddListener(() =>
             {
-                if (idx == 0) { SaveManager.PendingLoad = false; GameFlow.Play(); }
+                if (idx == 0)
+                {
+                    SaveManager.PendingLoad = false;
+                    if (PlayerPrefs.GetInt("pasar.tutorial_completed", 0) == 0) GameFlow.PlayTutorial();
+                    else GameFlow.Play();
+                }
                 else if (idx == 1) { if (hasSave) { SaveManager.PendingLoad = true; GameFlow.Play(); } }
-                else if (idx == 3) GameFlow.Quit();
+                else if (idx == 2) { SaveManager.PendingLoad = false; GameFlow.PlayTutorial(); }
+                else if (idx == 4) GameFlow.Quit();
                 else SettingsUI.Open();
             });
         }
@@ -57,7 +63,7 @@ public class MainMenuUI : MonoBehaviour
         UIKit.Label(root, "Tugas Game Development", 12, UIKit.Dim, 120, 1014, 400);
 
         // fakta sesi, kanan bawah
-        string[,] facts = { { "Bangunan tersedia", "19" }, { "Roh Nusantara", "2 jenis" }, { "Durasi sesi", "10–15 menit" } };
+        string[,] facts = { { "Bangunan tersedia", "29" }, { "Roh & Fauna", "6 jenis" }, { "Durasi sesi", "10–15 menit" } };
         for (int i = 0; i < facts.GetLength(0); i++)
         {
             float y = 700 + i * 46;
