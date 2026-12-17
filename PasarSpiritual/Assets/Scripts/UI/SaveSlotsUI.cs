@@ -26,13 +26,16 @@ public sealed class SaveSlotsUI
 
     public void Open(bool saving, string message = null, int confirm = 0)
     {
+        bool entering = !Visible;
         Close();
         var shade = UIKit.Fullscreen(root, "Save slots", UIKit.Ground, .82f);
         shade.raycastTarget = true;
         overlay = shade.gameObject;
         var panel = UIKit.Anchored(shade.transform, "Slots", Vector2.one * .5f,
             Vector2.one * .5f, Vector2.zero, new Vector2(680, 526));
-        panel.localScale = Vector3.one * Mathf.Min(1f, root.rect.width / 730f);
+        float scale = Mathf.Min(1f, root.rect.width / 730f);
+        if (entering) TweenJuice.PlayUiPop(panel, .24f, scale);
+        else panel.localScale = Vector3.one * scale;
         var inkBrown = UIKit.Hex("40291D");
         var rust = UIKit.Hex("903820");
         UIKit.Rect(panel, "Shadow", 692, 534, -6, 2, UIKit.Ground, 8, .55f);

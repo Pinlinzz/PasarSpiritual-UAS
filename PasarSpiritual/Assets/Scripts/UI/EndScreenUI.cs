@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class EndScreenUI : MonoBehaviour
 {
     CanvasGroup group;
+    RectTransform col;
     Text eyebrow, title, sentence, actionLabel, nextTarget;
     Image mark;
     RectTransform[] rows = new RectTransform[4];
@@ -30,7 +31,7 @@ public class EndScreenUI : MonoBehaviour
         UIKit.Panorama(root);
         UIKit.Fullscreen(root, "scrim", UIKit.Ground, .45f);
 
-        var col = UIKit.Node(root, "col", 760, 640, 120, 200);
+        col = UIKit.Node(root, "col", 760, 640, 120, 200);
         UIKit.Frame(UIKit.Node(col, "Summary", 856, 694, -48, -42), 856, 694);
         eyebrow = UIKit.Label(col, "Pencapaian pertama", 14, UIKit.Faint, 0, 0, 760);
         title = UIKit.Label(col, "Pasar berdiri.", 64, UIKit.Text, 0, 40, 760, TextAnchor.UpperLeft, true);
@@ -85,6 +86,7 @@ public class EndScreenUI : MonoBehaviour
         isWin = win;
         isCampaignWin = campaignWin;
         shown = true;
+        TweenJuice.PlayUiPop(col, .32f);
         group.alpha = 1f;
         group.blocksRaycasts = true;
 

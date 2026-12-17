@@ -143,6 +143,7 @@ public static class SettingsUI
         if (panelRoot == null) return;
         panelRoot.transform.SetAsLastSibling();
         SetOpen(panelRoot, true);
+        TweenJuice.PlayUiPop(panelRoot.transform.Find("panel") as RectTransform, .24f);
     }
 
     static void SetOpen(GameObject go, bool on)
