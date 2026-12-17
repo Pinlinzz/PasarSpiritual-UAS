@@ -460,7 +460,7 @@ public class TutorialController : MonoBehaviour
         PlayerPrefs.SetInt(TutorialCompletedKey, 1);
         PlayerPrefs.Save();
         if (SceneManager.sceneCountInBuildSettings > 1 && Application.isPlaying)
-            SceneManager.LoadScene(GameFlow.GameScene);
+            GameFlow.Play();
     }
 
     public void CompleteAndEnterCampaign()
@@ -469,7 +469,7 @@ public class TutorialController : MonoBehaviour
         PlayerPrefs.SetInt(TutorialCompletedKey, 1);
         PlayerPrefs.Save();
         if (Application.isPlaying)
-            SceneManager.LoadScene(GameFlow.GameScene);
+            GameFlow.Play();
     }
 
     void CleanupBeforeExit()

@@ -78,7 +78,7 @@ public class StartPanelUI : MonoBehaviour
         var start = UIKit.ClickArea(introStepGo.transform, "btn-start", 380, 70, 135, 482);
         UIKit.Rect(start.transform, "bg", 380, 70, 0, 0, UIKit.Accent, 10);
         UIKit.Label(start.transform, "Buka Pasar", 32, UIKit.Ground, 0, 11, 380, TextAnchor.MiddleCenter, true);
-        start.onClick.AddListener(StartSession);
+        start.onClick.AddListener(() => LeafCurtain.RevealMarket(StartSession));
         var back = UIKit.ClickArea(introStepGo.transform, "btn-back", 300, 56, 175, 568);
         UIKit.Label(back.transform, "Kembali ke menu", 20, UIKit.Muted, 0, 14, 300, TextAnchor.UpperCenter);
         back.onClick.AddListener(GameFlow.ToMenu);
