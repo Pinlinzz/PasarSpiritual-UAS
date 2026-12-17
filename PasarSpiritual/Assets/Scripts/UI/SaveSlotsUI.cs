@@ -32,10 +32,16 @@ public sealed class SaveSlotsUI
         overlay = shade.gameObject;
         var panel = UIKit.Anchored(shade.transform, "Slots", Vector2.one * .5f,
             Vector2.one * .5f, Vector2.zero, new Vector2(680, 526));
-        UIKit.Frame(panel, 680, 526);
+        panel.localScale = Vector3.one * Mathf.Min(1f, root.rect.width / 730f);
+        var inkBrown = UIKit.Hex("40291D");
+        var rust = UIKit.Hex("903820");
+        UIKit.Rect(panel, "Shadow", 692, 534, -6, 2, UIKit.Ground, 8, .55f);
+        var paper = UIKit.Node(panel, "Buku", 680, 526, 0, 0).gameObject.AddComponent<RawImage>();
+        paper.texture = Resources.Load<Texture2D>("Menu/Register");
+        paper.raycastTarget = true;
         UIKit.Label(panel, saving ? "Simpan Permainan" : "Muat Permainan", 40,
-            UIKit.Accent, 40, 27, 600, TextAnchor.UpperLeft, true);
-        var status = UIKit.Label(panel, "", 18, UIKit.Muted, 40, 90, 600);
+            rust, 48, 26, 600, TextAnchor.UpperLeft, true);
+        var status = UIKit.Label(panel, "", 18, inkBrown, 48, 86, 600);
         bool any = false;
         for (int i = 1; i <= SaveManager.MaxSlots; i++)
         {
@@ -47,16 +53,27 @@ public sealed class SaveSlotsUI
             var row = UIKit.ClickArea(panel, (saving ? "save-slot-" : "load-slot-") + slot,
                 600, 86, 40, 136 + 98 * (slot - 1));
             row.interactable = saving || valid;
-            UIKit.Rect(row.transform, "bg", 600, 86, 0, 0, selected ? UIKit.Accent : UIKit.Raised, 10);
-            var ink = selected ? UIKit.Ground : UIKit.Text;
-            UIKit.Label(row.transform, "0" + slot, 32, selected ? ink : UIKit.Accent, 16, 19, 64, TextAnchor.UpperCenter, true);
+            if (selected) UIKit.Rect(row.transform, "Selection", 600, 86, 0, 0, rust, 4);
+            UIKit.Rect(row.transform, "Rule", 600, 2, 0, -6, rust, 0, .45f);
+            var ink = selected ? UIKit.Text : inkBrown;
+            UIKit.Label(row.transform, "0" + slot, 32, selected ? ink : rust, 16, 19, 64, TextAnchor.UpperCenter, true);
             string title = valid ? $"Level {data.marketLevel}   ·   {data.energy} energi   ·   {data.buildings.Count} bangunan"
                 : exists ? "Data tidak dapat dibaca" : "Slot kosong";
             UIKit.Label(row.transform, title, 18, ink, 94, 16, 390, TextAnchor.UpperLeft, true);
             UIKit.Label(row.transform, valid ? data.savedAt ?? "" : saving ? "Pilih untuk menyimpan" : "Tidak tersedia",
-                16, selected ? ink : UIKit.Faint, 94, 48, 390);
+                16, selected ? ink : UIKit.Hex("704E32"), 94, 48, 390);
             string action = selected ? saving ? "Timpa" : "Muat" : saving ? "Simpan" : valid ? "Muat" : "";
-            UIKit.Label(row.transform, action, 18, selected ? ink : UIKit.Accent, 468, 30, 108, TextAnchor.UpperRight, true);
+            if (action.Length > 0)
+            {
+                var stamp = UIKit.Node(row.transform, "Stamp", 110, 44, 476, 21);
+                stamp.localRotation = Quaternion.Euler(0, 0, -3);
+                var stampInk = selected ? ink : rust;
+                UIKit.Rect(stamp, "Top", 110, 2, 0, 0, stampInk);
+                UIKit.Rect(stamp, "Bottom", 110, 2, 0, 42, stampInk);
+                UIKit.Rect(stamp, "Left", 2, 44, 0, 0, stampInk);
+                UIKit.Rect(stamp, "Right", 2, 44, 108, 0, stampInk);
+                UIKit.Label(stamp, action.ToUpperInvariant(), 17, stampInk, 0, 10, 110, TextAnchor.UpperCenter, true);
+            }
             row.onClick.AddListener(() =>
             {
                 if (saving)
@@ -83,8 +100,10 @@ public sealed class SaveSlotsUI
         }
         status.text = message ?? (saving ? "Pilih slot untuk menyimpan pasar ini." : any ? "Pilih pasar yang ingin dilanjutkan." : "Belum ada simpanan. Mulai permainan baru dari menu utama.");
         var close = UIKit.ClickArea(panel, "slots-close", 180, 52, 250, 447);
-        UIKit.Rect(close.transform, "bg", 180, 52, 0, 0, UIKit.Accent, 8);
-        UIKit.Label(close.transform, confirm > 0 ? "Batal" : "Kembali", 20, UIKit.Ground, 0, 12, 180, TextAnchor.UpperCenter, true);
+        var ribbon = UIKit.Node(close.transform, "Pita", 250, 48, -35, 2).gameObject.AddComponent<RawImage>();
+        ribbon.texture = Resources.Load<Texture2D>("Menu/Sash");
+        ribbon.raycastTarget = false;
+        UIKit.Label(close.transform, confirm > 0 ? "Batal" : "Kembali", 23, UIKit.Text, 0, 10, 180, TextAnchor.MiddleCenter, true);
         close.onClick.AddListener(Close);
     }
 }

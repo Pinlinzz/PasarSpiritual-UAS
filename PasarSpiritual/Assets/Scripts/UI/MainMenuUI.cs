@@ -19,7 +19,7 @@ public class MainMenuUI : MonoBehaviour
         float aspect = (float)Screen.width / Mathf.Max(Screen.height, 1);
         float center = Mathf.Lerp(.5f, .245f, Mathf.InverseLerp(.6f, 1.2f, aspect));
         menu.anchorMin = menu.anchorMax = new Vector2(center, .5f);
-        menu.localScale = Vector3.one * Mathf.Min(1f, aspect * center * 3.1f);
+        menu.localScale = Vector3.one * Mathf.Min(1f, aspect * center * 2.82f);
     }
 
     void Start()
@@ -55,42 +55,35 @@ public class MainMenuUI : MonoBehaviour
         var gold = UIKit.Hex("FFC563");
         var ivory = UIKit.Hex("FFF0C9");
 
-        void Title(string word, int size, float y, Color ink)
-        {
-            var line = UIKit.Label(menu, word, size, ink, 0, y, 700, TextAnchor.MiddleCenter);
-            line.font = font;
-            var shadow = line.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = UIKit.Hex("572C20");
-            shadow.effectDistance = new Vector2(2,-5);
-        }
-
-        Title("Pasar", 142, 0, ivory);
-        Title("Spiritual", 148, 126, gold);
-        UIKit.Ornament(menu, 350, 318, 388);
+        var logo = UIKit.Node(menu, "Pasar Spiritual", 650, 325, 25, 24).gameObject.AddComponent<RawImage>();
+        logo.texture = Resources.Load<Texture2D>("Menu/Wordmark");
+        logo.raycastTarget = false;
 
         int row = 0;
         void Action(string label, UnityEngine.Events.UnityAction callback)
         {
             bool primary = row == 0;
-            var button = UIKit.ClickArea(menu, label, 390, 82, 155, 397 + row++ * 86);
-            var text = UIKit.Label(button.transform, label, primary ? 36 : 34,
+            var button = UIKit.ClickArea(menu, label, 460, 80, 120, 390 + row++ * 86);
+            var text = UIKit.Label(button.transform, label, primary ? 39 : 33,
                 Color.white, 0, 0, 390, TextAnchor.MiddleCenter);
             UIKit.Stretch(text.rectTransform);
             text.font = font;
             if (primary)
             {
-                button.image.color = Color.white;
-                button.image.sprite = UIKit.Rounded;
-                button.image.type = Image.Type.Sliced;
-                text.color = UIKit.Hex("301D13");
-                Diamond(button.transform, 32, 41, 10, text.color);
-                Diamond(button.transform, 358, 41, 10, text.color);
+                var sash = UIKit.Node(button.transform, "Pita", 494, 86, -17, -3).gameObject.AddComponent<RawImage>();
+                sash.texture = Resources.Load<Texture2D>("Menu/Sash");
+                sash.raycastTarget = false;
+                sash.transform.SetAsFirstSibling();
+                button.targetGraphic = sash;
+                text.color = ivory;
+                Diamond(button.transform, 47, 40, 10, gold);
+                Diamond(button.transform, 413, 40, 10, gold);
             }
             else button.targetGraphic = text;
 
             var colors = button.colors;
-            colors.normalColor = primary ? gold : ivory;
-            colors.highlightedColor = colors.selectedColor = primary ? ivory : gold;
+            colors.normalColor = primary ? Color.white : ivory;
+            colors.highlightedColor = colors.selectedColor = primary ? new Color(1.3f, 1.35f, 1.15f) : gold;
             colors.pressedColor = UIKit.Hex("EC9148");
             button.colors = colors;
             button.transition = Selectable.Transition.ColorTint;
